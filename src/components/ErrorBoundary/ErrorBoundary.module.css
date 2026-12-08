@@ -24,3 +24,19 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.retry {
+  composes: link;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}

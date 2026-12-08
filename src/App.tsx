@@ -4,7 +4,7 @@ import { ThemeProvider } from './theme/ThemeProvider'
 import { Header } from './components/Header/Header'
 import { Sidebar } from './components/Sidebar/Sidebar'
 import { TableOfContents } from './components/MarkdownPage/TableOfContents'
-import { usePageContent } from './domain/pageContent'
+import { forgetFailedPages, usePageContent } from './domain/pageContent'
 import { normalizePath, projects } from './domain/registry'
 import { useIsMobile } from './navigation/useIsMobile'
 import { useRouteScroll } from './navigation/useRouteScroll'
@@ -117,7 +117,7 @@ export default function App() {
             </div>
             <div className={styles.pageArea}>
               <main id="main" tabIndex={-1} className={`${styles.main} ${showToc ? styles.documentMain : ''}`} ref={(element) => { if (element) element.inert = sidebarOpen && mobile }}>
-                <ErrorBoundary resetKey={pathname}>
+                <ErrorBoundary resetKey={pathname} onReset={forgetFailedPages}>
                   <Routes>
                     <Route path="/" element={<CatalogPage />} />
                     <Route path="/pendientes" element={<PendingPage />} />
