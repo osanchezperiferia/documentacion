@@ -51,12 +51,39 @@ function normalizeSearch(value: string) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es')
 }
 
-function excerptFor(text: string, normalized: string, terms: string[]) {
+/**
+ * Normaliza carácter a carácter y guarda, por cada unidad del resultado, dónde empieza y termina
+ * en el original el carácter que la produjo. Las marcas que desaparecen (tildes combinadas) se
+ * suman al carácter anterior, así el resaltado las incluye.
+ */
+function normalizeWithPositions(text: string) {
+  let normalized = ''
+  const starts: number[] = []
+  const ends: number[] = []
+  let index = 0
+  for (const character of text) {
+    const next = index + character.length
+    const part = normalizeSearch(character)
+    if (!part && ends.length) ends[ends.length - 1] = next
+    for (let unit = 0; unit < part.length; unit += 1) {
+      starts.push(index)
+      ends.push(next)
+    }
+    normalized += part
+    index = next
+  }
+  return { normalized, starts, ends }
+}
+
+function excerptFor(text: string, terms: string[]) {
+  const { normalized, starts, ends } = normalizeWithPositions(text)
   const matches = terms.flatMap((term) => {
     const positions: { start: number; length: number }[] = []
     let position = normalized.indexOf(term)
     while (position >= 0) {
-      positions.push({ start: position, length: term.length })
+      // Posiciones en el texto original, no en el normalizado.
+      const start = starts[position]
+      positions.push({ start, length: ends[position + term.length - 1] - start })
       position = normalized.indexOf(term, position + term.length)
     }
     return positions
@@ -100,7 +127,7 @@ function compareMatches(a: Scored, b: Scored) {
 function withExcerpt(match: Scored, terms: string[]): SearchMatch {
   const { entry } = match
   const inTitle = entry.títuloNormalizado.includes(terms[0])
-  return { ...match, ...excerptFor(inTitle ? entry.título : entry.texto, inTitle ? entry.títuloNormalizado : entry.textoNormalizado, terms) }
+  return { ...match, ...excerptFor(inTitle ? entry.título : entry.texto, terms) }
 }
 
 export function searchIndex(index: SearchEntry[], query: string, project?: string): SearchResult[] {

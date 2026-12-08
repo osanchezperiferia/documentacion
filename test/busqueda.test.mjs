@@ -25,3 +25,22 @@ test('filtra por proyecto y exige dos caracteres', () => {
   assert.deepEqual(searchIndex(index, 'instalacion', 'dos').map((result) => result.ruta), ['/dos/guia'])
   assert.deepEqual(searchIndex(index, 'i'), [])
 })
+
+/** Texto resaltado en el mejor resultado de una página con ese Markdown. */
+function resaltado(markdown, query) {
+  const [result] = searchIndex(buildSearchIndex([project('tres', 'Otra')], { 'tres/guia': analyzeMarkdown(markdown).sections }), query)
+  const [{ start, length }] = result.best.highlights
+  return result.best.excerpt.slice(start, start + length)
+}
+
+test('resalta bien tras una tilde escrita como carácter combinado', () => {
+  assert.equal(resaltado('Café xyz', 'xyz'), 'xyz')
+})
+
+test('resalta una palabra con tilde precompuesta', () => {
+  assert.equal(resaltado('Una canción corta', 'canción'), 'canción')
+})
+
+test('una búsqueda sin tilde resalta el texto con tilde', () => {
+  assert.equal(resaltado('Una canción corta', 'cancion'), 'canción')
+})
