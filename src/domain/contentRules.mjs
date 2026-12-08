@@ -296,6 +296,11 @@ function checkContent(folder, pages) {
 export function readProject(folder, input, files) {
   const manifest = validateManifest(input, folder)
   const manifestFile = `content/${folder}/manifest.json`
+  for (const { source } of files) {
+    // #, ?, % y los espacios romperían la URL de la página.
+    const name = source.split('/').find((part) => /[#?%\s]/.test(part))
+    if (name !== undefined) contentError(`content/${folder}/${source}`, `nombre con caracteres no permitidos (${name})`, 'usa solo letras, números, guiones y guiones bajos')
+  }
   const paths = new Set(files.map((file) => toPagePath(file.source)))
   if (paths.size !== files.length) contentError(manifestFile, 'rutas de páginas duplicadas', 'renombra los archivos que comparten ruta')
   for (const [path, options] of Object.entries(manifest.pages ?? {})) {

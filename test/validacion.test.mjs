@@ -48,6 +48,16 @@ for (const [caso, markdown, motivo] of [
   test(`rechaza ${caso}`, () => assert.throws(() => demo({ 'index.md': markdown }), motivo))
 }
 
+for (const [caso, source] of [
+  ['#', 'hola#dos.md'],
+  ['?', 'que?.md'],
+  ['espacio', 'mis guias/uno.md'],
+]) {
+  test(`rechaza un nombre con ${caso}`, () => {
+    assert.throws(() => demo({ ...inicio, [source]: '# B' }), /nombre con caracteres no permitidos[\s\S]*usa solo letras, números, guiones y guiones bajos/)
+  })
+}
+
 test('ignora enlaces escritos como código', () => {
   assert.doesNotThrow(() => demo({ 'index.md': '# A\n\n`[t](no.md)`' }))
 })

@@ -27,7 +27,7 @@ Si renombras o borras `guias/borrador.md` o la carpeta `guias`, actualiza `pages
 
 ## Páginas
 
-Cada archivo `.md` es una página y cada carpeta, una sección. `index.md` es el inicio de su carpeta. El frontmatter es opcional, con líneas `clave: valor`:
+Cada archivo `.md` es una página y cada carpeta, una sección. `index.md` es el inicio de su carpeta. Los nombres de archivos `.md` y carpetas no pueden llevar `#`, `?`, `%` ni espacios: usa solo letras, números, guiones y guiones bajos. El frontmatter es opcional, con líneas `clave: valor`:
 
 ```md
 ---
