@@ -1,0 +1,54 @@
+.panel {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 760px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 64px 48px 72px;
+}
+
+.kicker {
+  composes: kicker from '../../styles/shared.module.css';
+}
+
+.panel h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.1;
+}
+
+.panel h1:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.panel p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 18px;
+}
+
+.home {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+@media (max-width: 639px) {
+  .panel {
+    padding: 48px 16px;
+  }
+
+  .panel h1 {
+    font-size: 30px;
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="96" viewBox="0 0 480 96" font-family="sans-serif" font-size="14" text-anchor="middle">
+  <rect width="480" height="96" fill="#ffffff"/>
+  <g fill="#ecf7ef" stroke="#15803d">
+    <rect x="16" y="28" width="120" height="40" rx="8"/>
+    <rect x="180" y="28" width="120" height="40" rx="8"/>
+    <rect x="344" y="28" width="120" height="40" rx="8"/>
+  </g>
+  <g fill="#14211b">
+    <text x="76" y="53">Contenido</text>
+    <text x="240" y="53">Build</text>
+    <text x="404" y="53">Sitio</text>
+  </g>
+  <path d="M140 48h34m-8-6 8 6-8 6M304 48h34m-8-6 8 6-8 6" fill="none" stroke="#15803d" stroke-width="2"/>
+</svg>

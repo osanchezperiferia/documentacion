@@ -1,0 +1,214 @@
+.diagram {
+  max-width: 100%;
+  margin: 0 0 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-box);
+  background: var(--color-surface);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 8px 8px 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.title {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.button:hover:enabled {
+  background: var(--color-surface-hover);
+}
+
+.button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.iconButton {
+  composes: button;
+}
+
+.textButton {
+  composes: button;
+  padding: 0 10px;
+}
+
+.viewport {
+  display: flex;
+  max-height: 70vh;
+  padding: 16px;
+  overflow: auto;
+}
+
+/* Centrado con margen automático: al desbordar no recorta el borde izquierdo. */
+.canvas {
+  margin: auto;
+  /* Las etiquetas se miden fuera del contenido: aquí deben heredar lo mismo que allí. */
+  line-height: 1.6;
+  overflow-wrap: normal;
+}
+
+.canvas svg {
+  display: block;
+}
+
+.canvas svg p {
+  margin: 0;
+}
+
+.loading {
+  composes: viewport;
+  justify-content: center;
+}
+
+.diagram .loading {
+  margin: 0;
+  padding-block: 32px;
+  color: var(--color-text-muted);
+}
+
+.source {
+  padding: 12px;
+}
+
+.source > * {
+  margin-bottom: 0;
+}
+
+.error {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-box);
+  background: var(--color-surface-sunken);
+}
+
+.error > svg {
+  flex: 0 0 20px;
+  margin-top: 2px;
+}
+
+.error > div {
+  min-width: 0;
+}
+
+.error > div > p {
+  max-height: 12em;
+  margin: 4px 0 0;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.dialog {
+  width: calc(100vw - 32px);
+  max-width: none;
+  height: calc(100vh - 32px);
+  height: calc(100dvh - 32px);
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-box);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog::backdrop {
+  background: var(--color-overlay);
+}
+
+.dialogViewport {
+  composes: viewport;
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overscroll-behavior: contain;
+  cursor: grab;
+  user-select: none;
+}
+
+.dialogViewport:active {
+  cursor: grabbing;
+}
+
+.dialogViewport:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Áreas táctiles de 44px en móvil. */
+@media screen and (max-width: 859px) {
+  /* En 375px los cinco botones deben caber en una fila. */
+  .bar {
+    padding-inline: 8px;
+  }
+
+  .actions {
+    gap: 4px;
+  }
+
+  .button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media print {
+  .actions,
+  .dialog[open] {
+    display: none;
+  }
+
+  .viewport {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .canvas svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* El papel es claro aunque el diagrama se dibujara con el tema oscuro. */
+  :global([data-theme='dark']) .canvas svg {
+    filter: invert(1) hue-rotate(180deg);
+  }
+}

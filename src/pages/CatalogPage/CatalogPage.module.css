@@ -1,0 +1,254 @@
+.panel {
+  width: 100%;
+  min-width: 0;
+  padding: 40px 48px 72px;
+  overflow-wrap: anywhere;
+}
+
+/* Bienvenida en un recuadro oscuro (en los dos temas): qué es y por dónde empezar, sin botones. */
+.welcome {
+  margin-bottom: 40px;
+  padding: 40px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--hero-bg), var(--hero-bg-end));
+  box-shadow: var(--hero-shadow), 0 0 0 1px var(--hero-ring);
+  color: var(--hero-text);
+}
+
+.kicker {
+  composes: kicker from '../../styles/shared.module.css';
+  display: block;
+  margin-bottom: 8px;
+}
+
+/* Más específico que el kicker compartido, para que gane sin depender del orden de las hojas. */
+.welcome .kicker {
+  color: var(--hero-accent);
+  font-size: 14px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.welcome h1 {
+  margin: 0;
+  color: var(--hero-text);
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.15;
+}
+
+.highlight {
+  color: var(--hero-accent);
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--hero-dot-1);
+}
+
+.dots span:nth-child(2) {
+  background: var(--hero-dot-2);
+}
+
+.dots span:nth-child(3) {
+  background: var(--hero-dot-3);
+}
+
+.dots span:nth-child(4) {
+  background: var(--hero-dot-4);
+}
+
+.lead {
+  max-width: 768px;
+  margin: 20px 0 0;
+  color: var(--hero-soft);
+  font-size: 18px;
+  line-height: 1.75;
+}
+
+.lead a {
+  color: var(--hero-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.lead a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.welcome :focus-visible {
+  outline-color: var(--hero-accent);
+}
+
+.devNote {
+  margin: 12px 0 0;
+  color: var(--hero-muted);
+  font-size: 14px;
+}
+
+.devNote code {
+  color: var(--hero-code);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 32px;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filter:hover,
+.filter[aria-pressed='true'] {
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-soft);
+  color: var(--color-chip-text);
+}
+
+.section {
+  margin-top: 40px;
+}
+
+.sectionHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.sectionHeading p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+/* Tantas columnas de al menos 300px como quepan: en pantallas anchas no queda espacio muerto. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--color-accent-border);
+  box-shadow: var(--shadow-md);
+}
+
+.cardHead {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.cardTitle {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.description {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.chips {
+  composes: chips from '../../styles/shared.module.css';
+  margin-top: auto;
+}
+
+.chip {
+  composes: chip from '../../styles/shared.module.css';
+}
+
+.neutralChip {
+  composes: neutralChip from '../../styles/shared.module.css';
+}
+
+.empty {
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 639px) {
+  .panel {
+    padding: 24px 16px 48px;
+  }
+
+  .welcome {
+    padding: 32px 24px;
+  }
+
+  .welcome h1 {
+    font-size: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

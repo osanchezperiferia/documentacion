@@ -1,0 +1,101 @@
+.app,
+.appContent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.headerContainer {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.sidebarContainer {
+  flex: 0 0 var(--sidebar-width);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  width: 100%;
+}
+
+/* El menú va pegado al borde izquierdo y el contenido ocupa todo el resto: cada página empieza en el mismo sitio. */
+.pageArea {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+/* Página con índice: el texto ocupa su ancho de lectura (más el relleno de MarkdownPage) y el índice va justo al lado. */
+.documentMain {
+  flex: 0 1 calc(var(--content-max) + 96px);
+}
+
+.pageAside {
+  width: var(--toc-width);
+  flex-shrink: 0;
+  padding: 40px 24px 24px 0;
+}
+
+@media (max-width: 1149px) {
+  .documentMain {
+    flex: 1;
+  }
+
+  .pageAside {
+    display: none;
+  }
+}
+
+.skipLink {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 50;
+  padding: 8px 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.skipLink:focus-visible {
+  top: 8px;
+}
+
+@media print {
+  .headerContainer,
+  .sidebarContainer,
+  .pageAside,
+  .skipLink {
+    display: none;
+  }
+}
+
+@media (max-width: 859px) {
+  .skipLink {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .sidebarContainer {
+    flex: 0 0 0;
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: var(--header-height) 0 0;
+    z-index: 10;
+    border: 0;
+    background: var(--color-overlay);
+  }
+}

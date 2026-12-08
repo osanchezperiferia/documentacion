@@ -1,0 +1,206 @@
+.panel {
+  width: 100%;
+  min-width: 0;
+  padding: 32px 48px 72px;
+  overflow-wrap: anywhere;
+}
+
+.breadcrumbs {
+  composes: breadcrumbs from '../../styles/shared.module.css';
+  font-size: 14px;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  max-width: 760px;
+  padding: 48px 0 40px;
+}
+
+.kicker {
+  composes: kicker from '../../styles/shared.module.css';
+}
+
+.hero h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.1;
+}
+
+.hero p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 18px;
+}
+
+.chips {
+  composes: chips from '../../styles/shared.module.css';
+}
+
+.chip {
+  composes: chip from '../../styles/shared.module.css';
+}
+
+.neutralChip {
+  composes: neutralChip from '../../styles/shared.module.css';
+}
+
+.visuallyHidden {
+  composes: visuallyHidden from '../../styles/shared.module.css';
+}
+
+/* Ficha del proyecto: qué código describe la documentación y qué tan al día está. */
+.facts {
+  display: grid;
+  width: 100%;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 8px 0 0;
+  padding: 8px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-box);
+  background: var(--color-surface);
+  font-size: 14px;
+}
+
+.facts div {
+  display: contents;
+}
+
+.facts dt,
+.facts dd {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.facts div:last-child dt,
+.facts div:last-child dd {
+  border-bottom: 0;
+}
+
+.facts dt {
+  padding-right: 24px;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.facts a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.facts a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.facts code {
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.intro {
+  max-width: var(--content-max);
+  margin-bottom: 40px;
+}
+
+/* Tantas columnas de al menos 320px como quepan. */
+.sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 20px;
+}
+
+.section {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-accent);
+}
+
+.sectionTitle h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.section ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section li {
+  padding: 16px 0;
+}
+
+.section li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.section a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.section a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.section p,
+.empty {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+/* Áreas táctiles de 44px en móvil. */
+@media screen and (max-width: 859px) {
+  .breadcrumbs {
+    margin: -12px 0;
+  }
+
+  .section li {
+    padding: 4px 0 12px;
+  }
+
+  .section a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+@media (max-width: 639px) {
+  .panel {
+    padding: 20px 16px 48px;
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "plantilla",
+  "name": "Nombre del proyecto",
+  "description": "Descripción breve del proyecto",
+  "group": "General",
+  "order": 1,
+  "repo": "https://example.com/mi-repositorio",
+  "version": "1.0",
+  "icon": "book",
+  "tags": ["Guías", "API"],
+  "pages": {
+    "guias/borrador": { "hidden": true }
+  },
+  "sections": {
+    "guias": { "title": "Guías" }
+  }
+}

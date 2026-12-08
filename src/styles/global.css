@@ -1,0 +1,205 @@
+:root {
+  --header-height: 64px;
+  --sidebar-width: 280px;
+  --toc-width: 240px;
+  /* Ancho de lectura fijo (unos 74 caracteres del texto de 16px): en ch cambiaría con el tamaño de letra de cada bloque. */
+  --content-max: 760px;
+
+  --radius-sm: 6px;
+  --radius-item: 8px;
+  --radius-md: 10px;
+  --radius-box: 12px;
+  --radius-lg: 14px;
+
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --color-bg: #fafaf7;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f0f3ef;
+  --color-surface-sunken: #f4f6f3;
+  --color-border: #e2e8e3;
+  --color-control-border: #7c8c82;
+  --color-text: #14211b;
+  --color-text-soft: #3d4d44;
+  --color-text-muted: #5b6b62;
+  --color-accent: #15803d;
+  --color-accent-strong: #14532d;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #ecf7ef;
+  --color-accent-border: #bfe3ca;
+  --color-chip-text: #166534;
+  --color-code-bg: #0f1a14;
+  --color-code-bar: #16231c;
+  --color-code-text: #e3ece6;
+  --color-code-muted: #b4c4ba;
+  --color-overlay: rgba(10, 20, 14, 0.6);
+
+  /* Recuadro de bienvenida del catálogo: oscuro en los dos temas. */
+  --hero-bg: #0f1a14;
+  --hero-bg-end: #0f1a14;
+  --hero-ring: transparent;
+  --hero-shadow: 0 10px 30px rgba(10, 30, 18, 0.18);
+  --hero-text: #ffffff;
+  --hero-soft: #d6e2da;
+  --hero-muted: #b4c4ba;
+  --hero-accent: #4ade80;
+  --hero-code: #bbf7d0;
+  --hero-dot-1: #e73642;
+  --hero-dot-2: #395cfb;
+  --hero-dot-3: #5dbaeb;
+  --hero-dot-4: #53d86a;
+
+  /* Insignia de cada proyecto (ProjectBadge): el tono sale de su id. */
+  --tone-1-bg: #ecf7ef;
+  --tone-1-text: #166534;
+  --tone-2-bg: #e8f0fd;
+  --tone-2-text: #1d4ed8;
+  --tone-3-bg: #fcf1e0;
+  --tone-3-text: #92400e;
+  --tone-4-bg: #fdecef;
+  --tone-4-text: #be123c;
+  --tone-5-bg: #f1edfd;
+  --tone-5-text: #6d28d9;
+
+  --shadow-sm: 0 1px 2px rgba(20, 33, 27, 0.06);
+  --shadow-md: 0 4px 16px rgba(20, 33, 27, 0.08);
+
+  color-scheme: light;
+}
+
+/* Solo en pantalla: al imprimir se aplican siempre los tokens claros de :root. */
+@media screen {
+  [data-theme='dark'] {
+    --color-bg: #0d1410;
+    --color-surface: #131c17;
+    --color-surface-hover: #1a251f;
+    --color-surface-sunken: #101812;
+    --color-border: #26352c;
+    --color-control-border: #5f7467;
+    --color-text: #e6efe9;
+    --color-text-soft: #c3d2c9;
+    --color-text-muted: #9db0a5;
+    --color-accent: #4ade80;
+    --color-accent-strong: #86efac;
+    --color-on-accent: #0d1410;
+    --color-accent-soft: #16281d;
+    --color-accent-border: #24543a;
+    --color-chip-text: #86efac;
+    --color-code-bg: #0a110d;
+    --color-code-bar: #111b15;
+    --color-code-text: #e3ece6;
+    --color-code-muted: #9db0a5;
+    --color-overlay: rgba(0, 0, 0, 0.75);
+
+    --hero-bg: #16301f;
+    --hero-bg-end: #0d1410;
+    --hero-ring: rgba(74, 222, 128, 0.2);
+    --hero-shadow: none;
+
+    --tone-1-bg: #16281d;
+    --tone-1-text: #86efac;
+    --tone-2-bg: #172338;
+    --tone-2-text: #93c5fd;
+    --tone-3-bg: #2d2312;
+    --tone-3-text: #fcd34d;
+    --tone-4-bg: #33161d;
+    --tone-4-text: #fda4af;
+    --tone-5-bg: #231a38;
+    --tone-5-text: #c4b5fd;
+
+    --shadow-sm: none;
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+/* Búsqueda o menú móvil abiertos: el fondo no se desplaza. */
+html[data-scroll-lock] {
+  overflow: hidden;
+}
+
+/* Reserva el hueco de la barra de desplazamiento para que el fondo no salte. */
+html[data-scroll-lock='gutter'] {
+  scrollbar-gutter: stable;
+}
+
+[id] {
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  /* El navegador no imprime los fondos: el código tampoco puede depender de uno oscuro. */
+  :root {
+    --color-code-bg: var(--color-surface);
+    --color-code-bar: var(--color-surface-sunken);
+    --color-code-text: var(--color-text);
+    --color-code-muted: var(--color-text-muted);
+  }
+
+  body {
+    background: var(--color-surface);
+  }
+
+  [role='dialog'] {
+    display: none !important;
+  }
+
+  main,
+  article {
+    display: block;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  article > * {
+    max-width: none;
+  }
+
+  pre {
+    overflow: visible !important;
+    white-space: pre-wrap;
+  }
+}

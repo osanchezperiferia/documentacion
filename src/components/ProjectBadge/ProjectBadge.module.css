@@ -1,0 +1,43 @@
+.badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.small {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+}
+
+.large {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+}
+
+.tone1 {
+  background: var(--tone-1-bg);
+  color: var(--tone-1-text);
+}
+
+.tone2 {
+  background: var(--tone-2-bg);
+  color: var(--tone-2-text);
+}
+
+.tone3 {
+  background: var(--tone-3-bg);
+  color: var(--tone-3-text);
+}
+
+.tone4 {
+  background: var(--tone-4-bg);
+  color: var(--tone-4-text);
+}
+
+.tone5 {
+  background: var(--tone-5-bg);
+  color: var(--tone-5-text);
+}

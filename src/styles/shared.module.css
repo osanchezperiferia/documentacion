@@ -1,0 +1,76 @@
+/* Piezas visuales que se repiten entre pantallas. Cada módulo las toma con composes y añade solo lo propio. */
+
+.kicker {
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chipBase {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.chip {
+  composes: chipBase;
+  background: var(--color-accent-soft);
+  color: var(--color-chip-text);
+}
+
+.neutralChip {
+  composes: chipBase;
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-muted);
+}
+
+.breadcrumbs a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.breadcrumbs a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Áreas táctiles de 44px en móvil. */
+@media screen and (max-width: 859px) {
+  .breadcrumbs {
+    row-gap: 0;
+  }
+
+  .breadcrumbs a {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+}
