@@ -10,6 +10,12 @@ function listFiles(dir, prefix = '') {
   })
 }
 
+const inPrivateFolder = (relative) => relative.split('/').slice(0, -1).some((part) => part.startsWith('_'))
+
+function rejectPrivate(file, target, shown) {
+  if (inPrivateFolder(target)) contentError(file, `enlaza un archivo de una carpeta privada (_...): ${shown}`, 'mueve el archivo a una carpeta sin _ o quita el enlace')
+}
+
 function validateFiles(folder, pages, assets) {
   for (const page of pages) {
     const file = `content/${folder}/${page.source}`
@@ -17,9 +23,11 @@ function validateFiles(folder, pages, assets) {
       const image = src ? resolveImage(page.source, src) : null
       if (image?.type === 'external') continue
       if (image?.type === 'invalid') contentError(file, `ruta de imagen con codificación inválida (${src})`, 'renombra el archivo sin % o escribe % como %25')
+      if (image) rejectPrivate(file, image.path, src)
       if (!image || !assets.has(image.path)) contentError(file, `imagen inexistente (${src || 'sin ruta'})`, `añade el archivo (${ASSET_EXTENSIONS.join(', ')}, extensión en minúsculas) o corrige la ruta`)
     }
     for (const { href, path: target } of page.attachments) {
+      rejectPrivate(file, target, href)
       if (!assets.has(target)) contentError(file, `adjunto inexistente (${href})`, 'añade el archivo o corrige la ruta')
     }
   }

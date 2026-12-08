@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { test } from 'node:test'
+import { loadContent } from '../scripts/content/loadContent.mjs'
 import { validateManifest } from '../src/domain/contentRules.mjs'
 import { demo } from './proyecto.mjs'
 
@@ -51,3 +55,29 @@ test('ignora enlaces escritos como código', () => {
 test('rechaza enlaces a páginas ocultas', () => {
   assert.throws(() => demo({ 'index.md': '# A\n\n[t](b.md)', 'b.md': '# B' }, { pages: { b: { hidden: true } } }), /página oculta/)
 })
+
+/** Proyecto en disco, en una carpeta temporal fuera de content/. */
+function enDisco(files) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'docviewer-'))
+  const manifest = { id: 'demo', name: 'Demo', description: 'Proyecto de prueba', group: 'Pruebas', order: 1 }
+  for (const [source, text] of Object.entries({ 'manifest.json': JSON.stringify(manifest), ...files })) {
+    const target = path.join(root, 'demo', source)
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    fs.writeFileSync(target, text)
+  }
+  return root
+}
+
+for (const [caso, markdown] of [
+  ['una imagen', '# A\n\n![logo](_privado/logo.png)'],
+  ['un adjunto', '# A\n\n[informe](_privado/informe.pdf)'],
+]) {
+  test(`rechaza ${caso} de una carpeta privada`, () => {
+    const root = enDisco({ 'index.md': markdown, '_privado/logo.png': '', '_privado/informe.pdf': '' })
+    try {
+      assert.throws(() => loadContent(root), /carpeta privada \(_\.\.\.\)[\s\S]*mueve el archivo a una carpeta sin _ o quita el enlace/)
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true })
+    }
+  })
+}
