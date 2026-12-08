@@ -5,6 +5,7 @@ Visor de documentación multi-proyecto: cada carpeta de `content/` es un proyect
 ## Requisitos
 
 Node 22.18 o posterior (`npm test` ejecuta TypeScript directamente con Node).
+Con nvm basta ejecutar `nvm use` en la carpeta del proyecto.
 
 ## Comandos
 
