@@ -17,6 +17,7 @@ Cada repo es un proyecto independiente del catálogo. Contenido en content/<id>/
 - Markdown: react-markdown + remark-gfm + rehype-slug. Un solo h1 por página. Los bloques `mermaid` se dibujan como diagrama.
 - Diagramas: MarkdownPage/MermaidBlock carga components/MermaidDiagram solo si la página tiene un bloque `mermaid`, y este importa mermaid (securityLevel "strict", tema según el del visor). Mermaid no puede entrar en el bundle principal. La sintaxis no se valida en el build.
 - Contenido: lo prepara en el build un plugin de Vite propio (scripts/content/vitePlugin.mjs). La carga inicial solo lleva proyectos y datos de página, sin texto; cada página (Markdown, encabezados, imágenes y adjuntos) se descarga al visitarla. Las carpetas _ y las páginas ocultas no se publican.
+- Motor de Markdown: fuera del bundle principal. ProjectPage carga MarkdownPage/MarkdownView con React.lazy; lo que el navegador necesita al arrancar sale de src/domain/paths.mjs, no de contentRules.mjs.
 - Búsqueda: el texto por secciones se genera en el build y se descarga al abrir la búsqueda por primera vez; el índice (proyecto, página, ancla, título, texto) se construye y normaliza una sola vez, y se busca tras una breve espera al teclear.
 
 ## Estructura
@@ -29,7 +30,7 @@ src/
 ├── pages/
 │   ├── CatalogPage/ · ProjectPage/ · PendingPage/ · NotFoundPage/
 ├── data/constants.ts
-├── domain/contentRules.mjs · markdownTree.mjs · registry.ts · pageContent.ts · search.ts · searchData.ts · pending.ts · pendingData.ts · types.ts
+├── domain/contentRules.mjs · markdownTree.mjs · paths.mjs · registry.ts · pageContent.ts · search.ts · searchData.ts · pending.ts · pendingData.ts · types.ts
 ├── navigation/useIsMobile.ts · useRouteScroll.ts · useScrollLock.ts
 ├── theme/ThemeContext.ts · ThemeProvider.tsx
 └── styles/global.css (tokens) · shared.module.css (piezas repetidas)

@@ -1,12 +1,11 @@
 // @ts-check
-// Reglas de contenido. Las usan scripts/content/ (validador y build) y, para resolver rutas, el navegador.
+// Reglas de contenido. Las usan scripts/content/ (validador y build); el navegador usa paths.mjs.
 // Sin acceso a disco ni APIs de Vite: debe poder ejecutarse en ambos entornos.
 import { analyzeMarkdown } from './markdownTree.mjs'
+import { ICON_NAMES, compareText, resolveImage, resolveMarkdownLink } from './paths.mjs'
 
-export const ICON_NAMES = /** @type {const} */ ([
-  'book', 'search', 'moon', 'sun', 'menu', 'close', 'monitor', 'database', 'box', 'code', 'info', 'alert',
-  'flag', 'check', 'copy', 'arrow-left', 'arrow-right', 'chevron-right', 'external', 'folder', 'file',
-])
+// Viven en paths.mjs para que el navegador no cargue el motor de Markdown; se reexportan para scripts/ y test/.
+export { ICON_NAMES, compareText, resolveImage, resolveMarkdownLink }
 
 /** Direcciones de primer nivel que usa el visor: ningún proyecto puede llamarse así. */
 export const RESERVED_IDS = /** @type {const} */ (['pendientes'])
@@ -148,44 +147,6 @@ function decodeAnchor(anchor) {
   }
 }
 
-/** @param {string} source @param {string} href */
-export function resolveMarkdownLink(source, href) {
-  const match = href.match(/^([^?#]+\.md)((?:[?#].*)?)$/i)
-  if (!match || match[1].startsWith('/')) return null
-  try {
-    const target = decodeURIComponent(match[1]).replace(/\\/g, '/')
-    const parts = source.split('/').slice(0, -1)
-    for (const segment of target.split('/')) {
-      if (segment === '..') {
-        if (!parts.length) return { source: '', suffix: match[2] }
-        parts.pop()
-      } else if (segment && segment !== '.') {
-        parts.push(segment)
-      }
-    }
-    return { source: parts.join('/'), suffix: match[2] }
-  } catch {
-    return { source: '', suffix: match[2] }
-  }
-}
-
-/**
- * Resuelve el src de una imagen tal como llega al render (ya normalizado como URL).
- * Nunca lanza: una codificación inválida se devuelve como tal.
- * @param {string} source ruta del .md dentro del proyecto
- * @param {string} src
- * @returns {{ type: 'external' } | { type: 'local', path: string } | { type: 'invalid' }}
- */
-export function resolveImage(source, src) {
-  if (src.startsWith('/') || /^[a-z][a-z\d+.-]*:/i.test(src)) return { type: 'external' }
-  try {
-    const folder = source.slice(0, source.lastIndexOf('/') + 1).split('/').map(encodeURIComponent).join('/')
-    return { type: 'local', path: decodeURIComponent(new URL(src, `https://assets.invalid/${folder}`).pathname.slice(1)) }
-  } catch {
-    return { type: 'invalid' }
-  }
-}
-
 /** @param {string} source ruta del .md dentro del proyecto */
 function toPagePath(source) {
   return source.replace(/\.md$/i, '').replace(/(^|\/)index$/i, '').replace(/\/$/, '')
@@ -318,13 +279,6 @@ export function readProject(folder, input, files) {
   }
   checkContent(folder, pages)
   return { manifest, pages }
-}
-
-const collator = new Intl.Collator('es', { numeric: true })
-
-/** Comparación de textos que ordena los números por su valor: "2" antes que "10". @param {string} a @param {string} b */
-export function compareText(a, b) {
-  return collator.compare(a, b)
 }
 
 /** Primero las páginas con order, de menor a mayor; las que no lo tienen van al final, por ruta. @param {ContentPage} a @param {ContentPage} b */

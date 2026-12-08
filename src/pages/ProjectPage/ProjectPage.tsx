@@ -1,13 +1,33 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { Icon } from '../../components/Icon/Icon'
-import { MarkdownPage, MarkdownView } from '../../components/MarkdownPage/MarkdownPage'
+import { PageLoading } from '../../components/MarkdownPage/PageLoading'
 import { APP_NAME } from '../../data/constants'
 import { usePageContent } from '../../domain/pageContent'
 import { formatDate, pageUrl, projects, sectionPages } from '../../domain/registry'
 import { NotFoundPage } from '../NotFoundPage/NotFoundPage'
 import styles from './ProjectPage.module.css'
+
+// El motor de Markdown se descarga al abrir la primera página, no en la carga inicial.
+// React.lazy recuerda un fallo para siempre: si la descarga falla, se crean componentes nuevos
+// para que "Reintentar" vuelva a pedirla.
+function createMarkdownComponents() {
+  let request: Promise<typeof import('../../components/MarkdownPage/MarkdownPage')> | undefined
+  const load = () => {
+    request ??= import('../../components/MarkdownPage/MarkdownPage').catch((error: unknown) => {
+      markdown = createMarkdownComponents()
+      throw error
+    })
+    return request
+  }
+  return {
+    MarkdownPage: lazy(() => load().then((module) => ({ default: module.MarkdownPage }))),
+    MarkdownView: lazy(() => load().then((module) => ({ default: module.MarkdownView }))),
+  }
+}
+
+let markdown = createMarkdownComponents()
 
 export function ProjectPage() {
   const { proyecto, '*': splat } = useParams()
@@ -17,6 +37,7 @@ export function ProjectPage() {
   const title = page && page.path ? `${page.title} — ${project?.name} — ${APP_NAME}` : `${project?.name} — ${APP_NAME}`
 
   const { content, error } = usePageContent(page)
+  const { MarkdownPage, MarkdownView } = markdown
 
   useEffect(() => {
     if (project && (page || !path)) document.title = title
@@ -25,7 +46,7 @@ export function ProjectPage() {
   if (!project || (path && !page)) return <NotFoundPage />
   // Lo recoge el ErrorBoundary de la ruta.
   if (error) throw error
-  if (page?.path) return <MarkdownPage project={project} page={page} content={content} />
+  if (page?.path) return <Suspense fallback={<PageLoading />}><MarkdownPage project={project} page={page} content={content} /></Suspense>
 
   const index = project.pages.find((item) => !item.path)
   // Ficha: solo los datos que el manifest define, en este orden.
@@ -58,7 +79,7 @@ export function ProjectPage() {
           </dl>
         )}
       </header>
-      {index && <div className={styles.intro}><MarkdownView project={project} page={index} content={content} /></div>}
+      {index && <div className={styles.intro}><Suspense fallback={<PageLoading />}><MarkdownView project={project} page={index} content={content} /></Suspense></div>}
       {project.sections.length ? (
         <div className={styles.sections}>
           {project.sections.map((section) => (

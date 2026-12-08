@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { ICON_NAMES } from '../../domain/contentRules.mjs'
+import type { ICON_NAMES } from '../../domain/paths.mjs'
 
 /** Los de ICON_NAMES pueden usarse en un manifest; el resto son solo de la interfaz. */
 export type IconName = typeof ICON_NAMES[number] | 'plus' | 'minus' | 'reset' | 'expand'

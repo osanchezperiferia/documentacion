@@ -8,9 +8,10 @@ import { CodeBlock } from './CodeBlock'
 import { CopyLinkButton } from './CopyLinkButton'
 import { codeContent, codeLanguage } from './codeChildren'
 import { MermaidBlock } from './MermaidBlock'
+import { PageLoading } from './PageLoading'
 import { ScrollTable } from './ScrollTable'
 import { rehypeTaskLabels } from './taskLabels'
-import { resolveImage } from '../../domain/contentRules.mjs'
+import { resolveImage } from '../../domain/paths.mjs'
 import { rehypePlugins, remarkPlugins } from '../../domain/markdownTree.mjs'
 import { pageUrl, resolveMarkdownLink } from '../../domain/registry'
 import type { Page, PageContent, Project } from '../../domain/types'
@@ -107,8 +108,7 @@ export function MarkdownView({ project, page, content }: Props) {
     >{content.markdown}</ReactMarkdown>
   ), [project, page, content])
 
-  // data-loading indica al gestor de scroll y foco que espere al contenido.
-  if (!content) return <p className={styles.loading} role="status" data-loading>Cargando…</p>
+  if (!content) return <PageLoading />
 
   return <div className={styles.content}>{body}</div>
 }

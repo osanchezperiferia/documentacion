@@ -1,5 +1,5 @@
 import content from 'virtual:content'
-import { resolveMarkdownLink } from './contentRules.mjs'
+import { resolveMarkdownLink } from './paths.mjs'
 import type { Page, Project } from './types'
 
 export { resolveMarkdownLink }
