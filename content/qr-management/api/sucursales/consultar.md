@@ -1,6 +1,6 @@
 ---
 title: Consultar sucursal
-summary: GET /v1/qr/branch-office/{merchantId}
+summary: Consulta una sucursal por su merchantId.
 ---
 # Consultar sucursal
 

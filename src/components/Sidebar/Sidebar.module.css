@@ -103,6 +103,20 @@
   background: var(--color-surface-hover);
 }
 
+/* Número de la página en el orden de lectura; el mismo que en la portada del proyecto. */
+.number {
+  flex: none;
+  min-width: 18px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.itemActive .number {
+  color: inherit;
+}
+
 .itemActive,
 .itemActive:hover {
   background: var(--color-accent-soft);

@@ -1,6 +1,6 @@
 ---
 title: Listar sucursales de un comercio
-summary: GET /v1/qr/branch-office/commerce/{commerceId}
+summary: Lista las sucursales de un comercio.
 ---
 # Listar sucursales de un comercio
 

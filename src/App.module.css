@@ -36,9 +36,9 @@
   display: flex;
 }
 
-/* Página con índice: el texto ocupa su ancho de lectura (más el relleno de MarkdownPage) y el índice va justo al lado. */
+/* Página con índice: el texto ocupa todo el ancho libre y el índice va pegado al borde derecho, sin huecos. */
 .documentMain {
-  flex: 0 1 calc(var(--content-max) + 96px);
+  flex: 1 1 0;
 }
 
 .pageAside {

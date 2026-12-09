@@ -15,7 +15,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 18px;
-  max-width: 760px;
+  max-width: none;
   padding: 48px 0 40px;
 }
 
@@ -111,67 +111,85 @@
 }
 
 .intro {
-  max-width: var(--content-max);
+  max-width: none;
   margin-bottom: 40px;
 }
 
-/* Tantas columnas de al menos 320px como quepan. */
 .sections {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: 20px;
-}
-
-.section {
-  min-width: 0;
-  padding: 22px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
-.sectionTitle {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-accent);
+  flex-direction: column;
+  gap: 40px;
 }
 
-.sectionTitle h2 {
-  margin: 0;
-  color: var(--color-text);
+.section h2 {
+  margin: 0 0 16px;
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 24px;
   line-height: 1.2;
 }
 
-.section ul {
+/* Una tarjeta por página: tantas columnas de al menos 320px como quepan. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.section li {
-  padding: 16px 0;
+.cards li {
+  display: flex;
+  min-width: 0;
 }
 
-.section li + li {
-  border-top: 1px solid var(--color-border);
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
-.section a {
+.card:hover {
+  border-color: var(--color-accent);
+  background: var(--color-surface-hover);
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
-.section a:hover {
-  text-decoration-thickness: 2px;
+.number {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
-.section p,
+.cardSummary {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
 .empty {
   margin: 4px 0 0;
   color: var(--color-text-muted);
@@ -184,14 +202,8 @@
     margin: -12px 0;
   }
 
-  .section li {
-    padding: 4px 0 12px;
-  }
-
-  .section a {
-    display: flex;
-    min-height: 44px;
-    align-items: center;
+  .card {
+    padding: 16px;
   }
 }
 

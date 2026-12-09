@@ -1,6 +1,6 @@
 ---
 title: Visión general
-summary: Resumen de los 17 endpoints HTTP y de las reglas comunes a todos.
+summary: Reglas comunes a todos los endpoints (ruta, autenticación, cabeceras y errores) y la lista de los 17, agrupados por tema.
 ---
 # Visión general
 

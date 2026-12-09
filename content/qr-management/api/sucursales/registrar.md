@@ -1,6 +1,6 @@
 ---
 title: Registrar sucursal
-summary: POST /v1/qr/branch-office/register
+summary: Registra una sucursal en el proveedor y la guarda en DynamoDB.
 ---
 # Registrar sucursal
 

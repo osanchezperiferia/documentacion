@@ -1,6 +1,6 @@
 ---
 title: Actualizar nombre de sucursal
-summary: POST /v1/qr/branch-office/{merchantId}/name
+summary: Cambia el nombre de una sucursal.
 ---
 # Actualizar nombre de sucursal
 

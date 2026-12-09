@@ -1,6 +1,6 @@
 ---
 title: Actualizar cuenta de sucursal
-summary: POST /v1/qr/branch-office/{merchantId}/account
+summary: Cambia la cuenta bancaria de una sucursal.
 ---
 # Actualizar cuenta de sucursal
 

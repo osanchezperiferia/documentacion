@@ -1,6 +1,6 @@
 ---
 title: Sucursales
-summary: Los cinco endpoints de branch-office para registrar, consultar y actualizar sucursales.
+summary: Lo común a los cinco endpoints de branch-office: cómo se registra una sucursal, dónde se guarda y qué falta confirmar.
 ---
 # Sucursales
 

@@ -24,6 +24,6 @@
   },
   "sections": {
     "api": { "title": "API" },
-    "api/sucursales": { "title": "API · Sucursales" }
+    "api/sucursales": { "title": "Sucursales" }
   }
 }

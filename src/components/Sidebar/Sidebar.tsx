@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { Project } from '../../domain/types'
 import { useIsMobile } from '../../navigation/useIsMobile'
-import { normalizePath, pageUrl, pendingTotals, projects, sectionPages } from '../../domain/registry'
+import { normalizePath, pageNumber, pageUrl, pendingTotals, projects, sectionPages } from '../../domain/registry'
 import { Icon } from '../Icon/Icon'
 import { ProjectBadge } from '../ProjectBadge/ProjectBadge'
 import styles from './Sidebar.module.css'
@@ -75,6 +75,7 @@ export function Sidebar({ project, open, onClose }: SidebarProps) {
                 {sectionPages(project, section.folder).map((page) => (
                   <li key={page.path}>
                     <Link {...itemProps(pageUrl(project, page))}>
+                      <span className={styles.number} aria-hidden="true">{pageNumber(project, page)}</span>
                       {page.title}
                     </Link>
                   </li>

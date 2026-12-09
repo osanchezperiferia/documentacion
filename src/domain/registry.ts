@@ -24,6 +24,11 @@ export function sectionPages(project: Project, folder: string) {
   return project.pages.filter((page) => page.path && page.folder === folder)
 }
 
+/** Número de la página en el orden de lectura (1 es la primera después del inicio). Lo comparten la portada y el menú. */
+export function pageNumber(project: Project, page: Page) {
+  return project.pages.filter((item) => item.path).indexOf(page) + 1
+}
+
 export function pageUrl(project: Project, page: Page) {
   return `/${project.id}${page.path ? `/${page.path}` : ''}`
 }
