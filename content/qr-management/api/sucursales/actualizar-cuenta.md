@@ -4,52 +4,54 @@ summary: Cambia la cuenta bancaria de una sucursal en la tabla de sucursales.
 ---
 # Actualizar cuenta de sucursal
 
+Cambia la cuenta bancaria de una sucursal guardada (tipo, número y banco), buscándola por su `merchantId`. El cambio queda solo en la tabla de sucursales: el servicio de registro conserva la cuenta que recibió al registrarla.
+
 `POST /v1/qr/branch-office/{merchantId}/account`
 
-Cambia la cuenta bancaria de una sucursal guardada (tipo, número y banco), buscándola por su `merchantId`. El cambio queda solo en la tabla de sucursales.
+## Entrada
 
-## Petición
-
-### Cabeceras
+| Nombre | Dónde | Qué es | Ejemplo |
+|---|---|---|---|
+| `merchantId` | Ruta | Identificador que el servicio de registro asignó a la sucursal al registrarla | `MERCH-001` |
 
 No lleva cabeceras propias.
 
-### Parámetros
+Body:
 
-| Parámetro | Dónde | Descripción | Ejemplo |
+| Campo | Tipo | Obligatorio | Qué es |
 |---|---|---|---|
-| `merchantId` | Ruta | Identificador de la sucursal que asignó el servicio externo al registrarla. | `MERCHANT-EJEMPLO-01` |
+| `accountType` | Texto | No | Tipo de la cuenta nueva |
+| `accountNumber` | Texto | No | Número de la cuenta nueva |
+| `bankId` | Texto | No | Código del banco de la cuenta nueva, de cuatro dígitos en las pruebas (`0023`) |
 
-### Body
+Los tres se guardan tal como llegan, sin validar, y siempre se sobrescriben.
 
-| Campo | Tipo | Obligatorio | Descripción |
-|---|---|---|---|
-| `accountType` | Texto | No | Tipo de la cuenta bancaria nueva. |
-| `accountNumber` | Texto | No | Número de la cuenta bancaria nueva. |
-| `bankId` | Texto | No | Banco de la cuenta nueva. |
+> **Por validar.** Si un campo ausente borra el valor guardado o lo deja igual: el servicio escribe el valor nulo y no fija cómo lo trata DynamoDB. Se resuelve con una prueba en dev.
 
-> **Nota.** El servicio no valida ningún campo: guarda los tres tal como llegan y los sobrescribe siempre. Si alguno no llega, envía un valor nulo a la tabla.
+**Entrada · lo que recibe**
 
 ```json
 {
-  "accountType": "TIPO-CUENTA-EJEMPLO",
-  "accountNumber": "0000000002",
-  "bankId": "0000"
+  "accountType": "CAHO",
+  "accountNumber": "987654321",
+  "bankId": "0023"
 }
 ```
 
-## Respuestas
+## Salida
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
-| HTTP | `statusCode` | Cuándo ocurre | Qué pasa con la sucursal |
-|---|---|---|---|
-| 200 | `"200"` | La cuenta se actualizó. | Se actualiza. |
-| 400 | `"400"` | No hay ninguna sucursal con ese `merchantId`. `message`: `Branch profile not found`. | No existe. |
-| 400 | No aplica | La petición llegó sin body. | No cambia. |
-| 500 | No aplica | Falló la lectura o el guardado en la tabla. | No cambia. |
+| HTTP | `statusCode` | Cuándo ocurre |
+|---|---|---|
+| 200 | `"200"` | La cuenta se actualizó, solo en la tabla |
+| 400 | `"400"` | No hay ninguna sucursal con ese `merchantId`. `message`: `Branch profile not found`. Nada cambia |
+| 400 | — | La petición llegó sin body |
+| 500 | — | Falló la búsqueda o el guardado en la tabla |
 
-### Ejemplo de éxito
+> **Por validar.** Si basta con cambiar la cuenta en la tabla para que los pagos lleguen a la cuenta nueva, ya que el servicio de registro no recibe el cambio. Se resolvería con el equipo de ese servicio.
+
+**Salida · lo que responde**
 
 ```json
 {
@@ -57,7 +59,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 }
 ```
 
-### Ejemplo de sucursal no encontrada
+**Salida · lo que responde** cuando no encuentra la sucursal:
 
 ```json
 {
@@ -66,45 +68,41 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 }
 ```
 
-### Ejemplo de respuesta no exitosa
-
-No aplica: fuera de los casos anteriores, solo puede responder los errores de [Cómo responde la API](../index.md#cómo-responde-la-api).
-
-## Qué cambia
-
-- **Tabla de sucursales.** Actualiza `accountType`, `accountNumber`, `bankId` y `updatedAt` de la sucursal.
-- **Servicio externo de registro.** Nada: no se le envía el cambio. Ese servicio conserva la cuenta que recibió al registrar la sucursal.
-- **Colas.** No publica mensajes.
-
 ## Cómo funciona
-
-### Secuencia
 
 ```mermaid
 sequenceDiagram
   accTitle: Cambio de cuenta de una sucursal
+  autonumber
   participant C as Cliente
   participant S as QR Management
   participant D as Tabla de sucursales
   C->>S: POST con el merchantId y la cuenta nueva
-  S->>D: Busca por merchantId
-  D-->>S: Sucursal o nada
-  alt Encontrada
-    S->>D: Guarda la cuenta nueva
-    S-->>C: statusCode 200
-  else No encontrada
-    S-->>C: HTTP 400
+  S->>D: Busca el merchantId en merchant-index
+  D-->>S: Filas encontradas, o ninguna
+  alt Encontró al menos una
+    S->>D: Escribe la fila con la cuenta nueva
+    S-->>C: HTTP 200, statusCode 200
+  else No encontró ninguna
+    S-->>C: HTTP 400, statusCode 400
   end
 ```
 
-### Flujo
+**Paso a paso del diagrama**
+
+1. El cliente envía la cuenta nueva; el controlador pasa el `merchantId` y el body al handler. [BranchController.java · 58-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L58-L64)
+2. El repositorio consulta el índice `merchant-index`. [BranchProfileDynamoRepository.java · 102-110](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L102-L110)
+3. Se queda con la primera fila que devuelve la consulta.
+4. Le cambia `accountType`, `accountNumber`, `bankId` y `updatedAt` (fecha actual) y escribe la fila completa. [BranchProfileDynamoRepository.java · 84-100](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L84-L100)
+5. Responde `statusCode` `"200"`. [UpdateBranchAccountByMerchantIdHandler.java · 34-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchAccountByMerchantIdHandler.java#L34-L36)
+6. Sin filas, el handler lanza un error que se responde como HTTP 400. [BranchProfileExceptionHandler.java · 20-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/BranchProfileExceptionHandler.java#L20-L30)
 
 ```mermaid
 flowchart TD
   accTitle: Decisiones al cambiar la cuenta de una sucursal
   A["Llega la petición"] --> B{"¿Trae body?"}
   B -->|No| R400M["HTTP 400 de Micronaut"]
-  B -->|Sí| C["Busca por merchantId en merchant-index"]
+  B -->|Sí| C["Busca en merchant-index"]
   C --> D{"¿Falló la búsqueda?"}
   D -->|Sí| E500["HTTP 500"]
   D -->|No| F{"¿Encontró la sucursal?"}
@@ -115,26 +113,12 @@ flowchart TD
   H -->|Sí| R200["HTTP 200, statusCode 200"]
 ```
 
-### Pasos
+## Elementos
 
-1. Busca el `merchantId` en el índice `merchant-index` y toma la primera fila que devuelve la búsqueda.
-2. Si no hay ninguna, responde HTTP 400.
-3. A esa fila le cambia `accountType`, `accountNumber`, `bankId` y `updatedAt` (fecha actual, formato `yyyy-MM-dd'T'HH:mm:ss.SSS`).
-4. Vuelve a escribir la fila completa en la tabla.
-
-### Lo que se envía al servicio externo
-
-No aplica: este endpoint no llama al servicio externo.
-
-## Por validar
-
-> **Por validar.** Si un campo nulo borra el valor guardado o lo deja como estaba. Depende del modo de actualización de DynamoDB, que el servicio no fija.
-
-> **Por validar.** Si basta con cambiar la cuenta en la tabla para que los pagos lleguen a la cuenta nueva. El servicio externo de registro no recibe el cambio, así que podría seguir usando la cuenta original.
-
-## Código
-
-- Controlador: [BranchController.java · 58-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L58-L64)
-- Handler: [UpdateBranchAccountByMerchantIdHandler.java · 21-37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchAccountByMerchantIdHandler.java#L21-L37)
-- Repositorio: [BranchProfileDynamoRepository.java · 84-100](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L84-L100)
-- Repositorio: [BranchProfileDynamoRepository.java · 102-110](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L102-L110)
+| Elemento | Qué es | Evidencia |
+|---|---|---|
+| Controlador | Recibe el `POST` y pasa el `merchantId` y el body al handler | [BranchController.java · 58-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L58-L64) |
+| Handler | Pide el cambio y, si no hay sucursal, lanza el error de no encontrada | [UpdateBranchAccountByMerchantIdHandler.java · 21-37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchAccountByMerchantIdHandler.java#L21-L37) |
+| Manejo del error | Convierte el error de no encontrada en HTTP 400 con `statusCode` y `message` | [BranchProfileExceptionHandler.java · 20-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/BranchProfileExceptionHandler.java#L20-L30) |
+| Repositorio | Busca la fila, cambia la cuenta y la fecha, y la reescribe completa | [BranchProfileDynamoRepository.java · 84-100](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L84-L100) |
+| Tabla de sucursales | Cambian `accountType`, `accountNumber`, `bankId` y `updatedAt` de una fila. Ver [Dónde se guardan](index.md#dónde-se-guardan) | [BranchProfileTable.java · 72-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/BranchProfileTable.java#L72-L76) |

@@ -1,43 +1,39 @@
 ---
 title: Sucursales
-summary: Endpoints para registrar, consultar, listar y actualizar las sucursales de un comercio.
+summary: Qué es una sucursal, los 5 endpoints que la gestionan y dónde se guarda.
 ---
 # Sucursales
 
-Para crear una sucursal, el servicio la registra primero en un servicio externo de registro de sucursales, que le asigna un identificador llamado `merchantId`, y después la guarda en una tabla de DynamoDB. La consulta, el listado y las actualizaciones trabajan solo sobre esa tabla.
+Qué es una sucursal para QR Management, qué endpoints la gestionan y dónde queda guardada. Todos están bajo `/v1/qr/branch-office`.
 
-Todos los endpoints de este grupo están bajo la ruta `/v1/qr/branch-office`.
+## Qué es una sucursal
+
+Una sucursal es una sede de un comercio, con nombre, dirección, ciudad, cuenta bancaria y administrador propios. Pertenece a un comercio por su `commerceId`, y con ese valor se listan las sucursales del comercio. Para consultarla o actualizarla se usa su `merchantId`, que no genera QR Management: lo asigna el servicio de registro de sucursales al registrarla.
+
+> **Por validar.** El nombre real del servicio de registro de sucursales. El código solo da su URL (propiedad `qr.branch.register.api`) y lee su respuesta con el modelo `RielesGeneralResponse`; lo sabría el equipo dueño de QR Management.
 
 ## Endpoints
 
 | Método | Ruta | Qué hace | Ver |
 |---|---|---|---|
-| POST | `/v1/qr/branch-office/register` | Registra una sucursal en el servicio externo y la guarda. | [Registrar sucursal](registrar.md) |
-| GET | `/v1/qr/branch-office/{merchantId}` | Devuelve el detalle de una sucursal. | [Consultar sucursal](consultar.md) |
-| GET | `/v1/qr/branch-office/commerce/{commerceId}` | Lista las sucursales de un comercio. | [Listar sucursales de un comercio](listar-por-comercio.md) |
-| POST | `/v1/qr/branch-office/{merchantId}/name` | Cambia el nombre de una sucursal. | [Actualizar nombre de sucursal](actualizar-nombre.md) |
-| POST | `/v1/qr/branch-office/{merchantId}/account` | Cambia la cuenta de una sucursal. | [Actualizar cuenta de sucursal](actualizar-cuenta.md) |
+| POST | `/v1/qr/branch-office/register` | Registra la sucursal en el servicio de registro y la guarda | [Registrar sucursal](registrar.md) |
+| GET | `/v1/qr/branch-office/{merchantId}` | Devuelve todos los datos de una sucursal | [Consultar sucursal](consultar.md) |
+| GET | `/v1/qr/branch-office/commerce/{commerceId}` | Lista las sucursales de un comercio, con un resumen de cada una | [Listar sucursales de un comercio](listar-por-comercio.md) |
+| POST | `/v1/qr/branch-office/{merchantId}/name` | Cambia el nombre de una sucursal | [Actualizar nombre de sucursal](actualizar-nombre.md) |
+| POST | `/v1/qr/branch-office/{merchantId}/account` | Cambia la cuenta bancaria de una sucursal | [Actualizar cuenta de sucursal](actualizar-cuenta.md) |
+
+> **Por validar.** Qué sistema llama a estos endpoints; el código del servicio no lo dice. Pista, no confirmada: la documentación del portal menciona una pantalla de cambio de cuenta de una sucursal en el micro de enrollment. Se resolvería con el equipo del portal.
 
 ## Dónde se guardan
 
-Cada sucursal es una fila de una tabla de DynamoDB. El servicio toma el nombre de la tabla y la URL del servicio externo de registro de dos propiedades que no están en el repositorio: las lee de AWS Systems Manager Parameter Store, cuya lectura está activada en `bootstrap.yml`.
+Cada sucursal es una fila de una tabla de DynamoDB. La consulta, el listado y las actualizaciones solo leen y escriben esa tabla; no llaman al servicio de registro.
 
-| Propiedad | Parámetro | Tipo |
+| Elemento | Qué es | Evidencia |
 |---|---|---|
-| `qr.branch.dynamodb.name` | `qr/branch/dynamodb/name` | SecureString |
-| `qr.branch.register.api` | `qr/branch/register/api` | SecureString |
+| Tabla de sucursales | Tabla de DynamoDB con una fila por sucursal. Su nombre sale de la propiedad `qr.branch.dynamodb.name`, que no está en el repositorio | [QrRielesParamStore.java · 41-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/parameter/QrRielesParamStore.java#L41-L42) |
+| Clave | `pk = BRANCH#<branchId>` y `sk = METADATA`. El `branchId` es un UUID que genera el servicio al registrar | [BranchProfileTable.java · 16-17](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/BranchProfileTable.java#L16-L17) |
+| Índice `merchant-index` | Clave: `merchantId`. Lo usan la consulta y las dos actualizaciones | [BranchProfileTable.java · 72-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/BranchProfileTable.java#L72-L76) |
+| Índice `commerce-index` | Clave: `commerceId`, con `cityId` como clave de orden. Lo usa el listado | [BranchProfileTable.java · 55-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/BranchProfileTable.java#L55-L64) |
+| Índice `city-index` | Clave: `commerceId#cityId`. Se llena al registrar si llegan los dos valores, pero ningún endpoint lo consulta | [BranchProfileTable.java · 66-70](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/BranchProfileTable.java#L66-L70) |
 
-La tabla tiene esta clave y estos índices:
-
-| Elemento | Definición |
-|---|---|
-| Clave | `pk = BRANCH#<branchId>` y `sk = METADATA` |
-| Índice `merchant-index` | Clave: `merchantId`. Lo usan la consulta y las actualizaciones. |
-| Índice `commerce-index` | Clave: `commerceId`, con `cityId` como clave de orden. Lo usa el listado. |
-| Índice `city-index` | Clave: `commerceId#cityId`. El servicio llena ese valor al registrar si llegan `commerceId` y `cityId`, pero ningún endpoint consulta este índice. |
-
-En dev, los tres índices coinciden con los del código y traen **todos los atributos** de la fila, así que la consulta, el listado y las actualizaciones leen la sucursal completa.
-
-## Por validar
-
-> **Por validar.** Qué sistema llama a estos endpoints. El código del servicio no lo indica, y saberlo dice a quién afecta un cambio en ellos.
+En dev, los tres índices proyectan todos los atributos de la fila, así que la consulta, el listado y las actualizaciones leen la sucursal completa.

@@ -1,27 +1,27 @@
 ---
 title: Introducción
-summary: Qué es la API de QR Management, qué grupos de endpoints tiene y cómo responde.
+summary: Grupos de endpoints de la API de QR Management y las reglas comunes de sus respuestas.
 ---
 # Introducción
 
-La API de QR Management es una **API REST** que recibe y devuelve **JSON**.
+Qué grupos de endpoints tiene la API de QR Management y las reglas que comparten todas sus respuestas. Es una API REST que recibe y devuelve JSON.
 
-## Endpoints
+## Grupos de endpoints
 
-| Grupo | Qué cubre | Endpoints | Ver |
+| Grupo | Contenido | Endpoints | Ver |
 |---|---|---|---|
-| Sucursales | Registrar, consultar, listar y actualizar las sucursales de un comercio. | 5 | [Sucursales](sucursales/index.md) |
+| Sucursales | Registrar, consultar, listar y actualizar las sucursales de un comercio | 5 | [Sucursales](sucursales/index.md) |
 
 ## Cómo responde la API
 
 Estas reglas valen para todos los endpoints. Cada página de endpoint remite aquí y no las repite.
 
-- **HTTP 200 no siempre es éxito.** Muchos endpoints responden HTTP 200 aunque la operación no salga bien. El resultado real va en el campo `statusCode` del cuerpo, junto con `message`.
-- **Error interno.** Responde HTTP 500 con el texto plano `Error, please wait a few minutes before you try again.` No es un objeto JSON.
+- **HTTP 200 no siempre es éxito.** Muchos endpoints responden HTTP 200 aunque la operación falle. El resultado real va en el campo `statusCode` del cuerpo, junto con `message`.
+- **Error interno.** Responde HTTP 500 con el texto plano `Error, please wait a few minutes before you try again.`, no con JSON.
 - **Petición sin body.** En los endpoints que exigen body, responde HTTP 400 con el error de Micronaut `Required Body [...] not specified`. La petición no llega al servicio.
 - **Campos nulos.** Los campos con valor nulo no aparecen en las respuestas.
 
-Así llega el error de Micronaut cuando falta el body (`path` y `href` cambian según el endpoint):
+**Salida · lo que responde** cuando falta el body (`path` y `href` cambian según el endpoint):
 
 ```json
 {
@@ -36,7 +36,7 @@ Así llega el error de Micronaut cuando falta el body (`path` y `href` cambian s
   },
   "_links": {
     "self": {
-      "href": "/v1/qr/branch-office/MERCHANT-EJEMPLO-01/name",
+      "href": "/v1/qr/branch-office/MERCH-001/name",
       "templated": false
     }
   }
@@ -45,8 +45,8 @@ Así llega el error de Micronaut cuando falta el body (`path` y `href` cambian s
 
 ## Autenticación
 
-El servicio no exige autenticación; los endpoints que reciben un token lo indican en su página.
+El servicio no exige autenticación; un endpoint que reciba un token lo indica en su página.
 
 ## Trazabilidad
 
-Si la petición trae la cabecera `X-Request-ID` (o `x-amzn-requestid`, que gana si llegan las dos), ese valor aparece en cada línea de log de la petición; si no, el servicio genera uno.
+Cada línea de log de una petición lleva el valor de `x-amzn-requestid` o, si no llega, de `X-Request-ID`; sin ninguna de las dos, el servicio genera uno.

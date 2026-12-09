@@ -4,104 +4,71 @@ summary: Devuelve todas las sucursales de un comercio, con un resumen de cada un
 ---
 # Listar sucursales de un comercio
 
+Devuelve todas las sucursales de un comercio, con un resumen de cada una. Sirve para mostrar las sucursales de un comercio sin consultarlas una por una.
+
 `GET /v1/qr/branch-office/commerce/{commerceId}`
 
-Devuelve todas las sucursales de un comercio, con un resumen de cada una.
+## Entrada
 
-## Petición
-
-### Cabeceras
-
-No lleva cabeceras propias.
-
-### Parámetros
-
-| Parámetro | Dónde | Descripción | Ejemplo |
+| Nombre | Dónde | Qué es | Ejemplo |
 |---|---|---|---|
-| `commerceId` | Ruta | Comercio cuyas sucursales se quieren listar: el `commerceId` con el que se registraron. | `COMERCIO-EJEMPLO-01` |
+| `commerceId` | Ruta | Comercio cuyas sucursales se quieren: el `commerceId` con el que se registraron | `MER-001` |
 
-### Body
+No lleva cabeceras propias ni body.
 
-No lleva body.
-
-## Respuestas
+## Salida
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
-| HTTP | `statusCode` | Cuándo ocurre | Qué pasa con la sucursal |
-|---|---|---|---|
-| 200 | No aplica: la respuesta es una lista | La consulta funcionó. Si el comercio no tiene sucursales, la lista llega vacía (`[]`). | No cambia. |
-| 500 | No aplica | Falló la consulta a la tabla. | No cambia. |
+| HTTP | `statusCode` | Cuándo ocurre |
+|---|---|---|
+| 200 | — (la respuesta es una lista) | La consulta funcionó. Sin sucursales, la lista llega vacía (`[]`) |
+| 500 | — | Falló la consulta a la tabla |
 
-### Ejemplo de éxito
+**Salida · lo que responde**
 
 ```json
 [
   {
-    "branchId": "00000000-0000-0000-0000-000000000001",
-    "branchName": "Sucursal Ejemplo Norte",
-    "bankId": "0000",
-    "accountType": "TIPO-CUENTA-EJEMPLO",
-    "accountNumber": "0000000000",
-    "adminBranchName": "Administrador Ejemplo"
+    "branchId": "3f2b1c9e-0000-4000-8000-000000000001",
+    "branchName": "Sucursal Prueba Norte",
+    "bankId": "0023",
+    "accountType": "CAHO",
+    "accountNumber": "123456789",
+    "adminBranchName": "Admin Principal"
   }
 ]
 ```
 
-El resumen no incluye el `merchantId`. Para ver todos los datos de una sucursal, usa [Consultar sucursal](consultar.md).
-
-### Ejemplo de sucursal no encontrada
-
-No aplica: si el comercio no tiene sucursales, la respuesta es una lista vacía (`[]`).
-
-### Ejemplo de respuesta no exitosa
-
-No aplica: fuera del caso de éxito, solo puede responder el error interno.
-
-## Qué cambia
-
-No cambia nada: solo lee la tabla de sucursales.
+El resumen no trae el `merchantId`: para ver todos los datos de una sucursal hay que [consultarla](consultar.md) con él.
 
 ## Cómo funciona
-
-### Secuencia
 
 ```mermaid
 sequenceDiagram
   accTitle: Listado de las sucursales de un comercio
+  autonumber
   participant C as Cliente
   participant S as QR Management
   participant D as Tabla de sucursales
   C->>S: GET con el commerceId
-  S->>D: Busca por commerceId
-  D-->>S: Todas las sucursales del comercio
-  S-->>C: Lista con un resumen de cada una
+  S->>D: Busca el commerceId en commerce-index
+  D-->>S: Todas las filas del comercio
+  S-->>C: HTTP 200 con un resumen de cada una
 ```
 
-### Flujo
+**Paso a paso del diagrama**
 
-```mermaid
-flowchart TD
-  accTitle: Decisiones al listar las sucursales de un comercio
-  A["Llega la petición"] --> B["Busca por commerceId en commerce-index"]
-  B --> C{"¿Falló la consulta?"}
-  C -->|Sí| E500["HTTP 500"]
-  C -->|No| R200["HTTP 200 con la lista, vacía si no hay sucursales"]
-```
+1. El cliente pide las sucursales; el controlador pasa el `commerceId` al handler. [BranchController.java · 44-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L44-L48)
+2. El repositorio consulta el índice `commerce-index` con ese valor. [BranchProfileDynamoRepository.java · 57-68](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L57-L68)
+3. Recorre todas las páginas de resultados: la lista no se pagina ni se filtra por `status`, y sale en el orden del índice, por `cityId`.
+4. Devuelve seis campos de cada fila. [BranchSummaryResponseFactory.java · 10-19](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/BranchSummaryResponseFactory.java#L10-L19)
 
-### Pasos
+## Elementos
 
-1. Busca el `commerceId` en el índice `commerce-index` de la tabla.
-2. Recorre todas las páginas de resultados: la lista no está paginada.
-3. No filtra por `status`: incluye todas las filas del comercio, en el orden del índice, cuya clave de orden es `cityId`.
-4. Devuelve un resumen de cada fila.
-
-### Lo que se envía al servicio externo
-
-No aplica: este endpoint no llama al servicio externo.
-
-## Código
-
-- Controlador: [BranchController.java · 44-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L44-L48)
-- Handler: [FindBranchesByCommerceIdHandler.java · 22-28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/FindBranchesByCommerceIdHandler.java#L22-L28)
-- Repositorio: [BranchProfileDynamoRepository.java · 57-68](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L57-L68)
+| Elemento | Qué es | Evidencia |
+|---|---|---|
+| Controlador | Recibe el `GET` y pasa el `commerceId` al handler | [BranchController.java · 44-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L44-L48) |
+| Handler | Convierte cada fila en un resumen | [FindBranchesByCommerceIdHandler.java · 22-28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/FindBranchesByCommerceIdHandler.java#L22-L28) |
+| Repositorio | Trae todas las filas del comercio, de todas las páginas | [BranchProfileDynamoRepository.java · 57-68](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L57-L68) |
+| Tabla de sucursales | Se lee por el índice `commerce-index`; no se modifica. Ver [Dónde se guardan](index.md#dónde-se-guardan) | [BranchProfileTable.java · 55-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/BranchProfileTable.java#L55-L64) |
