@@ -19,10 +19,10 @@ Body:
 | `address` | Texto | Sí | Dirección de la sucursal, con la vía y el número separados por un espacio, como `Calle 123 # 45-67`. Sin espacio, nula o vacía, la petición falla con HTTP 500 |
 | `nameCommerce` | Texto | No | Nombre de la sucursal. Se guarda como `branchName` |
 | `commerceId` | Texto | No | Comercio al que pertenece la sucursal. Con él se [listan las sucursales del comercio](listar-por-comercio.md) |
-| `merchantId` | Texto | No | Identificador que se envía al servicio de registro. No es el `merchantId` con el que queda guardada la sucursal: ese lo asigna el servicio de registro |
-| `documentType` | Texto | No | Tipo de documento de identificación, como `CC` |
-| `identification` | Texto | No | Número de ese documento |
-| `bankId` | Texto | No | Código del banco de la cuenta de la sucursal, de cuatro dígitos en las pruebas (`0023`) |
+| `merchantId` | Texto | Sí | Identificador que se envía al servicio de registro, en la cabecera `X-KeyAcctId`. No es el `merchantId` con el que queda guardada la sucursal: ese lo asigna el servicio de registro |
+| `documentType` | Texto | Sí | Tipo de documento de identificación, como `CC`. Va en la cabecera `DocumentType` |
+| `identification` | Texto | Sí | Número de ese documento. Va en la cabecera `Identification` |
+| `bankId` | Texto | Sí | Código del banco de la cuenta de la sucursal, de cuatro dígitos en las pruebas (`0023`). También va en la cabecera `X-CompanyId` |
 | `accountType` | Texto | No | Tipo de la cuenta bancaria de la sucursal |
 | `accountNumber` | Texto | No | Número de la cuenta bancaria de la sucursal |
 | `cityId` | Texto | No | Código DANE de la ciudad, como `11001`. Es el que recibe el servicio de registro como `DaneCode` |
@@ -32,11 +32,14 @@ Body:
 | `adminBranchId` | Texto | No | Identificador del administrador de la sucursal. Solo se guarda |
 | `adminBranchName` | Texto | No | Nombre del administrador de la sucursal. Solo se guarda |
 | `createdBy` | Texto | No | Usuario que crea la sucursal. Solo se guarda |
-| `ipAddress` | Texto | No | Dirección IP de quien hace el registro |
-| `userAgent` | Texto | No | Navegador o cliente de quien hace el registro |
+| `ipAddress` | Texto | Sí | Dirección IP de quien hace el registro. Va en la cabecera `Client-IP` |
+| `userAgent` | Texto | Sí | Navegador o cliente de quien hace el registro. Va en la cabecera `User-Agent` |
 | `country`, `partnerBankId` | Texto | No | Se aceptan pero no se usan |
 
-Fuera de `address`, el servicio no valida ningún campo: los envía y los guarda tal como llegan.
+El servicio no valida el contenido de ningún campo: los envía y los guarda tal como llegan. Pero `address` y los seis campos que van en cabeceras tienen que llegar:
+
+- Sin `address` válida, la petición falla con HTTP 500.
+- Si falta `merchantId`, `documentType`, `identification`, `bankId`, `ipAddress` o `userAgent`, el cliente HTTP rechaza la cabecera vacía antes de enviar nada: responde `statusCode` `"500"` con `message` `value` y no llama al servicio de registro. [RegisterBranchHeadersFactory.java · 31-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/RegisterBranchHeadersFactory.java#L31-L39), [RegisterBranchConsumerHttp.java · 58-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L58-L72)
 
 > **Por validar.** Qué valores acepta el servicio de registro en `documentType`, `accountType` (las pruebas usan `CAHO` y `SAVINGS`), `bankId` y `cityId`. Se resolvería con el equipo de ese servicio.
 
@@ -73,13 +76,14 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
 | HTTP | `statusCode` | Cuándo ocurre |
 |---|---|---|
-| 200 | `"201"` | El servicio de registro respondió 201 con un `MerchantID`. `message` llega vacío. La sucursal se guarda |
-| 200 | `"201"` | El servicio de registro respondió 201 con un `MerchantID` vacío. La sucursal no se guarda |
+| 200 | `"201"` | El servicio de registro respondió 201 con un `MerchantID`. Sin `message`. La sucursal se guarda |
+| 200 | `"201"` | El servicio de registro respondió 201 con un `MerchantID` vacío. Responde `branchInfo` sin `merchantId`. La sucursal no se guarda |
 | 200 | `"206"` | El servicio de registro respondió 201 sin `MerchantID`. `message`: `Missing branch identifier in response`. No se guarda |
 | 200 | El del servicio de registro | Respondió con otro código menor que 400. `message`: su descripción de estado, o `Unknown error from provider`. No se guarda |
 | 200 | El del servicio de registro | Respondió con un código de error (400 o mayor). `message`: el del error de la llamada. No se guarda |
 | 200 | `"400"` | Su respuesta no se pudo leer como JSON. No se guarda |
 | 200 | `"408"` | Se agotó el tiempo de espera de la llamada. No se guarda |
+| 200 | `"500"` | Faltaba `merchantId`, `documentType`, `identification`, `bankId`, `ipAddress` o `userAgent`. `message`: `value`. No se llama al servicio de registro ni se guarda |
 | 200 | `"500"` | La llamada falló por otro motivo. `message`: el del error, o `unknown error`. No se guarda |
 | 400 | — | La petición llegó sin body |
 | 500 | — | `address` llegó nula, vacía o sin espacio. No se llama al servicio de registro |
@@ -90,7 +94,6 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 ```json
 {
   "statusCode": "201",
-  "message": "",
   "branchInfo": {
     "enrollmentId": "1234",
     "merchantId": "MERCH-001",
@@ -103,7 +106,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
 > **Por validar.** Si el campo llega como `xRequestId` o como `xrequestId`, por cómo está escrita la clase. Se resuelve con una llamada real que reciba 201.
 
-**Salida · lo que responde** en los demás casos con HTTP 200, sin `branchInfo`:
+**Salida · lo que responde** en los demás casos con HTTP 200, sin `branchInfo` (salvo el de `MerchantID` vacío):
 
 ```json
 {
@@ -149,7 +152,9 @@ flowchart TD
   B -->|No| R400M["HTTP 400 de Micronaut"]
   B -->|Sí| C{"¿address tiene un espacio?"}
   C -->|No| E500A["HTTP 500"]
-  C -->|Sí| D["Llama al servicio de registro"]
+  C -->|Sí| C2{"¿Llegaron los seis campos que van en cabeceras?"}
+  C2 -->|No| R500H["statusCode 500, message value, sin llamar"]
+  C2 -->|Sí| D["Llama al servicio de registro"]
   D --> F{"¿Cómo terminó la llamada?"}
   F -->|"Tiempo agotado"| R408["statusCode 408"]
   F -->|"Otro fallo"| R500["statusCode 500"]

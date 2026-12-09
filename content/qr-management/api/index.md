@@ -19,7 +19,7 @@ Estas reglas valen para todos los endpoints. Cada página de endpoint remite aqu
 - **HTTP 200 no siempre es éxito.** Muchos endpoints responden HTTP 200 aunque la operación falle. El resultado real va en el campo `statusCode` del cuerpo, junto con `message`.
 - **Error interno.** Responde HTTP 500 con el texto plano `Error, please wait a few minutes before you try again.`, no con JSON.
 - **Petición sin body.** En los endpoints que exigen body, responde HTTP 400 con el error de Micronaut `Required Body [...] not specified`. La petición no llega al servicio.
-- **Campos nulos.** Los campos con valor nulo no aparecen en las respuestas.
+- **Campos nulos o vacíos.** Los campos nulos y los de texto vacío (`""`) no aparecen en las respuestas. Es lo que hace Micronaut 3 por defecto, y el repositorio no lo cambia.
 
 **Salida · lo que responde** cuando falta el body (`path` y `href` cambian según el endpoint):
 

@@ -22,7 +22,7 @@ Body:
 |---|---|---|---|
 | `branchName` | Texto | No | Nombre nuevo de la sucursal. Se guarda tal como llega, sin validar |
 
-> **Por validar.** Si un `branchName` ausente borra el nombre guardado o lo deja igual: el servicio escribe el valor nulo y no fija cómo lo trata DynamoDB. Se resuelve con una prueba en dev.
+Si `branchName` no llega, la sucursal se queda sin nombre: el servicio actualiza la fila con `updateItem` del SDK de DynamoDB, que por defecto borra los atributos nulos. [BranchProfileDynamoRepository.java · 76-78](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L76-L78)
 
 **Entrada · lo que recibe**
 
@@ -85,7 +85,7 @@ sequenceDiagram
 1. El cliente envía el nombre nuevo; el controlador pasa el `merchantId` y el body al handler. [BranchController.java · 50-56](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L50-L56)
 2. El repositorio consulta el índice `merchant-index`. [BranchProfileDynamoRepository.java · 102-110](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L102-L110)
 3. Se queda con la primera fila que devuelve la consulta.
-4. Le cambia `branchName` y `updatedAt` (fecha actual) y escribe la fila completa. [BranchProfileDynamoRepository.java · 70-82](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L70-L82)
+4. Le cambia `branchName` y `updatedAt` (fecha actual) y actualiza la fila con todos sus atributos: los que tienen valor se escriben y los nulos se borran. [BranchProfileDynamoRepository.java · 70-82](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L70-L82)
 5. Responde `statusCode` `"200"`. [UpdateBranchNameByMerchantIdHandler.java · 29-31](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchNameByMerchantIdHandler.java#L29-L31)
 6. Sin filas, el handler lanza un error que se responde como HTTP 400. [BranchProfileExceptionHandler.java · 20-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/BranchProfileExceptionHandler.java#L20-L30)
 
