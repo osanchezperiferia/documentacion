@@ -10,9 +10,7 @@ Cambia la cuenta de una sucursal guardada (tipo, número y banco), buscándola p
 
 ## Petición
 
-### Cabeceras
-
-Este endpoint no lee cabeceras. Solo aplica el filtro de [trazabilidad](../index.md#trazabilidad) que tienen todas las rutas.
+No lleva cabeceras propias.
 
 ### Parámetros
 
@@ -20,7 +18,7 @@ Solo tiene un parámetro de ruta; no lleva parámetros de consulta.
 
 | Parámetro de ruta | Descripción | Ejemplo |
 |---|---|---|
-| `merchantId` | Sucursal que se quiere actualizar. | `MERCHANT-EJEMPLO-01` |
+| `merchantId` | El `merchantId` de la sucursal: el que devolvió el servicio externo al registrarla. | `MERCHANT-EJEMPLO-01` |
 
 ### Body
 
@@ -30,7 +28,7 @@ Solo tiene un parámetro de ruta; no lleva parámetros de consulta.
 | `accountNumber` | Número de la cuenta nueva. |
 | `bankId` | Banco de la cuenta nueva. |
 
-Los tres campos se sobrescriben siempre. Si alguno no llega en el body, se envía nulo a la tabla.
+Los tres se guardan tal como llegan, sin validarlos, y se sobrescriben siempre. Si alguno no llega en el body, se envía nulo a la tabla.
 
 > **Por validar.** Si un campo nulo borra el valor guardado o lo deja como estaba. Depende del modo de actualización de DynamoDB, que el servicio no fija.
 
@@ -48,8 +46,8 @@ Los tres campos se sobrescriben siempre. Si alguno no llega en el body, se enví
 |---|---|---|
 | 200 | `"200"` | La cuenta se actualizó. |
 | 400 | `"400"` | No hay ninguna sucursal con ese `merchantId`. |
-| 400 | No aplica | La petición llegó sin body. |
-| 500 | No aplica | Falló la lectura o el guardado en la tabla. |
+| 400 | No aplica | La petición llegó sin body. La responde Micronaut, antes de llegar al servicio. |
+| 500 | No aplica | Falló la lectura o el guardado en la tabla. El cuerpo es solo el texto `Error, please wait a few minutes before you try again.`, no un objeto JSON. |
 
 ### Cuenta actualizada
 
@@ -90,14 +88,6 @@ La responde Micronaut, no el servicio:
     }
   }
 }
-```
-
-### Error inesperado
-
-El cuerpo es solo este texto, no un objeto JSON:
-
-```text
-Error, please wait a few minutes before you try again.
 ```
 
 ## Cómo funciona

@@ -10,9 +10,7 @@ Envía la sucursal al servicio externo de registro de sucursales. Si ese servici
 
 ## Petición
 
-### Cabeceras
-
-Este endpoint no lee cabeceras. Solo aplica el filtro de [trazabilidad](../index.md#trazabilidad) que tienen todas las rutas.
+No lleva cabeceras propias.
 
 ### Body
 

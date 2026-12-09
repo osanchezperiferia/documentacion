@@ -10,9 +10,7 @@ Devuelve todas las sucursales de un comercio, con un resumen de cada una.
 
 ## Petición
 
-### Cabeceras
-
-Este endpoint no lee cabeceras. Solo aplica el filtro de [trazabilidad](../index.md#trazabilidad) que tienen todas las rutas.
+No lleva cabeceras propias.
 
 ### Parámetros
 
@@ -27,7 +25,7 @@ Solo tiene un parámetro de ruta; no lleva parámetros de consulta ni body.
 | HTTP | Cuándo ocurre |
 |---|---|
 | 200 | Siempre que la consulta funcione. Si el comercio no tiene sucursales, la lista llega vacía (`[]`). |
-| 500 | Falló la consulta a la tabla. |
+| 500 | Falló la consulta a la tabla. El cuerpo es solo el texto `Error, please wait a few minutes before you try again.`, no un objeto JSON. |
 
 ### Lista de sucursales
 
@@ -45,14 +43,6 @@ Solo tiene un parámetro de ruta; no lleva parámetros de consulta ni body.
 ```
 
 El resumen no incluye el `merchantId`. Para ver todos los datos de una sucursal, usa [Consultar sucursal](consultar.md).
-
-### Error inesperado
-
-El cuerpo es solo este texto, no un objeto JSON:
-
-```text
-Error, please wait a few minutes before you try again.
-```
 
 ## Cómo funciona
 

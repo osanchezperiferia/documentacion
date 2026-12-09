@@ -10,9 +10,7 @@ Cambia el nombre de una sucursal guardada, buscándola por su `merchantId`. El c
 
 ## Petición
 
-### Cabeceras
-
-Este endpoint no lee cabeceras. Solo aplica el filtro de [trazabilidad](../index.md#trazabilidad) que tienen todas las rutas.
+No lleva cabeceras propias.
 
 ### Parámetros
 
@@ -20,7 +18,7 @@ Solo tiene un parámetro de ruta; no lleva parámetros de consulta.
 
 | Parámetro de ruta | Descripción | Ejemplo |
 |---|---|---|
-| `merchantId` | Sucursal que se quiere actualizar. | `MERCHANT-EJEMPLO-01` |
+| `merchantId` | El `merchantId` de la sucursal: el que devolvió el servicio externo al registrarla. | `MERCHANT-EJEMPLO-01` |
 
 ### Body
 
@@ -40,8 +38,8 @@ Solo tiene un parámetro de ruta; no lleva parámetros de consulta.
 |---|---|---|
 | 200 | `"200"` | El nombre se actualizó. |
 | 400 | `"400"` | No hay ninguna sucursal con ese `merchantId`. |
-| 400 | No aplica | La petición llegó sin body. |
-| 500 | No aplica | Falló la lectura o el guardado en la tabla. |
+| 400 | No aplica | La petición llegó sin body. La responde Micronaut, antes de llegar al servicio. |
+| 500 | No aplica | Falló la lectura o el guardado en la tabla. El cuerpo es solo el texto `Error, please wait a few minutes before you try again.`, no un objeto JSON. |
 
 ### Nombre actualizado
 
@@ -82,14 +80,6 @@ La responde Micronaut, no el servicio:
     }
   }
 }
-```
-
-### Error inesperado
-
-El cuerpo es solo este texto, no un objeto JSON:
-
-```text
-Error, please wait a few minutes before you try again.
 ```
 
 ## Cómo funciona

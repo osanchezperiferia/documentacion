@@ -10,9 +10,7 @@ Devuelve todos los datos guardados de una sucursal, buscándola por su `merchant
 
 ## Petición
 
-### Cabeceras
-
-Este endpoint no lee cabeceras. Solo aplica el filtro de [trazabilidad](../index.md#trazabilidad) que tienen todas las rutas.
+No lleva cabeceras propias.
 
 ### Parámetros
 
@@ -20,7 +18,7 @@ Solo tiene un parámetro de ruta; no lleva parámetros de consulta ni body.
 
 | Parámetro de ruta | Descripción | Ejemplo |
 |---|---|---|
-| `merchantId` | El `merchantId` con el que se guardó la sucursal al registrarla. | `MERCHANT-EJEMPLO-01` |
+| `merchantId` | El `merchantId` de la sucursal: el que devolvió el servicio externo al registrarla. | `MERCHANT-EJEMPLO-01` |
 
 ## Respuestas
 
@@ -30,7 +28,7 @@ Este endpoint responde **HTTP 200 aunque la sucursal no exista**. El resultado r
 |---|---|---|
 | 200 | `"200"` | La sucursal existe. |
 | 200 | `"404"` | No hay ninguna sucursal con ese `merchantId`. |
-| 500 | No aplica | Falló la consulta a la tabla. |
+| 500 | No aplica | Falló la consulta a la tabla. El cuerpo es solo el texto `Error, please wait a few minutes before you try again.`, no un objeto JSON. |
 
 ### Sucursal encontrada
 
@@ -67,14 +65,6 @@ Las fechas usan el formato `yyyy-MM-dd'T'HH:mm:ss.SSS`, sin zona horaria.
   "statusCode": "404",
   "message": "Branch profile not found"
 }
-```
-
-### Error inesperado
-
-El cuerpo es solo este texto, no un objeto JSON:
-
-```text
-Error, please wait a few minutes before you try again.
 ```
 
 ## Cómo funciona
