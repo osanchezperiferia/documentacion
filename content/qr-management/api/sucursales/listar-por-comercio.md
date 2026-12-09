@@ -12,12 +12,7 @@ Devuelve todas las sucursales de un comercio, con un resumen de cada una.
 
 ### Cabeceras
 
-Ninguna es obligatoria. El servicio usa estas para identificar la petición en los logs:
-
-| Cabecera | Descripción |
-|---|---|
-| `x-amzn-requestid` | Identificador de la petición. |
-| `X-Request-ID` | Se usa si no llega `x-amzn-requestid`. Si no llega ninguna de las dos, el servicio genera un identificador. |
+Este endpoint no lee cabeceras. Solo aplica el filtro de [trazabilidad](../index.md#trazabilidad) que tienen todas las rutas.
 
 ### Parámetros
 
@@ -53,7 +48,7 @@ El resumen no incluye el `merchantId`. Para ver todos los datos de una sucursal,
 
 ### Error inesperado
 
-El cuerpo es texto plano, no JSON:
+El cuerpo es solo este texto, no un objeto JSON:
 
 ```text
 Error, please wait a few minutes before you try again.
@@ -73,7 +68,7 @@ sequenceDiagram
   S-->>C: Lista con un resumen de cada una
 ```
 
-El servicio busca en el índice `commerce-index` y recorre todos los resultados. La lista no está paginada ni filtra por estado: incluye todas las sucursales del comercio, ordenadas por `cityId`.
+El servicio busca en el índice `commerce-index` y recorre todas las páginas de resultados. La lista no está paginada ni filtra por `status`: incluye todas las filas del comercio que devuelve el índice, cuya clave de orden es `cityId`.
 
 ## Qué cambia
 

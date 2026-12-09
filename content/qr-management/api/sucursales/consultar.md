@@ -6,18 +6,13 @@ summary: Devuelve el detalle de una sucursal a partir de su merchantId.
 
 `GET /v1/qr/branch-office/{merchantId}`
 
-Devuelve todos los datos de una sucursal, buscándola por el `merchantId` que le asignó el proveedor al registrarla.
+Devuelve todos los datos guardados de una sucursal, buscándola por su `merchantId`.
 
 ## Petición
 
 ### Cabeceras
 
-Ninguna es obligatoria. El servicio usa estas para identificar la petición en los logs:
-
-| Cabecera | Descripción |
-|---|---|
-| `x-amzn-requestid` | Identificador de la petición. |
-| `X-Request-ID` | Se usa si no llega `x-amzn-requestid`. Si no llega ninguna de las dos, el servicio genera un identificador. |
+Este endpoint no lee cabeceras. Solo aplica el filtro de [trazabilidad](../index.md#trazabilidad) que tienen todas las rutas.
 
 ### Parámetros
 
@@ -25,7 +20,7 @@ Solo tiene un parámetro de ruta; no lleva parámetros de consulta ni body.
 
 | Parámetro de ruta | Descripción | Ejemplo |
 |---|---|---|
-| `merchantId` | Identificador de la sucursal ante el proveedor. | `MERCHANT-EJEMPLO-01` |
+| `merchantId` | El `merchantId` con el que se guardó la sucursal al registrarla. | `MERCHANT-EJEMPLO-01` |
 
 ## Respuestas
 
@@ -76,7 +71,7 @@ Las fechas usan el formato `yyyy-MM-dd'T'HH:mm:ss.SSS`, sin zona horaria.
 
 ### Error inesperado
 
-El cuerpo es texto plano, no JSON:
+El cuerpo es solo este texto, no un objeto JSON:
 
 ```text
 Error, please wait a few minutes before you try again.
@@ -100,7 +95,7 @@ sequenceDiagram
   end
 ```
 
-El servicio busca la sucursal en el índice `merchant-index` de la tabla y devuelve la primera que encuentra. Si hay dos filas con el mismo `merchantId`, por ejemplo por un registro repetido, devuelve solo una, sin un criterio fijo.
+El servicio busca en el índice `merchant-index` de la tabla y se queda con la primera fila que devuelve la búsqueda. Si hay varias filas con el mismo `merchantId`, devuelve solo esa primera.
 
 ## Qué cambia
 

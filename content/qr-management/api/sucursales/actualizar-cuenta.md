@@ -6,18 +6,13 @@ summary: Cambia la cuenta bancaria de una sucursal en la tabla de sucursales.
 
 `POST /v1/qr/branch-office/{merchantId}/account`
 
-Cambia la cuenta bancaria de una sucursal existente (tipo, número y banco), buscándola por su `merchantId`. El cambio queda solo en la tabla de sucursales: el proveedor externo no se entera.
+Cambia la cuenta de una sucursal guardada (tipo, número y banco), buscándola por su `merchantId`. El cambio queda solo en la tabla de sucursales: no se llama al servicio externo de registro.
 
 ## Petición
 
 ### Cabeceras
 
-Ninguna es obligatoria. El servicio usa estas para identificar la petición en los logs:
-
-| Cabecera | Descripción |
-|---|---|
-| `x-amzn-requestid` | Identificador de la petición. |
-| `X-Request-ID` | Se usa si no llega `x-amzn-requestid`. Si no llega ninguna de las dos, el servicio genera un identificador. |
+Este endpoint no lee cabeceras. Solo aplica el filtro de [trazabilidad](../index.md#trazabilidad) que tienen todas las rutas.
 
 ### Parámetros
 
@@ -53,7 +48,7 @@ Los tres campos se sobrescriben siempre. Si alguno no llega en el body, se enví
 |---|---|---|
 | 200 | `"200"` | La cuenta se actualizó. |
 | 400 | `"400"` | No hay ninguna sucursal con ese `merchantId`. |
-| 500 | No aplica | Falló la lectura o el guardado en la tabla, o la petición llegó sin body. |
+| 500 | No aplica | Falló la lectura o el guardado en la tabla. |
 
 ### Cuenta actualizada
 
@@ -74,7 +69,7 @@ Los tres campos se sobrescriben siempre. Si alguno no llega en el body, se enví
 
 ### Error inesperado
 
-El cuerpo es texto plano, no JSON:
+El cuerpo es solo este texto, no un objeto JSON:
 
 ```text
 Error, please wait a few minutes before you try again.
@@ -101,11 +96,11 @@ sequenceDiagram
   end
 ```
 
-El servicio busca la sucursal en el índice `merchant-index`. Si la encuentra, cambia el tipo de cuenta, el número, el banco y la fecha de actualización.
+El servicio busca en el índice `merchant-index` y toma la primera fila que devuelve la búsqueda. A esa fila le cambia `accountType`, `accountNumber`, `bankId` y `updatedAt` (fecha actual, formato `yyyy-MM-dd'T'HH:mm:ss.SSS`) y la vuelve a escribir completa en la tabla.
 
 ## Qué cambia
 
 - **Tabla de sucursales.** Se actualizan `accountType`, `accountNumber`, `bankId` y `updatedAt` de la sucursal.
-- **Proveedor externo.** Nada: el proveedor conserva la cuenta con la que se registró la sucursal.
+- **Servicio externo de registro.** Nada: no se le envía el cambio. Ese servicio recibió la cuenta original al registrar la sucursal.
 
-> **Por validar.** Si basta con cambiar la cuenta en la tabla para que los pagos lleguen a la cuenta nueva, ya que el proveedor sigue teniendo la cuenta original.
+> **Por validar.** Si basta con cambiar la cuenta en la tabla para que los pagos lleguen a la cuenta nueva, ya que el servicio externo de registro no recibe el cambio.
