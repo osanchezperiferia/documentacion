@@ -121,11 +121,11 @@ Algunos endpoints no lanzan excepción ante un error: arman ellos mismos la resp
 
 | Método | Ruta en el código | Qué hace | Ficha |
 |---|---|---|---|
-| POST | `/v1/qr/branch-office/register` | Registra una sucursal en el proveedor y la guarda en DynamoDB. | [Sucursales](sucursales.md#post-v1qrbranch-officeregister) |
-| GET | `/v1/qr/branch-office/{merchantId}` | Consulta una sucursal por su `merchantId`. | [Sucursales](sucursales.md#get-v1qrbranch-officemerchantid) |
-| GET | `/v1/qr/branch-office/commerce/{commerceId}` | Lista las sucursales de un comercio. | [Sucursales](sucursales.md#get-v1qrbranch-officecommercecommerceid) |
-| POST | `/v1/qr/branch-office/{merchantId}/name` | Cambia el nombre de una sucursal. | [Sucursales](sucursales.md#post-v1qrbranch-officemerchantidname) |
-| POST | `/v1/qr/branch-office/{merchantId}/account` | Cambia la cuenta bancaria de una sucursal. | [Sucursales](sucursales.md#post-v1qrbranch-officemerchantidaccount) |
+| POST | `/v1/qr/branch-office/register` | Registra una sucursal en el proveedor y la guarda en DynamoDB. | [Registrar sucursal](sucursales/registrar.md) |
+| GET | `/v1/qr/branch-office/{merchantId}` | Consulta una sucursal por su `merchantId`. | [Consultar sucursal](sucursales/consultar.md) |
+| GET | `/v1/qr/branch-office/commerce/{commerceId}` | Lista las sucursales de un comercio. | [Listar sucursales de un comercio](sucursales/listar-por-comercio.md) |
+| POST | `/v1/qr/branch-office/{merchantId}/name` | Cambia el nombre de una sucursal. | [Actualizar nombre de sucursal](sucursales/actualizar-nombre.md) |
+| POST | `/v1/qr/branch-office/{merchantId}/account` | Cambia la cuenta bancaria de una sucursal. | [Actualizar cuenta de sucursal](sucursales/actualizar-cuenta.md) |
 | GET | `/v1/qr` | Consulta el estado de inscripción del QR de un comercio. | [Inscripción y validaciones](inscripcion.md) |
 | POST | `/v1/qr/validate-keys` | Pide las llaves al core y, si llegan, actualiza el registro del comercio. | [Inscripción y validaciones](inscripcion.md) |
 | POST | `/v1/qr/validate-merchant` | Valida un comercio (merchant) contra el servicio externo. | [Inscripción y validaciones](inscripcion.md) |

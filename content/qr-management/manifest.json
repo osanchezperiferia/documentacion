@@ -21,18 +21,24 @@
     "arquitectura/integraciones": { "order": 6 },
     "api": { "order": 7 },
     "api/sucursales": { "order": 8 },
-    "api/inscripcion": { "order": 9 },
-    "api/devoluciones": { "order": 10 },
-    "api/errores-y-usuario": { "order": 11 },
-    "procesos/inscripcion-qr": { "order": 12 },
-    "procesos/devolucion-qr": { "order": 13 },
-    "operacion/configuracion-y-despliegue": { "order": 14 },
-    "operacion/pruebas-y-calidad": { "order": 15 },
-    "operacion/hallazgos": { "order": 16 }
+    "api/sucursales/registrar": { "order": 9 },
+    "api/sucursales/consultar": { "order": 10 },
+    "api/sucursales/listar-por-comercio": { "order": 11 },
+    "api/sucursales/actualizar-nombre": { "order": 12 },
+    "api/sucursales/actualizar-cuenta": { "order": 13 },
+    "api/inscripcion": { "order": 14 },
+    "api/devoluciones": { "order": 15 },
+    "api/errores-y-usuario": { "order": 16 },
+    "procesos/inscripcion-qr": { "order": 17 },
+    "procesos/devolucion-qr": { "order": 18 },
+    "operacion/configuracion-y-despliegue": { "order": 19 },
+    "operacion/pruebas-y-calidad": { "order": 20 },
+    "operacion/hallazgos": { "order": 21 }
   },
   "sections": {
     "arquitectura": { "title": "Arquitectura" },
     "api": { "title": "API" },
+    "api/sucursales": { "title": "API · Sucursales" },
     "procesos": { "title": "Procesos asíncronos" },
     "operacion": { "title": "Operación y calidad" }
   }
