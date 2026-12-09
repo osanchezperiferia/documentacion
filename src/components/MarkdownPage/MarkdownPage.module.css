@@ -154,7 +154,8 @@
 }
 
 .content strong {
-  font-weight: 600;
+  color: var(--color-text);
+  font-weight: 650;
 }
 
 .content em {
@@ -200,8 +201,10 @@
 
 .content :not(pre) > code {
   padding: 2px 6px;
+  border: 1px solid var(--color-accent-border);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-sunken);
+  background: var(--color-accent-soft);
+  color: var(--color-chip-text);
   font-family: var(--font-mono);
   font-size: .9em;
   overflow-wrap: anywhere;
@@ -314,6 +317,27 @@
   border-top: 1px solid var(--color-border);
   /* Las palabras no se parten: si la tabla no cabe, se desplaza en horizontal. */
   overflow-wrap: normal;
+}
+
+/* Colores del JSON. El fondo del bloque de código es oscuro en los dos temas. */
+.jsonKey {
+  color: var(--code-key);
+}
+
+.jsonString {
+  color: var(--code-string);
+}
+
+.jsonNumber {
+  color: var(--code-number);
+}
+
+.jsonLiteral {
+  color: var(--code-literal);
+}
+
+.jsonPunctuation {
+  color: var(--color-code-muted);
 }
 
 .content .tableScroll code {

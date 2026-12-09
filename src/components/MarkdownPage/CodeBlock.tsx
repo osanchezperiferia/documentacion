@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps } from 'react'
+import { jsonTokens } from '../../domain/jsonTokens'
 import { Icon } from '../Icon/Icon'
 import { codeContent, codeElement, codeLanguage } from './codeChildren'
 import { useScrollRegion } from './useScrollRegion'
@@ -40,7 +41,27 @@ export function CodeBlock({ children, ...props }: Props) {
         </button>
         <span className={styles.visuallyHidden} aria-live="polite" aria-atomic="true">{status === 'Copiar' ? '' : status}</span>
       </div>
-      <pre {...props} {...region}>{children}</pre>
+      <pre {...props} {...region}>{language === 'json' && code ? <JsonCode className={code.props.className} source={codeContent(code.props.children)} /> : children}</pre>
     </div>
+  )
+}
+
+const JSON_CLASS = {
+  key: styles.jsonKey,
+  string: styles.jsonString,
+  number: styles.jsonNumber,
+  literal: styles.jsonLiteral,
+  punctuation: styles.jsonPunctuation,
+  text: undefined,
+}
+
+/** Bloque `json` con colores por tipo de valor; el texto copiado es el mismo. */
+function JsonCode({ className, source }: { className?: string; source: string }) {
+  return (
+    <code className={className}>
+      {jsonTokens(source).map((token, index) => (
+        JSON_CLASS[token.kind] ? <span key={index} className={JSON_CLASS[token.kind]}>{token.text}</span> : token.text
+      ))}
+    </code>
   )
 }

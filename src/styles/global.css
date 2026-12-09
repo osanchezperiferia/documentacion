@@ -34,6 +34,11 @@
   --color-code-bar: #16231c;
   --color-code-text: #e3ece6;
   --color-code-muted: #b4c4ba;
+  /* Colores del JSON en los bloques de código; el fondo es oscuro en los dos temas. */
+  --code-key: #93c5fd;
+  --code-string: #86efac;
+  --code-number: #fcd34d;
+  --code-literal: #f9a8d4;
   --color-overlay: rgba(10, 20, 14, 0.6);
 
   /* Recuadro de bienvenida del catálogo: oscuro en los dos temas. */

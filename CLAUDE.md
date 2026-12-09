@@ -43,7 +43,7 @@ test/   pruebas de dominio con node:test
 ## Convenciones
 - Una carpeta por componente con su .module.css. Colores solo vía tokens de src/styles/global.css; sin estilos inline.
 - Kicker, chips, migas y texto solo para lectores de pantalla salen de src/styles/shared.module.css con composes; los radios, de los tokens --radius-*.
-- El código se muestra sin resaltado de sintaxis.
+- El código se muestra sin resaltado de sintaxis, salvo los bloques `json`: los colorea src/domain/jsonTokens.ts (sin dependencias) con los tokens --code-*.
 - Accesibilidad: contraste AA, :focus-visible, navegación con enlaces (no botones), aria correcto, h1 único.
 - Textos de interfaz en español.
 

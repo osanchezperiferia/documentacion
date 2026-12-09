@@ -92,9 +92,15 @@ export function ProjectPage() {
               return (
                 <li key={section.folder}>
                   <Link to={pageUrl(project, entry)} className={styles.card}>
-                    <span className={styles.cardTitle}>{section.label}</span>
+                    <span className={styles.cardTitle}>
+                      <span className={styles.cardIcon} aria-hidden="true"><Icon name="book" size={16} /></span>
+                      {section.label}
+                    </span>
                     {sectionIndex(project, section)?.summary && <span className={styles.cardSummary}>{sectionIndex(project, section)?.summary}</span>}
-                    <span className={styles.cardMeta}>{count} {count === 1 ? 'página' : 'páginas'}</span>
+                    <span className={styles.cardMeta}>
+                      {count} {count === 1 ? 'página' : 'páginas'}
+                      <span className={styles.cardGo} aria-hidden="true">Ver <Icon name="arrow-right" size={14} /></span>
+                    </span>
                   </Link>
                 </li>
               )
