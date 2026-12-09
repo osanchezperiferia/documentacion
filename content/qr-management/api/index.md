@@ -6,8 +6,6 @@ summary: Qué es la API de QR Management y qué grupos de endpoints están docum
 
 La API de QR Management es una **API REST** que recibe y devuelve **JSON**.
 
-> **Por validar.** Cómo llegan las peticiones al servicio en cada ambiente: API Gateway, balanceadores y clúster. El repositorio trae archivos de despliegue, pero falta confirmar que estén al día con lo que hay en AWS.
-
 ## Autenticación
 
 Ninguna ruta exige autenticación dentro del servicio: no tiene un módulo de seguridad ni un filtro que revise tokens. Los endpoints que reciben algún token lo indican en su página.

@@ -1,6 +1,8 @@
 # Infraestructura por contrastar
 
-Notas sacadas de los archivos de despliegue del repositorio (`api-docs.json` y `eks/`). No se publican en el visor: falta confirmar que esos archivos estén al día con lo que hay desplegado en AWS. Cuando se confirme, se pueden pasar a la Visión general.
+> **Fuera de alcance por ahora.** Esto es de despliegue (API Gateway y clúster). La documentación cubre solo el microservicio, así que estas notas no son pendientes y no se trabajan hasta que se decida documentar los despliegues.
+
+Notas sacadas de los archivos de despliegue del repositorio (`api-docs.json` y `eks/`). No se publican en el visor: falta confirmar que esos archivos estén al día con lo que hay desplegado en AWS.
 
 Repositorio: EPD-PORTAL-COMERCIO-QR-BACK-qr-management, rama develop, commit 902170f8.
 
@@ -27,7 +29,7 @@ El repositorio del microservicio define dos piezas de infraestructura: el contra
 
 `AWS_REQUEST_URI_PB` es un marcador que se reemplaza al desplegar; su valor no está en el repositorio. Las dos rutas que van a SQS no llegan al servicio por HTTP: el servicio lee esas colas y procesa los mensajes. Esos procesos se documentarán más adelante.
 
-> **Por validar.** El destino de `GET /v1/useraval`. El API Gateway la envía a `/qr/v1/useraval`, pero el servicio atiende esa operación en `/v1/qr/useraval`.
+> **Por contrastar.** El destino de `GET /v1/useraval`. El API Gateway la envía a `/qr/v1/useraval`, pero el servicio atiende esa operación en `/v1/qr/useraval`.
 
 ### Clúster de Kubernetes
 
@@ -52,5 +54,5 @@ El autorizador está definido en `api-docs.json`:
 
 El microservicio no tiene un módulo de seguridad propio. Cuatro endpoints leen la cabecera `idtoken` y la descifran para obtener los datos del comercio y del usuario: `POST /v1/qr/error`, `POST /v1/qr/error/email`, `POST /v1/qr/revtx/email` y `POST /v1/qr/physical`.
 
-> **Por validar.** Cómo se protegen los endpoints de Sucursales (`/v1/qr/branch-office`). No están en `api-docs.json` y el servicio no les aplica ninguna protección.
+> **Por contrastar.** Cómo se protegen los endpoints de Sucursales (`/v1/qr/branch-office`). No están en `api-docs.json` y el servicio no les aplica ninguna protección.
 
