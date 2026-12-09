@@ -81,7 +81,7 @@ export function PendingPage() {
                 <h3><ProjectBadge project={project} size="small" />{project.name} <span className={styles.count}>· {entries.length}</span></h3>
                 <ul className={styles.list}>
                   {entries.map((entry) => (
-                    <li key={entry.key} className={styles.item}>
+                    <li key={entry.key} className={kind === 'validar' ? `${styles.item} ${styles.itemWarning}` : styles.item}>
                       <Link to={entry.url} className={styles.where}>
                         {entry.page.title}{entry.item.section && <> <span aria-hidden="true">›</span> {entry.item.section}</>}
                       </Link>

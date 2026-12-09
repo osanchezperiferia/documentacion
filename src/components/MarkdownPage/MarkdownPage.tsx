@@ -26,7 +26,7 @@ interface Props {
 const renderPlugins = [...(rehypePlugins ?? []), rehypeTaskLabels]
 
 // "Por validar" y "En desarrollo" también se reúnen en la página de pendientes (markdownTree.mjs).
-const notices: Record<string, IconName> = { Nota: 'info', Importante: 'flag', Advertencia: 'alert', 'Por validar': 'search', 'En desarrollo': 'code' }
+const notices: Record<string, IconName> = { Nota: 'info', Importante: 'flag', Advertencia: 'alert', 'Por validar': 'alert', 'En desarrollo': 'code' }
 
 /** react-markdown pasa el nodo del árbol a cada componente; no debe llegar al DOM. */
 function domProps<T extends { node?: unknown }>(props: T): Omit<T, 'node'> {
@@ -97,7 +97,7 @@ export function MarkdownView({ project, page, content }: Props) {
            const { children, ...props } = domProps(all)
            const variant = noticeOf(children)
            if (!variant) return <blockquote {...props}>{children}</blockquote>
-           return <div className={styles.notice} role="note" aria-label={variant}>
+           return <div className={variant === 'Por validar' ? `${styles.notice} ${styles.noticeWarning}` : styles.notice} role="note" aria-label={variant}>
              <Icon name={notices[variant]} size={20} />
              <div className={styles.noticeBody}>{children}</div>
            </div>

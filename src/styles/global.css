@@ -29,6 +29,11 @@
   --color-on-accent: #ffffff;
   --color-accent-soft: #ecf7ef;
   --color-accent-border: #bfe3ca;
+  /* Avisos "Por validar": advertencia en ámbar. */
+  --color-warning-strong: #92400e;
+  --color-warning-soft: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-warning-bar: #d97706;
   --color-chip-text: #166534;
   --color-code-bg: #0f1a14;
   --color-code-bar: #16231c;
@@ -91,6 +96,10 @@
     --color-on-accent: #0d1410;
     --color-accent-soft: #16281d;
     --color-accent-border: #24543a;
+    --color-warning-strong: #fbbf24;
+    --color-warning-soft: #2a2112;
+    --color-warning-border: #5c4413;
+    --color-warning-bar: #f59e0b;
     --color-chip-text: #86efac;
     --color-code-bg: #0a110d;
     --color-code-bar: #111b15;

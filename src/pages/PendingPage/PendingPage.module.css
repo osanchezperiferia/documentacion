@@ -132,6 +132,10 @@
   background: var(--color-surface);
 }
 
+.itemWarning {
+  border-left-color: var(--color-warning-bar);
+}
+
 .where {
   font-size: 14px;
   font-weight: 600;
