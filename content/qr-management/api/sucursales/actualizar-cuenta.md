@@ -79,7 +79,7 @@ sequenceDiagram
   S->>D: Busca el merchantId en merchant-index
   D-->>S: Filas encontradas, o ninguna
   alt Encontró al menos una
-    S->>D: Escribe la fila con la cuenta nueva
+    S->>D: Actualiza la fila con la cuenta nueva
     S-->>C: HTTP 200, statusCode 200
   else No encontró ninguna
     S-->>C: HTTP 400, statusCode 400
@@ -105,7 +105,7 @@ flowchart TD
   D -->|Sí| E500["HTTP 500"]
   D -->|No| F{"¿Encontró la sucursal?"}
   F -->|No| R400["HTTP 400, statusCode 400"]
-  F -->|Sí| G["Escribe la fila con la cuenta nueva"]
+  F -->|Sí| G["Actualiza la fila con la cuenta nueva; los campos nulos se borran"]
   G --> H{"¿Se guardó?"}
   H -->|No| E500
   H -->|Sí| R200["HTTP 200, statusCode 200"]
@@ -118,5 +118,5 @@ flowchart TD
 | Controlador | Recibe el `POST` y pasa el `merchantId` y el body al handler | [BranchController.java · 58-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L58-L64) |
 | Handler | Pide el cambio y, si no hay sucursal, lanza el error de no encontrada | [UpdateBranchAccountByMerchantIdHandler.java · 21-37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchAccountByMerchantIdHandler.java#L21-L37) |
 | Manejo del error | Convierte el error de no encontrada en HTTP 400 con `statusCode` y `message` | [BranchProfileExceptionHandler.java · 20-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/BranchProfileExceptionHandler.java#L20-L30) |
-| Repositorio | Busca la fila, cambia la cuenta y la fecha, y la reescribe completa | [BranchProfileDynamoRepository.java · 84-100](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L84-L100) |
+| Repositorio | Busca la fila, cambia la cuenta y la fecha, y la actualiza con todos sus atributos; los nulos se borran | [BranchProfileDynamoRepository.java · 84-100](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L84-L100) |
 | Tabla de sucursales | Cambian `accountType`, `accountNumber`, `bankId` y `updatedAt` de una fila. Ver [Dónde se guardan](index.md#dónde-se-guardan) | [BranchProfileTable.java · 72-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/BranchProfileTable.java#L72-L76) |

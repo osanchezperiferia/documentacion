@@ -52,7 +52,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 }
 ```
 
-Las fechas van en formato `yyyy-MM-dd'T'HH:mm:ss.SSS`, sin zona horaria.
+Las fechas van en formato `yyyy-MM-dd'T'HH:mm:ss.SSS`, sin zona horaria: son la hora del servidor al registrar o actualizar.
 
 **Salida · lo que responde** cuando no la encuentra:
 
@@ -86,7 +86,7 @@ sequenceDiagram
 
 1. El cliente pide la sucursal; el controlador pasa el `merchantId` al handler. [BranchController.java · 38-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L38-L42)
 2. El repositorio consulta el índice `merchant-index` con ese valor. [BranchProfileDynamoRepository.java · 102-110](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L102-L110)
-3. Se queda con la primera fila; si hubiera varias con el mismo `merchantId`, ignora las demás.
+3. Se queda con la primera fila; si hubiera varias con el mismo `merchantId`, ignora las demás. [BranchProfileDynamoRepository.java · 106-109](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L106-L109)
 4. Responde todos los campos de la fila con `statusCode` `"200"`. [BranchProfileResponseFactory.java · 11-33](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/BranchProfileResponseFactory.java#L11-L33)
 5. Sin filas, responde `statusCode` `"404"`. [BranchProfileResponseFactory.java · 35-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/BranchProfileResponseFactory.java#L35-L40)
 

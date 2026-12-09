@@ -25,6 +25,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 200 | — (la respuesta es una lista) | La consulta funcionó. Sin sucursales, la lista llega vacía (`[]`) |
 | 500 | — | Falló la consulta a la tabla |
 
+> **Por validar.** Si aparecen en el listado las sucursales registradas sin `cityId` o sin `commerceId`. Los dos son las claves de `commerce-index` en el código, y DynamoDB deja fuera de un índice las filas que no tienen sus claves. Tampoco acepta texto vacío en ellas: si llegan como `""` al registrar, el guardado fallaría con HTTP 500 cuando la sucursal ya quedó en el servicio de registro. Se resuelve con la definición del índice en dev o con una sucursal de prueba sin `cityId`.
+
 **Salida · lo que responde**
 
 ```json
@@ -40,7 +42,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 ]
 ```
 
-El resumen no trae el `merchantId`: para ver todos los datos de una sucursal hay que [consultarla](consultar.md) con él.
+El resumen no trae el `merchantId`, así que desde el listado no se puede [consultar](consultar.md) una sucursal. El `merchantId` solo lo entrega el registro, en `branchInfo.merchantId`: quien llama tiene que guardarlo.
 
 ## Cómo funciona
 
