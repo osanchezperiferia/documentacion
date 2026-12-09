@@ -2,6 +2,54 @@ import type { Theme } from '../../theme/ThemeContext'
 
 export class LoadError extends Error {}
 
+/** Valor de un token de src/styles/global.css con el tema que esté activo. */
+function token(name: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+}
+
+/** Colores de mermaid sacados de los tokens del visor; cambian con el tema claro u oscuro. */
+function themeVariables() {
+  const surface = token('--color-surface')
+  const sunken = token('--color-surface-sunken')
+  const border = token('--color-border')
+  const text = token('--color-text')
+  const muted = token('--color-text-muted')
+  const accent = token('--color-accent')
+  const soft = token('--color-accent-soft')
+  return {
+    fontSize: '14px',
+    background: surface,
+    // Diagramas de flujo
+    primaryColor: soft,
+    primaryBorderColor: accent,
+    primaryTextColor: text,
+    secondaryColor: sunken,
+    tertiaryColor: surface,
+    lineColor: muted,
+    textColor: text,
+    clusterBkg: sunken,
+    clusterBorder: border,
+    titleColor: text,
+    edgeLabelBackground: surface,
+    // Diagramas de secuencia
+    actorBkg: soft,
+    actorBorder: accent,
+    actorTextColor: text,
+    actorLineColor: border,
+    signalColor: muted,
+    signalTextColor: text,
+    labelBoxBkgColor: soft,
+    labelBoxBorderColor: accent,
+    labelTextColor: text,
+    loopTextColor: text,
+    noteBkgColor: sunken,
+    noteBorderColor: border,
+    noteTextColor: text,
+    activationBkgColor: sunken,
+    activationBorderColor: border,
+  }
+}
+
 let sequence = 0
 let queue: Promise<unknown> = Promise.resolve()
 
@@ -14,12 +62,16 @@ export function renderMermaid(code: string, theme: Theme) {
     const { default: mermaid } = await import('mermaid').catch(() => { throw new LoadError() })
     // Las etiquetas se miden al dibujar: la fuente tiene que haber llegado.
     await document.fonts.ready
+    // Los colores salen de los tokens: hay que esperar a que el tema pedido esté aplicado en la página.
+    if (document.documentElement.dataset.theme !== theme) await new Promise((resolve) => requestAnimationFrame(resolve))
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: 'strict',
-      theme: theme === 'dark' ? 'dark' : 'default',
+      // Tema "base" con los colores del visor: nodos con relleno suave y borde del acento, líneas grises.
+      theme: 'base',
+      themeVariables: themeVariables(),
       look: 'classic',
-      fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--font-sans').trim(),
+      fontFamily: token('--font-sans'),
       suppressErrorRendering: true,
     })
     const id = `diagrama-${++sequence}`

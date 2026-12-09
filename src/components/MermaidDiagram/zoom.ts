@@ -11,3 +11,10 @@ export function naturalSize(svg: SVGSVGElement) {
   const box = svg.viewBox.baseVal
   return box?.width && box.height ? { width: box.width, height: box.height } : null
 }
+
+/** Zoom con el que el diagrama cabe en el ancho (y el alto, si se da), sin pasar de `max`. */
+export function fitZoom(svg: SVGSVGElement, width: number, height = Infinity, max = 1) {
+  const size = naturalSize(svg)
+  if (!size) return 1
+  return clampZoom(Math.min(width / size.width, height / size.height, max))
+}

@@ -3,34 +3,30 @@ import type { ReactNode } from 'react'
 import { useTheme } from '../../theme/ThemeContext'
 import { Icon } from '../Icon/Icon'
 import { CodeBlock } from '../MarkdownPage/CodeBlock'
-import { useScrollRegion } from '../MarkdownPage/useScrollRegion'
 import { DiagramCanvas } from './DiagramCanvas'
 import { DiagramDialog } from './DiagramDialog'
+import { DiagramToolbar, FullscreenButton } from './DiagramToolbar'
+import { downloadDiagram, fileName } from './downloadDiagram'
 import styles from './MermaidDiagram.module.css'
 import { LoadError, renderMermaid } from './renderMermaid'
-import { clampZoom, ZOOM_STEP } from './zoom'
-import { ZoomButtons } from './ZoomButtons'
+import { usePanZoom } from './usePanZoom'
+import { fitZoom } from './zoom'
 
 interface Props {
   code: string
-  /** El elemento <code> original, para mostrar el fuente. */
+  /** El elemento <code> original: solo se muestra si el diagrama no se puede dibujar. */
   children: ReactNode
 }
 
 type Result = { id: string; svg: string } | { error: string; load: boolean }
 
-function Viewport({ svg, zoom }: { svg: string; zoom: number }) {
-  const region = useScrollRegion<HTMLDivElement>('diagram', (position) => `Diagrama ${position}`)
-  return <div className={styles.viewport} {...region}><DiagramCanvas svg={svg} zoom={zoom} /></div>
-}
-
 export default function MermaidDiagram({ code, children }: Props) {
   const { theme } = useTheme()
   const [result, setResult] = useState<Result>()
-  const [zoom, setZoom] = useState(1)
-  const [showCode, setShowCode] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const expandButton = useRef<HTMLButtonElement>(null)
+  const { viewportRef, zoom, setZoom, zoomIn, zoomOut, dragProps } = usePanZoom<HTMLDivElement>()
+  const fitted = useRef(false)
 
   useEffect(() => {
     let current = true
@@ -43,6 +39,20 @@ export default function MermaidDiagram({ code, children }: Props) {
     )
     return () => { current = false }
   }, [code, theme])
+
+  const svgElement = () => viewportRef.current?.querySelector('svg') ?? undefined
+  // En la página el diagrama se ajusta al ancho disponible, sin agrandar los pequeños.
+  const fit = () => {
+    const viewport = viewportRef.current
+    const element = svgElement()
+    if (viewport && element) setZoom(fitZoom(element, viewport.clientWidth - 32))
+  }
+
+  useEffect(() => {
+    if (!result || 'error' in result || fitted.current) return
+    fitted.current = true
+    fit()
+  })
 
   if (result && 'error' in result) {
     return (
@@ -59,30 +69,35 @@ export default function MermaidDiagram({ code, children }: Props) {
     )
   }
 
-  const unavailable = !result || showCode
-
   return (
-    <div className={styles.diagram} data-diagram-pending={result ? undefined : true}>
-      <div className={styles.bar}>
-        <span className={styles.title}>Diagrama</span>
-        <div className={styles.actions}>
-          <button type="button" className={styles.textButton} onClick={() => setShowCode((shown) => !shown)}>
-            <Icon name={showCode ? 'monitor' : 'code'} size={16} />
-            {showCode ? 'Ver diagrama' : 'Ver código'}
-          </button>
-          <ZoomButtons
-            zoom={zoom}
-            disabled={unavailable}
-            onZoomIn={() => setZoom((value) => clampZoom(value * ZOOM_STEP))}
-            onZoomOut={() => setZoom((value) => clampZoom(value / ZOOM_STEP))}
-            onReset={() => setZoom(1)}
-          />
-          <button ref={expandButton} type="button" className={styles.iconButton} aria-label="Ampliar" title="Ampliar" aria-haspopup="dialog" disabled={unavailable} onClick={() => setExpanded(true)}><Icon name="expand" size={16} /></button>
+    <div className={styles.diagram} data-diagram data-diagram-pending={result ? undefined : true}>
+      <DiagramToolbar
+        zoom={zoom}
+        disabled={!result}
+        onZoomIn={zoomIn}
+        onZoomOut={zoomOut}
+        onFit={fit}
+        onActualSize={() => setZoom(1)}
+        onDownload={() => {
+          const element = svgElement()
+          if (element) void downloadDiagram(element, fileName(element))
+        }}
+      >
+        <FullscreenButton buttonRef={expandButton} disabled={!result} onClick={() => setExpanded(true)} />
+      </DiagramToolbar>
+      {result ? (
+        <div
+          ref={viewportRef}
+          className={styles.viewport}
+          role="region"
+          aria-label="Diagrama: arrastra o usa las flechas para moverlo; Ctrl y rueda para el zoom"
+          tabIndex={0}
+          {...dragProps}
+        >
+          <DiagramCanvas svg={result.svg} zoom={zoom} />
         </div>
-      </div>
-      {showCode ? <div className={styles.source}><CodeBlock>{children}</CodeBlock></div>
-        : result ? <Viewport svg={result.svg} zoom={zoom} />
-        : <p className={styles.loading} role="status">Cargando diagrama…</p>}
+      ) : <p className={styles.loading} role="status">Cargando diagrama…</p>}
+      {result && <p className={styles.hint}>Arrastra para recorrer el diagrama · Ctrl + rueda para el zoom</p>}
       {expanded && result && (
         <DiagramDialog
           // La copia lleva sus propios identificadores: no pueden repetirse en el documento.

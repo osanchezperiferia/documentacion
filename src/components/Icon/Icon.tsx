@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import type { ICON_NAMES } from '../../domain/paths.mjs'
 
 /** Los de ICON_NAMES pueden usarse en un manifest; el resto son solo de la interfaz. */
-export type IconName = typeof ICON_NAMES[number] | 'plus' | 'minus' | 'reset' | 'expand'
+export type IconName = typeof ICON_NAMES[number] | 'plus' | 'minus' | 'reset' | 'expand' | 'download' | 'fit'
 
 const icons = {
   book: <><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z" /><path d="M8 7h6M8 11h6" /></>,
@@ -30,6 +30,8 @@ const icons = {
   minus: <path d="M5 12h14" />,
   reset: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></>,
   expand: <path d="M15 3h6v6M21 3l-7 7M9 21H3v-6M3 21l7-7" />,
+  download: <><path d="M12 3v12m0 0-5-5m5 5 5-5" /><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></>,
+  fit: <><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" /></>,
 } satisfies Record<IconName, ReactNode>
 
 interface IconProps {

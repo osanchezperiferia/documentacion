@@ -10,38 +10,23 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  padding: 8px 8px 8px 14px;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--color-border);
-}
-
-.title {
   color: var(--color-text-muted);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
+/* Botones de texto, sin borde, como en la barra de la documentación del front. */
 .button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 32px;
-  min-height: 32px;
-  padding: 0;
-  border: 1px solid var(--color-control-border);
+  padding: 4px 8px;
+  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
+  background: none;
+  color: inherit;
   font: inherit;
-  font-size: 12px;
   cursor: pointer;
 }
 
@@ -54,13 +39,23 @@
   cursor: default;
 }
 
-.iconButton {
+.linkButton {
   composes: button;
+  color: var(--color-accent);
 }
 
-.textButton {
-  composes: button;
-  padding: 0 10px;
+.percent {
+  min-width: 44px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.hint {
+  margin: 0;
+  padding: 6px 16px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 11px;
 }
 
 .viewport {
@@ -68,6 +63,16 @@
   max-height: 70vh;
   padding: 16px;
   overflow: auto;
+  cursor: grab;
+  user-select: none;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+.viewport:focus-visible {
+  outline-offset: -2px;
 }
 
 /* Centrado con margen automático: al desbordar no recorta el borde izquierdo. */
@@ -89,6 +94,7 @@
 .loading {
   composes: viewport;
   justify-content: center;
+  cursor: default;
 }
 
 .diagram .loading {
@@ -162,27 +168,12 @@
   min-height: 0;
   max-height: none;
   overscroll-behavior: contain;
-  cursor: grab;
-  user-select: none;
-}
-
-.dialogViewport:active {
-  cursor: grabbing;
-}
-
-.dialogViewport:focus-visible {
-  outline-offset: -2px;
 }
 
 /* Áreas táctiles de 44px en móvil. */
 @media screen and (max-width: 859px) {
-  /* En 375px los cinco botones deben caber en una fila. */
   .bar {
     padding-inline: 8px;
-  }
-
-  .actions {
-    gap: 4px;
   }
 
   .button {
@@ -192,7 +183,8 @@
 }
 
 @media print {
-  .actions,
+  .bar,
+  .hint,
   .dialog[open] {
     display: none;
   }

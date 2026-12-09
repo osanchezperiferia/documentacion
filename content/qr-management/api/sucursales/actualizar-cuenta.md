@@ -8,7 +8,7 @@ summary: Cambia la cuenta bancaria de una sucursal.
 
 ## Qué hace
 
-Cambia la cuenta bancaria (tipo, número y banco) de una sucursal existente, buscándola por su `merchantId` ([BranchController.java · 58-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L58-L64)). Solo cambia la tabla local: no avisa al proveedor.
+Cambia la cuenta bancaria (tipo, número y banco) de una sucursal existente, buscándola por su `merchantId`. Solo cambia la tabla local: no avisa al proveedor.
 
 > **Por validar.** Quién llama a este endpoint.
 
@@ -30,15 +30,13 @@ No lee cabeceras propias.
 
 ### Body
 
-Clase `UpdateBranchAccountRequestDto` ([UpdateBranchAccountRequestDto.java · 7-15](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/dto/request/UpdateBranchAccountRequestDto.java#L7-L15)).
-
 | Campo | Tipo | Obligatorio | Validaciones |
 |---|---|---|---|
 | `accountType` | string | No declarado | Ninguna. Si falta, llega nulo y se pasa nulo a DynamoDB. |
 | `accountNumber` | string | No declarado | Ninguna. Si falta, llega nulo y se pasa nulo a DynamoDB. |
 | `bankId` | string | No declarado | Ninguna. Si falta, llega nulo y se pasa nulo a DynamoDB. |
 
-Los tres campos se sobrescriben siempre, aunque no lleguen en el body ([BranchProfileDynamoRepository.java · 92-94](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L92-L94)).
+Los tres campos se sobrescriben siempre, aunque no lleguen en el body.
 
 ```json
 {
@@ -52,7 +50,7 @@ Los tres campos se sobrescriben siempre, aunque no lleguen en el body ([BranchPr
 
 ### Éxito
 
-**HTTP 200** ([UpdateBranchAccountByMerchantIdHandler.java · 34-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchAccountByMerchantIdHandler.java#L34-L36)).
+**HTTP 200**.
 
 ```json
 {
@@ -64,10 +62,10 @@ Los tres campos se sobrescriben siempre, aunque no lleguen en el body ([BranchPr
 
 | HTTP | Cuándo ocurre | Mensaje o cuerpo |
 |---|---|---|
-| 400 | No hay sucursal con ese `merchantId`. | `{"statusCode": "400", "message": "Branch profile not found"}` ([UpdateBranchAccountByMerchantIdHandler.java · 25-32](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchAccountByMerchantIdHandler.java#L25-L32), [BranchProfileExceptionHandler.java · 17-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/BranchProfileExceptionHandler.java#L17-L30)). |
-| 500 | Falla la consulta o la escritura en DynamoDB, o el body no llega. | Texto plano: `Error, please wait a few minutes before you try again.` ([GeneralExceptionHandler.java · 26-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/GeneralExceptionHandler.java#L26-L35)). |
+| 400 | No hay sucursal con ese `merchantId`. | `{"statusCode": "400", "message": "Branch profile not found"}`. |
+| 500 | Falla la consulta o la escritura en DynamoDB, o el body no llega. | Texto plano: `Error, please wait a few minutes before you try again.`. |
 
-> **Por validar.** El caso "el body no llega", igual que en el cambio de nombre. Ver [Errores comunes](../index.md#errores-comunes).
+> **Por validar.** El caso "el body no llega", igual que en el cambio de nombre. Ver [Errores comunes](../errores.md).
 
 > **Por validar.** Si un atributo nulo en `updateItem` borra el valor guardado o lo deja como estaba. Depende del modo de actualización por defecto del cliente mejorado de DynamoDB, que el código no fija.
 
@@ -95,25 +93,18 @@ sequenceDiagram
   end
 ```
 
-1. El controlador pasa el `merchantId` y el body al handler ([BranchController.java · 58-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L58-L64)).
-2. El repositorio busca la primera fila con ese `merchantId` en `merchant-index` ([BranchProfileDynamoRepository.java · 102-110](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L102-L110)).
-3. Si la encuentra, cambia `accountType`, `accountNumber`, `bankId` y `updatedAt`, y llama a `updateItem` ([BranchProfileDynamoRepository.java · 84-100](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L84-L100)).
-4. Si no la encuentra, el handler lanza `BranchProfileException` con `BRANCH_NOT_FOUND` ([UpdateBranchAccountByMerchantIdHandler.java · 25-32](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchAccountByMerchantIdHandler.java#L25-L32)).
-5. Si todo sale bien, responde `statusCode` `"200"` ([UpdateBranchAccountByMerchantIdHandler.java · 34-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchAccountByMerchantIdHandler.java#L34-L36)).
+1. El controlador pasa el `merchantId` y el body al handler.
+2. El repositorio busca la primera fila con ese `merchantId` en `merchant-index`.
+3. Si la encuentra, cambia `accountType`, `accountNumber`, `bankId` y `updatedAt`, y llama a `updateItem`.
+4. Si no la encuentra, el handler lanza `BranchProfileException` con `BRANCH_NOT_FOUND`.
+5. Si todo sale bien, responde `statusCode` `"200"`.
 
 ## Efectos
 
-- **Base de datos.** Un `updateItem` sobre la fila encontrada, con la nueva cuenta, el banco y la fecha en `updatedAt` ([BranchProfileDynamoRepository.java · 90-99](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L90-L99)).
+- **Base de datos.** Un `updateItem` sobre la fila encontrada, con la nueva cuenta, el banco y la fecha en `updatedAt`.
 - **Llamadas externas.** Ninguna. La cuenta no se actualiza en el proveedor, que recibió la cuenta original al registrar la sucursal.
 - **Publica.** Nada.
 
-> **Por validar.** Si cambiar la cuenta solo en la tabla local es suficiente para que los pagos lleguen a la nueva cuenta. El proveedor guardó la cuenta del registro ([RegisterBranchBodyFactory.java · 28-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/RegisterBranchBodyFactory.java#L28-L36)) y este endpoint no lo actualiza.
-
-## Evidencia
-
-- Controlador: [BranchController.java · 58-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L58-L64)
-- Handler: [UpdateBranchAccountByMerchantIdHandler.java · 14-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchAccountByMerchantIdHandler.java#L14-L38)
-- Repositorio: [BranchProfileDynamoRepository.java · 84-100](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L84-L100)
-- Manejador de error: [BranchProfileExceptionHandler.java · 17-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/BranchProfileExceptionHandler.java#L17-L30)
+> **Por validar.** Si cambiar la cuenta solo en la tabla local es suficiente para que los pagos lleguen a la nueva cuenta. El proveedor guardó la cuenta del registro y este endpoint no lo actualiza.
 
 [Volver a Sucursales](index.md)
