@@ -10,13 +10,26 @@ Cambia la cuenta bancaria de una sucursal existente (tipo, número y banco), bus
 
 ## Petición
 
-No lleva parámetros de consulta.
+### Cabeceras
+
+Ninguna es obligatoria. El servicio usa estas para identificar la petición en los logs:
+
+| Cabecera | Descripción |
+|---|---|
+| `x-amzn-requestid` | Identificador de la petición. |
+| `X-Request-ID` | Se usa si no llega `x-amzn-requestid`. Si no llega ninguna de las dos, el servicio genera un identificador. |
+
+### Parámetros
+
+Solo tiene un parámetro de ruta; no lleva parámetros de consulta.
 
 | Parámetro de ruta | Descripción | Ejemplo |
 |---|---|---|
 | `merchantId` | Sucursal que se quiere actualizar. | `MERCHANT-EJEMPLO-01` |
 
-| Campo del body | Descripción |
+### Body
+
+| Campo | Descripción |
 |---|---|
 | `accountType` | Tipo de la cuenta nueva. |
 | `accountNumber` | Número de la cuenta nueva. |

@@ -20,8 +20,8 @@ Todos los endpoints de este grupo están bajo la ruta `/v1/qr/branch-office`.
 
 ## Lo que comparten
 
-- **Acceso.** No reciben tokens y el servicio no les aplica ninguna protección. Ver [Autenticación](../index.md#autenticación).
-- **Cabeceras.** No piden cabeceras propias; solo se usan las [cabeceras comunes](../index.md#cabeceras-comunes) de trazabilidad.
+- **Acceso.** No reciben tokens y el servicio no les aplica ninguna protección. Ver la [Introducción](../index.md).
+- **Cabeceras.** Ninguna es obligatoria; solo usan las de trazabilidad (`x-amzn-requestid` y `X-Request-ID`), que se explican en cada endpoint.
 - **Validaciones.** El servicio no valida los datos de entrada: si falta un campo, se procesa como nulo.
 - **Respuestas.** Varios endpoints responden HTTP 200 aunque la operación falle. El resultado real está en el campo `statusCode` del cuerpo, así que hay que revisarlo siempre.
 
@@ -31,7 +31,7 @@ Todos los endpoints de este grupo están bajo la ruta `/v1/qr/branch-office`.
 
 ## Dónde se guardan
 
-Cada sucursal es una fila de una tabla de DynamoDB. El nombre de la tabla se lee del parámetro `qr.branch.dynamodb.name` en AWS Parameter Store (ver [Configuración](../index.md#configuración)).
+Cada sucursal es una fila de una tabla de DynamoDB. El nombre de la tabla se lee del parámetro `qr.branch.dynamodb.name` en AWS Systems Manager Parameter Store: no está en el repositorio y cambia por ambiente.
 
 | Elemento | Valor |
 |---|---|

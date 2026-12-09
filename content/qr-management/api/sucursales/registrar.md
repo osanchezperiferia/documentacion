@@ -10,6 +10,17 @@ Registra una sucursal nueva de un comercio. El servicio la envía primero al pro
 
 ## Petición
 
+### Cabeceras
+
+Ninguna es obligatoria. El servicio usa estas para identificar la petición en los logs:
+
+| Cabecera | Descripción |
+|---|---|
+| `x-amzn-requestid` | Identificador de la petición. |
+| `X-Request-ID` | Se usa si no llega `x-amzn-requestid`. Si no llega ninguna de las dos, el servicio genera un identificador. |
+
+### Body
+
 No lleva parámetros de ruta ni de consulta. Todos los datos van en el body, y todos son texto.
 
 | Campo | Descripción |

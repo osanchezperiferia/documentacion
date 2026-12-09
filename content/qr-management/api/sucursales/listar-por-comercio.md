@@ -10,7 +10,18 @@ Devuelve todas las sucursales de un comercio, con un resumen de cada una.
 
 ## Petición
 
-No lleva body ni parámetros de consulta.
+### Cabeceras
+
+Ninguna es obligatoria. El servicio usa estas para identificar la petición en los logs:
+
+| Cabecera | Descripción |
+|---|---|
+| `x-amzn-requestid` | Identificador de la petición. |
+| `X-Request-ID` | Se usa si no llega `x-amzn-requestid`. Si no llega ninguna de las dos, el servicio genera un identificador. |
+
+### Parámetros
+
+Solo tiene un parámetro de ruta; no lleva parámetros de consulta ni body.
 
 | Parámetro de ruta | Descripción | Ejemplo |
 |---|---|---|
