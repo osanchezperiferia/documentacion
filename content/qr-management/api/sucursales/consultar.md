@@ -10,27 +10,31 @@ Devuelve todos los datos guardados de una sucursal, buscándola por su `merchant
 
 ## Petición
 
+### Cabeceras
+
 No lleva cabeceras propias.
 
 ### Parámetros
 
-Solo tiene un parámetro de ruta; no lleva parámetros de consulta ni body.
+| Parámetro | Dónde | Descripción | Ejemplo |
+|---|---|---|---|
+| `merchantId` | Ruta | Identificador de la sucursal que asignó el servicio externo al registrarla. | `MERCHANT-EJEMPLO-01` |
 
-| Parámetro de ruta | Descripción | Ejemplo |
-|---|---|---|
-| `merchantId` | El `merchantId` de la sucursal: el que devolvió el servicio externo al registrarla. | `MERCHANT-EJEMPLO-01` |
+### Body
+
+No lleva body.
 
 ## Respuestas
 
-Este endpoint responde **HTTP 200 aunque la sucursal no exista**. El resultado real está en el campo `statusCode` del cuerpo.
+Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
-| HTTP | `statusCode` | Cuándo ocurre |
-|---|---|---|
-| 200 | `"200"` | La sucursal existe. |
-| 200 | `"404"` | No hay ninguna sucursal con ese `merchantId`. |
-| 500 | No aplica | Falló la consulta a la tabla. El cuerpo es solo el texto `Error, please wait a few minutes before you try again.`, no un objeto JSON. |
+| HTTP | `statusCode` | Cuándo ocurre | Qué pasa con la sucursal |
+|---|---|---|---|
+| 200 | `"200"` | La sucursal existe. `message`: `Ok`. | No cambia. |
+| 200 | `"404"` | No hay ninguna sucursal con ese `merchantId`. `message`: `Branch profile not found`. | No existe. |
+| 500 | No aplica | Falló la consulta a la tabla. | No cambia. |
 
-### Sucursal encontrada
+### Ejemplo de éxito
 
 ```json
 {
@@ -58,7 +62,7 @@ Este endpoint responde **HTTP 200 aunque la sucursal no exista**. El resultado r
 
 Las fechas usan el formato `yyyy-MM-dd'T'HH:mm:ss.SSS`, sin zona horaria.
 
-### Sucursal no encontrada
+### Ejemplo de sucursal no encontrada
 
 ```json
 {
@@ -67,7 +71,17 @@ Las fechas usan el formato `yyyy-MM-dd'T'HH:mm:ss.SSS`, sin zona horaria.
 }
 ```
 
+### Ejemplo de respuesta no exitosa
+
+No aplica: fuera de los dos casos anteriores, solo puede responder el error interno.
+
+## Qué cambia
+
+No cambia nada: solo lee la tabla de sucursales.
+
 ## Cómo funciona
+
+### Secuencia
 
 ```mermaid
 sequenceDiagram
@@ -75,7 +89,7 @@ sequenceDiagram
   participant C as Cliente
   participant S as QR Management
   participant D as Tabla de sucursales
-  C->>S: GET /{merchantId}
+  C->>S: GET con el merchantId
   S->>D: Busca por merchantId
   D-->>S: Sucursal o nada
   alt Encontrada
@@ -85,8 +99,32 @@ sequenceDiagram
   end
 ```
 
-El servicio busca en el índice `merchant-index` de la tabla y se queda con la primera fila que devuelve la búsqueda. Si hay varias filas con el mismo `merchantId`, devuelve solo esa primera.
+### Flujo
 
-## Qué cambia
+```mermaid
+flowchart TD
+  accTitle: Decisiones al consultar una sucursal
+  A["Llega la petición"] --> B["Busca por merchantId en merchant-index"]
+  B --> C{"¿Falló la consulta?"}
+  C -->|Sí| E500["HTTP 500"]
+  C -->|No| D{"¿Encontró alguna fila?"}
+  D -->|No| R404["HTTP 200, statusCode 404"]
+  D -->|Sí| R200["HTTP 200, statusCode 200"]
+```
 
-Nada. Solo lee la tabla de sucursales.
+### Pasos
+
+1. Busca el `merchantId` en el índice `merchant-index` de la tabla.
+2. Se queda con la primera fila que devuelve la búsqueda. Si hay varias filas con el mismo `merchantId`, devuelve solo esa.
+3. Si no hay ninguna, responde `statusCode` `"404"`.
+
+### Lo que se envía al servicio externo
+
+No aplica: este endpoint no llama al servicio externo.
+
+## Código
+
+- Controlador: [BranchController.java · 38-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L38-L42)
+- Handler: [FindBranchByMerchantIdHandler.java · 19-25](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/FindBranchByMerchantIdHandler.java#L19-L25)
+- Repositorio: [BranchProfileDynamoRepository.java · 51-55](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L51-L55)
+- Repositorio: [BranchProfileDynamoRepository.java · 102-110](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L102-L110)

@@ -18,18 +18,14 @@ Todos los endpoints de este grupo están bajo la ruta `/v1/qr/branch-office`.
 | POST | `/v1/qr/branch-office/{merchantId}/name` | Cambia el nombre de una sucursal. | [Actualizar nombre de sucursal](actualizar-nombre.md) |
 | POST | `/v1/qr/branch-office/{merchantId}/account` | Cambia la cuenta de una sucursal. | [Actualizar cuenta de sucursal](actualizar-cuenta.md) |
 
-> **Por validar.** Qué sistema llama a estos endpoints. El código del servicio no lo indica.
-
 ## Dónde se guardan
 
-Cada sucursal es una fila de una tabla de DynamoDB. El servicio toma el nombre de la tabla de la propiedad `qr.branch.dynamodb.name`, y la URL del servicio externo de registro de `qr.branch.register.api`. Ninguna de las dos está en el repositorio: el servicio las lee de AWS Systems Manager Parameter Store, cuya lectura está activada en `bootstrap.yml`.
+Cada sucursal es una fila de una tabla de DynamoDB. El servicio toma el nombre de la tabla y la URL del servicio externo de registro de dos propiedades que no están en el repositorio: las lee de AWS Systems Manager Parameter Store, cuya lectura está activada en `bootstrap.yml`.
 
-En el ambiente `dale-portal-dev` están bajo la ruta `/dale-portal-dev/dale-portal-backend-qr-management/`:
-
-| Propiedad | Parámetro | Tipo | Valor en dev |
-|---|---|---|---|
-| `qr.branch.dynamodb.name` | `qr/branch/dynamodb/name` | SecureString | `dale-portal_branches` |
-| `qr.branch.register.api` | `qr/branch/register/api` | SecureString | No se consultó. |
+| Propiedad | Parámetro | Tipo |
+|---|---|---|
+| `qr.branch.dynamodb.name` | `qr/branch/dynamodb/name` | SecureString |
+| `qr.branch.register.api` | `qr/branch/register/api` | SecureString |
 
 La tabla tiene esta clave y estos índices:
 
@@ -40,4 +36,8 @@ La tabla tiene esta clave y estos índices:
 | Índice `commerce-index` | Clave: `commerceId`, con `cityId` como clave de orden. Lo usa el listado. |
 | Índice `city-index` | Clave: `commerceId#cityId`. El servicio llena ese valor al registrar si llegan `commerceId` y `cityId`, pero ningún endpoint consulta este índice. |
 
-En `dale-portal_branches`, los tres índices coinciden con los del código y traen **todos los atributos** de la fila, así que la consulta, el listado y las actualizaciones leen la sucursal completa.
+En dev, los tres índices coinciden con los del código y traen **todos los atributos** de la fila, así que la consulta, el listado y las actualizaciones leen la sucursal completa.
+
+## Por validar
+
+> **Por validar.** Qué sistema llama a estos endpoints. El código del servicio no lo indica, y saberlo dice a quién afecta un cambio en ellos.

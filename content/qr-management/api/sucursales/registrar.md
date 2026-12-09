@@ -6,40 +6,44 @@ summary: Registra una sucursal en el servicio externo de registro de sucursales 
 
 `POST /v1/qr/branch-office/register`
 
-Envía la sucursal al servicio externo de registro de sucursales. Si ese servicio responde HTTP 201 con un `merchantId`, la guarda en la tabla de sucursales con ese identificador.
+Registra una sucursal en el servicio externo de registro de sucursales. Si ese servicio le asigna un `merchantId`, la guarda en la tabla de sucursales con ese identificador.
 
 ## Petición
 
+### Cabeceras
+
 No lleva cabeceras propias.
+
+### Parámetros
+
+No lleva parámetros de ruta ni de consulta.
 
 ### Body
 
-No lleva parámetros de ruta ni de consulta. Todos los campos son texto y ninguno tiene validaciones.
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `ipAddress` | Texto | No | Dirección IP del cliente. |
+| `documentType` | Texto | No | Tipo de documento de identificación. |
+| `identification` | Texto | No | Número de identificación. |
+| `merchantId` | Texto | No | Identificador que se envía al servicio externo. No es el `merchantId` con el que se guarda la sucursal: ese lo asigna el servicio externo. |
+| `accountType` | Texto | No | Tipo de la cuenta bancaria de la sucursal. |
+| `accountNumber` | Texto | No | Número de la cuenta bancaria de la sucursal. |
+| `nameCommerce` | Texto | No | Nombre de la sucursal. |
+| `bankId` | Texto | No | Banco de la cuenta de la sucursal. |
+| `address` | Texto | Sí | Dirección de la sucursal. Debe tener al menos un espacio. |
+| `daneCode` | Texto | No | Código DANE de la sucursal. |
+| `cityId` | Texto | No | Ciudad de la sucursal. |
+| `cityName` | Texto | No | Nombre de la ciudad. |
+| `legalRepresentativeName` | Texto | No | Nombre del representante legal. |
+| `adminBranchId` | Texto | No | Identificador del administrador de la sucursal. |
+| `adminBranchName` | Texto | No | Nombre del administrador de la sucursal. |
+| `commerceId` | Texto | No | Comercio al que pertenece la sucursal. Con este valor se [listan las sucursales de un comercio](listar-por-comercio.md). |
+| `createdBy` | Texto | No | Usuario que crea la sucursal. |
+| `userAgent` | Texto | No | User-Agent del cliente. |
+| `country` | Texto | No | No se usa. |
+| `partnerBankId` | Texto | No | No se usa. |
 
-| Campo | Qué hace el servicio con él |
-|---|---|
-| `ipAddress` | Lo envía al servicio externo en la cabecera `Client-IP`. |
-| `documentType` | Lo envía en la cabecera `DocumentType`. |
-| `identification` | Lo envía en la cabecera `Identification`. |
-| `merchantId` | Lo envía en la cabecera `X-KeyAcctId`. No lo guarda: guarda el `merchantId` que devuelve el servicio externo. |
-| `accountType` | Lo envía en el body como `Partner.AcctType` y lo guarda. |
-| `accountNumber` | Lo envía en el body como `Partner.AcctId` y lo guarda. |
-| `nameCommerce` | Lo envía en el body como `NameCommerce` y lo guarda como `branchName`. |
-| `bankId` | Lo envía en la cabecera `X-CompanyId` y en el body como `BankId` y `Partner.BankInfo.BankId`. Lo guarda. |
-| `address` | **Obligatorio en la práctica.** Quita los espacios de los extremos y lo parte en el primer espacio: la primera palabra va como `PostalAddress.Address` y el resto como `PostalAddress.AddressNumber`. Lo guarda completo. Si llega nulo, vacío o sin espacios, la petición falla con HTTP 500 antes de llamar al servicio externo. |
-| `daneCode` | Solo lo guarda. |
-| `cityId` | Lo envía en el body como `PostalAddress.DaneCode` y lo guarda. |
-| `cityName` | Solo lo guarda. |
-| `legalRepresentativeName` | Lo envía en el body como `LegalRepresentative.Name`. No lo guarda. |
-| `adminBranchId` | Solo lo guarda. |
-| `adminBranchName` | Solo lo guarda. |
-| `commerceId` | Solo lo guarda. Es el valor por el que se [listan las sucursales de un comercio](listar-por-comercio.md). |
-| `createdBy` | Solo lo guarda. |
-| `userAgent` | Lo envía en la cabecera `User-Agent`. |
-| `country` | No lo usa. |
-| `partnerBankId` | No lo usa. |
-
-> **Por validar.** Qué valores acepta el servicio externo en `documentType`, `accountType`, `bankId` y `cityId`. El código no los restringe.
+> **Nota.** El servicio no valida ningún campo: los envía y los guarda tal como llegan. Solo `address` hace fallar la petición: si llega nula, vacía o sin espacios, responde HTTP 500 antes de llamar al servicio externo.
 
 ```json
 {
@@ -66,25 +70,23 @@ No lleva parámetros de ruta ni de consulta. Todos los campos son texto y ningun
 
 ## Respuestas
 
-Este endpoint responde **HTTP 200 aunque el registro no salga bien**. El resultado está en el campo `statusCode` del cuerpo.
+Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
-| HTTP | `statusCode` | Cuándo ocurre | `message` |
+| HTTP | `statusCode` | Cuándo ocurre | Qué pasa con la sucursal |
 |---|---|---|---|
-| 200 | `"201"` | El servicio externo respondió 201 con `MerchantID`. Si ese `merchantId` no está vacío, la sucursal se guarda. | `""` |
-| 200 | `"206"` | El servicio externo respondió 201, pero sin `MerchantID`. No se guarda nada. | `"Missing branch identifier in response"` |
-| 200 | El código del servicio externo | Respondió con un código menor que 400 y distinto de 201. | La descripción de estado que envió, o `"Unknown error from provider"` si no envió ninguna. |
-| 200 | El código del servicio externo | Respondió con un código de error (400 o mayor). | El mensaje del error de la llamada. |
-| 200 | `"400"` | La respuesta del servicio externo no se pudo leer como JSON. | El mensaje del error de lectura. |
-| 200 | `"408"` | Se agotó el tiempo de espera de la llamada. | El mensaje del error, o `"unknown error"`. |
-| 200 | `"500"` | La llamada falló por cualquier otro motivo. | El mensaje del error, o `"unknown error"`. |
-| 400 | No aplica | La petición llegó sin body. La responde Micronaut antes de llegar al servicio. | No aplica: el cuerpo es el error de Micronaut `Required Body [requestDto] not specified`. |
-| 500 | No aplica | `address` llegó nula, vacía o sin espacios, o falló el guardado en la tabla. | No aplica: el cuerpo es solo el texto `Error, please wait a few minutes before you try again.` |
+| 200 | `"201"` | El servicio externo respondió 201 con un `MerchantID` no vacío. `message` llega vacío. | Se guarda. |
+| 200 | `"201"` | El servicio externo respondió 201 con un `MerchantID` vacío (`""`). | No se guarda. |
+| 200 | `"206"` | El servicio externo respondió 201 sin `MerchantID`. `message`: `Missing branch identifier in response`. | No se guarda. |
+| 200 | El del servicio externo | El servicio externo respondió con un código menor que 400 y distinto de 201. `message`: su descripción de estado, o `Unknown error from provider` si no envió ninguna. | No se guarda. |
+| 200 | El del servicio externo | El servicio externo respondió con un código de error (400 o mayor). `message`: el mensaje del error de la llamada. | No se guarda. |
+| 200 | `"400"` | La respuesta del servicio externo no se pudo leer como JSON. `message`: el mensaje del error de lectura. | No se guarda. |
+| 200 | `"408"` | Se agotó el tiempo de espera de la llamada. `message`: el mensaje del error, o `unknown error`. | No se guarda. |
+| 200 | `"500"` | La llamada falló por cualquier otro motivo. `message`: el mensaje del error, o `unknown error`. | No se guarda. |
+| 400 | No aplica | La petición llegó sin body. | No se guarda. |
+| 500 | No aplica | `address` llegó nula, vacía o sin espacios. | No se guarda ni se envía al servicio externo. |
+| 500 | No aplica | El servicio externo registró la sucursal y después falló el guardado en la tabla. | Queda solo en el servicio externo. |
 
-> **Importante.** Si el servicio externo responde 201 con un `merchantId` vacío (`""`), el endpoint devuelve `statusCode` `"201"`, pero la sucursal no se guarda en la tabla.
-
-> **Importante.** Si el servicio externo registra la sucursal pero falla el guardado en la tabla, el endpoint responde HTTP 500 y la sucursal queda registrada solo en el servicio externo. El código no reintenta ni deshace el registro.
-
-### Registro exitoso
+### Ejemplo de éxito
 
 ```json
 {
@@ -100,11 +102,13 @@ Este endpoint responde **HTTP 200 aunque el registro no salga bien**. El resulta
 
 `branchInfo` lleva los valores `EnrollmentId`, `MerchantID` y `X-Request-ID` que devolvió el servicio externo. También tiene un campo `status` que este endpoint nunca llena.
 
-> **Por validar.** El nombre exacto con el que sale `xRequestId` en el JSON. La clase no fija el nombre, y por cómo está escrito el campo podría salir como `xrequestId`.
+### Ejemplo de sucursal no encontrada
 
-### Registro no exitoso
+No aplica: este endpoint no busca una sucursal guardada.
 
-En todos los casos con HTTP 200 que no son `"201"`, el cuerpo trae `statusCode` y `message`, y no trae `branchInfo`:
+### Ejemplo de respuesta no exitosa
+
+En todos los casos con HTTP 200 que no son `"201"`, el cuerpo trae `statusCode` y `message`, sin `branchInfo`:
 
 ```json
 {
@@ -113,7 +117,16 @@ En todos los casos con HTTP 200 que no son `"201"`, el cuerpo trae `statusCode` 
 }
 ```
 
+## Qué cambia
+
+- **Servicio externo de registro.** Recibe el registro de la sucursal.
+- **Tabla de sucursales.** Crea una fila solo si el servicio externo responde 201 con un `merchantId` no vacío. No revisa si la sucursal ya existe: cada registro exitoso crea una fila nueva, con un `branchId` nuevo.
+- **Campos que guarda.** `nameCommerce` (como `branchName`), `commerceId`, `cityId`, `cityName`, `daneCode`, `address` completa, `bankId`, `accountType`, `accountNumber`, `adminBranchId`, `adminBranchName` y `createdBy`, más el `merchantId` que devolvió el servicio externo. No guarda `ipAddress`, `documentType`, `identification`, el `merchantId` del body, `legalRepresentativeName` ni `userAgent`.
+- **Colas.** No publica mensajes.
+
 ## Cómo funciona
+
+### Secuencia
 
 ```mermaid
 sequenceDiagram
@@ -133,11 +146,41 @@ sequenceDiagram
   end
 ```
 
+### Flujo
+
+```mermaid
+flowchart TD
+  accTitle: Decisiones al registrar una sucursal
+  A["Llega la petición"] --> B{"¿Trae body?"}
+  B -->|No| R400M["HTTP 400 de Micronaut"]
+  B -->|Sí| C{"¿address tiene un espacio?"}
+  C -->|No| E500A["HTTP 500"]
+  C -->|Sí| D["Llama al servicio externo"]
+  D --> F{"¿Cómo terminó la llamada?"}
+  F -->|"Tiempo agotado"| R408["HTTP 200, statusCode 408"]
+  F -->|"Otro fallo"| R500["HTTP 200, statusCode 500"]
+  F -->|"Error (400 o más)"| RERR["HTTP 200, statusCode del servicio externo"]
+  F -->|"Respuesta"| G{"¿El cuerpo es JSON?"}
+  G -->|No| R400["HTTP 200, statusCode 400"]
+  G -->|Sí| H{"¿Respondió 201?"}
+  H -->|No| ROTRO["HTTP 200, statusCode del servicio externo"]
+  H -->|Sí| I{"¿Trae MerchantID?"}
+  I -->|No| R206["HTTP 200, statusCode 206"]
+  I -->|Sí| J{"¿MerchantID vacío?"}
+  J -->|Sí| R201V["HTTP 200, statusCode 201, sin guardar"]
+  J -->|No| K["Guarda en la tabla"]
+  K --> L{"¿Se guardó?"}
+  L -->|No| E500B["HTTP 500, queda solo en el servicio externo"]
+  L -->|Sí| R201["HTTP 200, statusCode 201"]
+```
+
+### Pasos
+
 1. Arma las cabeceras y el body para el servicio externo (detalle abajo).
 2. Hace un `POST` a la URL de la propiedad `qr.branch.register.api`.
-3. Lee la respuesta. Busca el `merchantId` en `MsgRsHdr.Status.AdditionalStatus.AdditionalInformation.MerchantID` y la descripción de estado en `MsgRsHdr.Status.AdditionalStatus.StatusDesc`.
-4. Si la respuesta es 201 y el `merchantId` no está vacío, guarda la sucursal con un `branchId` nuevo (UUID), estado `ACTIVE` y la fecha actual como `createdAt` y `updatedAt`, con el formato `yyyy-MM-dd'T'HH:mm:ss.SSS`.
-5. Devuelve al cliente el resultado del paso 3.
+3. Lee la respuesta: toma el `merchantId` de `MsgRsHdr.Status.AdditionalStatus.AdditionalInformation.MerchantID` y la descripción de estado de `MsgRsHdr.Status.AdditionalStatus.StatusDesc`.
+4. Si la respuesta es 201 y el `merchantId` no está vacío, guarda la sucursal con un `branchId` nuevo (UUID), estado `ACTIVE` y la fecha actual en `createdAt` y `updatedAt`, con el formato `yyyy-MM-dd'T'HH:mm:ss.SSS`.
+5. Devuelve al cliente el resultado del paso 3. Si falla el guardado, no reintenta ni deshace el registro en el servicio externo.
 
 ### Lo que se envía al servicio externo
 
@@ -157,6 +200,22 @@ sequenceDiagram
 | `ORIGIN` | `www.avalpaycenter.com` |
 | `X-API-Key` | La propiedad `qr.apikeycore`. |
 | `X-Apigw-Api-Id` | La propiedad `qr.generation.requestHeaders.apigw-api-id`. |
+
+| Campo enviado | Sale de |
+|---|---|
+| `NameCommerce` | `nameCommerce` del body. |
+| `BankId` | `bankId` del body. |
+| `MDR` | Siempre `"0"`. |
+| `FaceSale` | Siempre `true`. |
+| `NotFaceSale` | Siempre `true`. |
+| `PostalAddress.Address` | La primera palabra de `address`, sin los espacios de los extremos. |
+| `PostalAddress.AddressNumber` | El resto de `address`, desde el primer espacio. |
+| `PostalAddress.DaneCode` | `cityId` del body (no `daneCode`). |
+| `PostalAddress.Country` | Siempre `"CO"`. |
+| `Partner.AcctId` | `accountNumber` del body. |
+| `Partner.AcctType` | `accountType` del body. |
+| `Partner.BankInfo.BankId` | `bankId` del body. |
+| `LegalRepresentative.Name` | `legalRepresentativeName` del body. |
 
 ```json
 {
@@ -184,9 +243,15 @@ sequenceDiagram
 }
 ```
 
-`MDR`, `FaceSale`, `NotFaceSale` y `Country` tienen siempre esos valores.
+## Por validar
 
-## Qué cambia
+> **Por validar.** Qué valores acepta el servicio externo en `documentType`, `accountType`, `bankId` y `cityId`. El código no los restringe, así que un valor no aceptado solo se descubre en la respuesta del servicio externo.
 
-- **Tabla de sucursales.** Se crea una fila solo si el registro sale bien. El servicio no revisa si la sucursal ya existe: cada registro exitoso crea una fila nueva con un `branchId` nuevo.
-- **Servicio externo.** Recibe el registro de la sucursal.
+> **Por validar.** El ejemplo muestra `xRequestId`; según cómo está escrita la clase, podría llegar como `xrequestId`. Importa a quien lea ese campo de la respuesta.
+
+## Código
+
+- Controlador: [BranchController.java · 32-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L32-L36)
+- Handler: [RegisterBranchHandler.java · 31-53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterBranchHandler.java#L31-L53)
+- Cliente externo: [RegisterBranchConsumerHttp.java · 39-123](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L39-L123)
+- Repositorio: [BranchProfileDynamoRepository.java · 43-49](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L43-L49)
