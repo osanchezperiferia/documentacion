@@ -79,6 +79,7 @@ Este endpoint responde **HTTP 200 aunque el registro no salga bien**. El resulta
 | 200 | `"400"` | La respuesta del servicio externo no se pudo leer como JSON. | El mensaje del error de lectura. |
 | 200 | `"408"` | Se agotó el tiempo de espera de la llamada. | El mensaje del error, o `"unknown error"`. |
 | 200 | `"500"` | La llamada falló por cualquier otro motivo. | El mensaje del error, o `"unknown error"`. |
+| 400 | No aplica | La petición llegó sin body. La responde Micronaut antes de llegar al servicio. | No aplica: el cuerpo es el error de Micronaut `Required Body [requestDto] not specified`. |
 | 500 | No aplica | `address` llegó nula, vacía o sin espacios, o falló el guardado en la tabla. | No aplica: el cuerpo es solo el texto `Error, please wait a few minutes before you try again.` |
 
 > **Importante.** Si el servicio externo responde 201 con un `merchantId` vacío (`""`), el endpoint devuelve `statusCode` `"201"`, pero la sucursal no se guarda en la tabla.

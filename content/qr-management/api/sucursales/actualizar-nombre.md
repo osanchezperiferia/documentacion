@@ -40,6 +40,7 @@ Solo tiene un parámetro de ruta; no lleva parámetros de consulta.
 |---|---|---|
 | 200 | `"200"` | El nombre se actualizó. |
 | 400 | `"400"` | No hay ninguna sucursal con ese `merchantId`. |
+| 400 | No aplica | La petición llegó sin body. |
 | 500 | No aplica | Falló la lectura o el guardado en la tabla. |
 
 ### Nombre actualizado
@@ -59,6 +60,30 @@ Solo tiene un parámetro de ruta; no lleva parámetros de consulta.
 }
 ```
 
+### Petición sin body
+
+La responde Micronaut, no el servicio:
+
+```json
+{
+  "message": "Bad Request",
+  "_embedded": {
+    "errors": [
+      {
+        "message": "Required Body [requestDto] not specified",
+        "path": "/requestDto"
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "/v1/qr/branch-office/MERCHANT-EJEMPLO-01/name",
+      "templated": false
+    }
+  }
+}
+```
+
 ### Error inesperado
 
 El cuerpo es solo este texto, no un objeto JSON:
@@ -66,8 +91,6 @@ El cuerpo es solo este texto, no un objeto JSON:
 ```text
 Error, please wait a few minutes before you try again.
 ```
-
-> **Por validar.** Qué pasa si la petición llega sin body. Si Micronaut la deja pasar, el servicio responde 500; si la rechaza antes, la respuesta la da el framework.
 
 ## Cómo funciona
 

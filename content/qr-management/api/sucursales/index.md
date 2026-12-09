@@ -22,13 +22,11 @@ Todos los endpoints de este grupo están bajo la ruta `/v1/qr/branch-office`.
 
 - **Cabeceras.** Ninguno lee cabeceras. Solo aplica el filtro de [trazabilidad](../index.md#trazabilidad) que tienen todas las rutas del servicio.
 - **Autenticación.** Ninguno recibe tokens ni exige autenticación.
-- **Validaciones.** Ninguno valida los datos de entrada: no hay campos obligatorios declarados, y un campo que no llega se procesa como nulo.
-- **Respuestas.** Registrar y Consultar responden HTTP 200 aunque la operación no salga bien. El resultado está en el campo `statusCode` del cuerpo.
+- **Validaciones.** El servicio no valida los campos: no hay campos obligatorios declarados, y un campo que no llega se procesa como nulo. Lo único que se rechaza es una petición **sin body** en los endpoints que lo reciben: Micronaut responde HTTP 400 antes de llegar al servicio.
+- **Respuestas.** Registrar y Consultar responden HTTP 200 aunque la operación no salga bien. El resultado está en el campo `statusCode` del cuerpo. Los campos nulos no se incluyen en el JSON.
 - **Errores inesperados.** Si ocurre un error que el código no controla, por ejemplo al leer o escribir en la tabla, el servicio responde HTTP 500 y el cuerpo es solo este texto: `Error, please wait a few minutes before you try again.`
 
 > **Por validar.** Qué sistema llama a estos endpoints. El código del servicio no lo indica.
-
-> **Por validar.** Si las respuestas incluyen los campos nulos. El repositorio no configura cómo se generan los JSON, así que los ejemplos muestran solo los campos que el servicio llena.
 
 ## Dónde se guardan
 
