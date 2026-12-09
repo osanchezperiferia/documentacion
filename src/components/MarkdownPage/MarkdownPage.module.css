@@ -59,47 +59,8 @@
   align-items: center;
 }
 
-/* Va al final de la fila de etiquetas: el enlace de la página para compartirla. */
-.copyLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  margin-left: auto;
-  padding: 0 12px;
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text-soft);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.copyLink:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-text);
-}
-
-@media print {
-  .copyLink {
-    display: none;
-  }
-}
-
-@media (max-width: 859px) {
-  .copyLink {
-    min-height: 44px;
-  }
-}
-
 .chip {
   composes: chip from '../../styles/shared.module.css';
-}
-
-.neutralChip {
-  composes: neutralChip from '../../styles/shared.module.css';
 }
 
 .content {

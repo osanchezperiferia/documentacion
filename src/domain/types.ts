@@ -16,7 +16,6 @@ export interface Asset {
 export interface PageContent {
   markdown: string
   headings: Heading[]
-  minutes: number
   /** Imágenes y adjuntos usados, por su ruta dentro del proyecto. */
   assets: Record<string, Asset>
 }

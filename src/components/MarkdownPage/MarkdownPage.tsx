@@ -5,7 +5,6 @@ import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import { Icon } from '../Icon/Icon'
 import type { IconName } from '../Icon/Icon'
 import { CodeBlock } from './CodeBlock'
-import { CopyLinkButton } from './CopyLinkButton'
 import { codeContent, codeLanguage } from './codeChildren'
 import { MermaidBlock } from './MermaidBlock'
 import { PageLoading } from './PageLoading'
@@ -143,11 +142,11 @@ export function MarkdownPage({ project, page, content }: Props) {
         <span className={styles.kicker}>{section ?? project.group}</span>
         <h1 tabIndex={-1}>{page.title}</h1>
         {page.summary && <p className={styles.summary}>{page.summary}</p>}
-        <div className={styles.chips}>
-          {page.tags.map((tag) => <span key={tag} className={styles.chip}>{tag}</span>)}
-          {content && <span className={styles.neutralChip}>Lectura: {content.minutes} min</span>}
-          <CopyLinkButton />
-        </div>
+        {page.tags.length > 0 && (
+          <div className={styles.chips}>
+            {page.tags.map((tag) => <span key={tag} className={styles.chip}>{tag}</span>)}
+          </div>
+        )}
       </header>
       <MarkdownView project={project} page={page} content={content} />
       {(previous || next) && (

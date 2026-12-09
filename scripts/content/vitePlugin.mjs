@@ -14,15 +14,6 @@ const SEARCH = 'virtual:content-search'
 const PENDING = 'virtual:content-pending'
 const PAGE = 'virtual:content-page-'
 
-function readingMinutes(markdown) {
-  const words = markdown
-    .replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, ' ')
-    .replace(/!?\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]*>|[#*_`~>|]/g, ' ')
-    .trim().split(/\s+/).filter(Boolean).length
-  return Math.max(1, Math.ceil(words / 200))
-}
-
 function buildModel(root) {
   const pages = []
   const projects = loadContent(root).map(({ directory, manifest, pages: all }) => {
@@ -97,7 +88,7 @@ function pageModule(page) {
     imports.push(`import asset${index} from ${JSON.stringify(`${file.replace(/\\/g, '/')}?url`)}`)
     return `${JSON.stringify(asset)}:{url:asset${index},...${JSON.stringify(dimensions ?? {})}}`
   })
-  const data = { markdown: page.markdown, headings, minutes: readingMinutes(page.markdown) }
+  const data = { markdown: page.markdown, headings }
   return `${imports.join('\n')}\nexport default {...${JSON.stringify(data)},assets:{${assets.join(',')}}}\n`
 }
 
