@@ -128,6 +128,17 @@
   line-height: 1.2;
 }
 
+.subsection {
+  margin-top: 28px;
+}
+
+.subsection h3 {
+  margin: 0 0 14px;
+  color: var(--color-text-soft);
+  font-size: 17px;
+  font-weight: 600;
+}
+
 /* Una tarjeta por página: tantas columnas de al menos 320px como quepan. */
 .cards {
   display: grid;

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
+import type { ComponentProps } from 'react'
 import { Link, useLocation } from 'react-router'
-import type { Project } from '../../domain/types'
 import { useIsMobile } from '../../navigation/useIsMobile'
-import { normalizePath, pageNumber, pageUrl, pendingTotals, projects, sectionPages } from '../../domain/registry'
+import { normalizePath, pageNumber, pageUrl, pendingTotals, projects, sectionGroups, sectionPages } from '../../domain/registry'
+import type { Project, Section } from '../../domain/types'
 import { Icon } from '../Icon/Icon'
 import { ProjectBadge } from '../ProjectBadge/ProjectBadge'
 import styles from './Sidebar.module.css'
@@ -68,23 +69,39 @@ export function Sidebar({ project, open, onClose }: SidebarProps) {
           <Link {...itemProps(`/${project.id}`)}>
             Inicio
           </Link>
-          {project.sections.map((section) => (
+          {/* Las secciones que están dentro de otra (api/sucursales) van con sangría bajo su sección madre. */}
+          {sectionGroups(project).map(({ section, children }) => (
             <div key={section.folder}>
               <div className={styles.sectionTitle}>{section.label}</div>
-              <ul className={styles.list}>
-                {sectionPages(project, section.folder).map((page) => (
-                  <li key={page.path}>
-                    <Link {...itemProps(pageUrl(project, page))}>
-                      <span className={styles.number} aria-hidden="true">{pageNumber(project, page)}</span>
-                      {page.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <PageList project={project} section={section} itemProps={itemProps} />
+              {children.map((child) => (
+                <div key={child.folder} className={styles.subsection}>
+                  <div className={styles.subsectionTitle}>{child.label}</div>
+                  <PageList project={project} section={child} itemProps={itemProps} />
+                </div>
+              ))}
             </div>
           ))}
         </nav>
       )}
     </aside>
+  )
+}
+
+/** Páginas de una sección, con su número en el orden de lectura. */
+function PageList({ project, section, itemProps }: { project: Project; section: Section; itemProps: (url: string) => ComponentProps<typeof Link> }) {
+  const pages = sectionPages(project, section.folder)
+  if (!pages.length) return null
+  return (
+    <ul className={styles.list}>
+      {pages.map((page) => (
+        <li key={page.path}>
+          <Link {...itemProps(pageUrl(project, page))}>
+            <span className={styles.number} aria-hidden="true">{pageNumber(project, page)}</span>
+            {page.title}
+          </Link>
+        </li>
+      ))}
+    </ul>
   )
 }

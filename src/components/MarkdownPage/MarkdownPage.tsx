@@ -1,4 +1,4 @@
-import { Children, isValidElement, useMemo } from 'react'
+import { Children, Fragment, isValidElement, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
@@ -13,7 +13,7 @@ import { ScrollTable } from './ScrollTable'
 import { rehypeTaskLabels } from './taskLabels'
 import { resolveImage } from '../../domain/paths.mjs'
 import { rehypePlugins, remarkPlugins } from '../../domain/markdownTree.mjs'
-import { pageUrl, resolveMarkdownLink } from '../../domain/registry'
+import { pageUrl, resolveMarkdownLink, sectionIndex, sectionTrail } from '../../domain/registry'
 import type { Page, PageContent, Project } from '../../domain/types'
 import styles from './MarkdownPage.module.css'
 
@@ -117,15 +117,26 @@ export function MarkdownPage({ project, page, content }: Props) {
   const index = project.pages.findIndex((item) => item.path === page.path)
   const previous = project.pages[index - 1]
   const next = project.pages[index + 1]
-  // Las páginas de la raíz no muestran su sección en las migas.
-  const section = page.folder ? project.sections.find((item) => item.folder === page.folder)?.label : undefined
+  // Las migas llevan las secciones desde la de primer nivel (API › Sucursales); la raíz no aparece.
+  // Una sección enlaza a su index.md, salvo en la propia página de inicio de la sección.
+  // En el index.md de una sección con el mismo nombre (Sucursales), la sección no se repite antes del título.
+  const trail = sectionTrail(project, page.folder).filter((item) => !(item.folder === page.path && item.label === page.title))
+  const section = trail[trail.length - 1]?.label
 
   return (
     <article className={styles.page}>
       <nav aria-label="Migas de pan" className={styles.breadcrumbs}>
         <Link to="/">Catálogo</Link><span aria-hidden="true">›</span>
         <Link to={`/${project.id}`}>{project.name}</Link><span aria-hidden="true">›</span>
-        {section && <><span>{section}</span><span aria-hidden="true">›</span></>}
+        {trail.map((item) => {
+          const home = sectionIndex(project, item)
+          return (
+            <Fragment key={item.folder}>
+              {home && home.path !== page.path ? <Link to={pageUrl(project, home)}>{item.label}</Link> : <span>{item.label}</span>}
+              <span aria-hidden="true">›</span>
+            </Fragment>
+          )
+        })}
         <span aria-current="page">{page.title}</span>
       </nav>
       <header className={styles.heading}>

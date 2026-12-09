@@ -1,6 +1,6 @@
 import content from 'virtual:content'
 import { resolveMarkdownLink } from './paths.mjs'
-import type { Page, Project } from './types'
+import type { Page, Project, Section } from './types'
 
 export { resolveMarkdownLink }
 
@@ -22,6 +22,32 @@ export function normalizePath(pathname: string) {
 /** Páginas que se listan en una sección; el inicio del proyecto no se lista. */
 export function sectionPages(project: Project, folder: string) {
   return project.pages.filter((page) => page.path && page.folder === folder)
+}
+
+/** ¿La carpeta `child` está dentro de `parent`? */
+function isInside(child: string, parent: string) {
+  return parent === '' ? false : child.startsWith(`${parent}/`)
+}
+
+/**
+ * Secciones de primer nivel, cada una con las que están dentro de ella (api/sucursales dentro de api).
+ * Una carpeta sin sección madre queda en el primer nivel. Se respeta el orden de lectura.
+ */
+export function sectionGroups(project: Project): { section: Section; children: Section[] }[] {
+  const top = project.sections.filter((section) => !project.sections.some((other) => isInside(section.folder, other.folder)))
+  return top.map((section) => ({ section, children: project.sections.filter((other) => isInside(other.folder, section.folder)) }))
+}
+
+/** Secciones desde la de primer nivel hasta la de la carpeta, para las migas: [API, Sucursales]. */
+export function sectionTrail(project: Project, folder: string) {
+  return project.sections
+    .filter((section) => section.folder && (section.folder === folder || isInside(folder, section.folder)))
+    .sort((a, b) => a.folder.length - b.folder.length)
+}
+
+/** Página de inicio de una sección (su index.md), si la tiene. */
+export function sectionIndex(project: Project, section: Section) {
+  return project.pages.find((page) => page.path && page.path === section.folder)
 }
 
 /** Número de la página en el orden de lectura (1 es la primera después del inicio). Lo comparten la portada y el menú. */

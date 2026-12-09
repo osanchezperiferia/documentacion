@@ -5,7 +5,8 @@ import { Icon } from '../../components/Icon/Icon'
 import { PageLoading } from '../../components/MarkdownPage/PageLoading'
 import { APP_NAME } from '../../data/constants'
 import { usePageContent } from '../../domain/pageContent'
-import { formatDate, pageNumber, pageUrl, projects, sectionPages } from '../../domain/registry'
+import { formatDate, pageNumber, pageUrl, projects, sectionGroups, sectionPages } from '../../domain/registry'
+import type { Project, Section } from '../../domain/types'
 import { NotFoundPage } from '../NotFoundPage/NotFoundPage'
 import styles from './ProjectPage.module.css'
 
@@ -85,27 +86,42 @@ export function ProjectPage() {
       {index && <div className={styles.intro}><Suspense fallback={<PageLoading />}><MarkdownView project={project} page={index} content={content} /></Suspense></div>}
       {project.sections.length ? (
         <div className={styles.sections}>
-          {/* Cada sección es un título con una tarjeta por página: número, título y resumen. */}
-          {project.sections.map((section) => (
+          {/* Cada sección de primer nivel es un título; las que están dentro (api/sucursales) van como subtítulo bajo ella. */}
+          {sectionGroups(project).map(({ section, children }) => (
             <section key={section.folder} className={styles.section} aria-labelledby={sectionId(section.folder)}>
               <h2 id={sectionId(section.folder)}>{section.label}</h2>
-              <ul className={styles.cards}>
-                {sectionPages(project, section.folder).map((item) => (
-                  <li key={item.path}>
-                    <Link to={pageUrl(project, item)} className={styles.card}>
-                      <span className={styles.cardTitle}>
-                        <span className={styles.number} aria-hidden="true">{pageNumber(project, item)}</span>
-                        {item.title}
-                      </span>
-                      {item.summary && <span className={styles.cardSummary}>{item.summary}</span>}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <PageCards project={project} section={section} />
+              {children.map((child) => (
+                <section key={child.folder} className={styles.subsection} aria-labelledby={sectionId(child.folder)}>
+                  <h3 id={sectionId(child.folder)}>{child.label}</h3>
+                  <PageCards project={project} section={child} />
+                </section>
+              ))}
             </section>
           ))}
         </div>
       ) : !index && <p className={styles.empty}>Este proyecto aún no tiene páginas visibles.</p>}
     </div>
+  )
+}
+
+/** Una tarjeta por página de la sección: número, título y resumen. */
+function PageCards({ project, section }: { project: Project; section: Section }) {
+  const pages = sectionPages(project, section.folder)
+  if (!pages.length) return null
+  return (
+    <ul className={styles.cards}>
+      {pages.map((item) => (
+        <li key={item.path}>
+          <Link to={pageUrl(project, item)} className={styles.card}>
+            <span className={styles.cardTitle}>
+              <span className={styles.number} aria-hidden="true">{pageNumber(project, item)}</span>
+              {item.title}
+            </span>
+            {item.summary && <span className={styles.cardSummary}>{item.summary}</span>}
+          </Link>
+        </li>
+      ))}
+    </ul>
   )
 }
