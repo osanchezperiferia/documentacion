@@ -1,0 +1,38 @@
+{
+  "id": "qr-management",
+  "name": "QR Management",
+  "description": "Gestiona el ciclo de vida del QR de cobro de los comercios: inscripción, devoluciones y sucursales.",
+  "group": "Microservicios",
+  "order": 1,
+  "repo": "https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management",
+  "version": "0.2-163",
+  "icon": "code",
+  "tags": ["Java", "Micronaut", "SQS"],
+  "branch": "develop",
+  "commit": "902170f8",
+  "updated": "2026-12-09",
+  "status": "En desarrollo",
+  "pages": {
+    "": { "order": 1 },
+    "arquitectura/contexto": { "order": 2 },
+    "arquitectura/contenedores": { "order": 3 },
+    "arquitectura/componentes": { "order": 4 },
+    "api": { "order": 5 },
+    "api/sucursales": { "order": 6 },
+    "api/inscripcion": { "order": 7 },
+    "api/devoluciones": { "order": 8 },
+    "api/errores-y-usuario": { "order": 9 },
+    "procesos/inscripcion-qr": { "order": 10 },
+    "procesos/devolucion-qr": { "order": 11 },
+    "datos": { "order": 12 },
+    "integraciones": { "order": 13 },
+    "configuracion-y-despliegue": { "order": 14 },
+    "pruebas-y-calidad": { "order": 15 },
+    "hallazgos": { "order": 16 }
+  },
+  "sections": {
+    "arquitectura": { "title": "Arquitectura" },
+    "api": { "title": "API" },
+    "procesos": { "title": "Procesos asíncronos" }
+  }
+}
