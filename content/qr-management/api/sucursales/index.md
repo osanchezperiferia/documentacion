@@ -49,5 +49,3 @@ En el ambiente `dale-portal-dev`, Parameter Store tiene las dos propiedades que 
 | `qr.branch.register.api` | `qr/branch/register/api` | SecureString |
 
 En dev, `qr/branch/dynamodb/name` apunta a la tabla `dale-portal_branches`. Sus tres índices coinciden con los del código y traen **todos los atributos** de la fila, así que la consulta, el listado y las actualizaciones leen la sucursal completa.
-
-> **Por validar.** Los parámetros de los demás ambientes. Solo se revisó la cuenta de dev.
