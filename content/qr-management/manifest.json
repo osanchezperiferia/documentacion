@@ -17,22 +17,23 @@
     "arquitectura/contexto": { "order": 2 },
     "arquitectura/contenedores": { "order": 3 },
     "arquitectura/componentes": { "order": 4 },
-    "api": { "order": 5 },
-    "api/sucursales": { "order": 6 },
-    "api/inscripcion": { "order": 7 },
-    "api/devoluciones": { "order": 8 },
-    "api/errores-y-usuario": { "order": 9 },
-    "procesos/inscripcion-qr": { "order": 10 },
-    "procesos/devolucion-qr": { "order": 11 },
-    "datos": { "order": 12 },
-    "integraciones": { "order": 13 },
-    "configuracion-y-despliegue": { "order": 14 },
-    "pruebas-y-calidad": { "order": 15 },
-    "hallazgos": { "order": 16 }
+    "arquitectura/datos": { "order": 5 },
+    "arquitectura/integraciones": { "order": 6 },
+    "api": { "order": 7 },
+    "api/sucursales": { "order": 8 },
+    "api/inscripcion": { "order": 9 },
+    "api/devoluciones": { "order": 10 },
+    "api/errores-y-usuario": { "order": 11 },
+    "procesos/inscripcion-qr": { "order": 12 },
+    "procesos/devolucion-qr": { "order": 13 },
+    "operacion/configuracion-y-despliegue": { "order": 14 },
+    "operacion/pruebas-y-calidad": { "order": 15 },
+    "operacion/hallazgos": { "order": 16 }
   },
   "sections": {
     "arquitectura": { "title": "Arquitectura" },
     "api": { "title": "API" },
-    "procesos": { "title": "Procesos asíncronos" }
+    "procesos": { "title": "Procesos asíncronos" },
+    "operacion": { "title": "Operación y calidad" }
   }
 }
