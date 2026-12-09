@@ -132,7 +132,7 @@ sequenceDiagram
 ```
 
 1. El servicio arma la petición al proveedor con los datos del body y su propia configuración. Además, agrega la fecha, el canal `AVALPAY` y un identificador de petición nuevo.
-2. Envía la sucursal al proveedor con una comisión (`MDR`) de `"0"`, venta presencial y no presencial activas y país `CO`. La dirección del proveedor se configura en el parámetro `qr.branch.register.api`.
+2. Envía la sucursal al proveedor con una comisión (`MDR`) de `"0"`, venta presencial y no presencial activas y país `CO`. La dirección del proveedor se lee del parámetro `qr.branch.register.api` en AWS Parameter Store.
 3. Solo un registro aceptado (`201`) que trae `merchantId` se considera exitoso. En cualquier otro caso, el servicio devuelve el error sin guardar nada.
 4. Si el registro es exitoso, guarda la sucursal con un `branchId` nuevo, estado `ACTIVE` y las fechas de creación y actualización.
 

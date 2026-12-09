@@ -20,14 +20,18 @@ Todos los endpoints de este grupo están bajo la ruta `/v1/qr/branch-office`.
 
 ## Lo que comparten
 
-- **Acceso.** No están publicados en el API Gateway. Ver [Autenticación](../index.md#autenticación).
+- **Acceso.** No reciben tokens y el servicio no les aplica ninguna protección. Ver [Autenticación](../index.md#autenticación).
 - **Cabeceras.** No piden cabeceras propias; solo se usan las [cabeceras comunes](../index.md#cabeceras-comunes) de trazabilidad.
 - **Validaciones.** El servicio no valida los datos de entrada: si falta un campo, se procesa como nulo.
 - **Respuestas.** Varios endpoints responden HTTP 200 aunque la operación falle. El resultado real está en el campo `statusCode` del cuerpo, así que hay que revisarlo siempre.
 
+> **Por validar.** Qué sistema llama a estos endpoints. El código del servicio no lo indica.
+
+> **Por validar.** Si las respuestas incluyen los campos vacíos o nulos. El repositorio no configura cómo se generan los JSON, así que los ejemplos muestran solo los campos que el servicio llena.
+
 ## Dónde se guardan
 
-Cada sucursal es una fila de una tabla de DynamoDB, cuyo nombre se configura en el parámetro `qr.branch.dynamodb.name`.
+Cada sucursal es una fila de una tabla de DynamoDB. El nombre de la tabla se lee del parámetro `qr.branch.dynamodb.name` en AWS Parameter Store (ver [Configuración](../index.md#configuración)).
 
 | Elemento | Valor |
 |---|---|
@@ -35,7 +39,3 @@ Cada sucursal es una fila de una tabla de DynamoDB, cuyo nombre se configura en 
 | Índice `merchant-index` | Busca por `merchantId`. Lo usan la consulta y las actualizaciones. |
 | Índice `commerce-index` | Busca por `commerceId`, ordenado por `cityId`. Lo usa el listado. |
 | Índice `city-index` | Busca por `commerceId#cityId`. El servicio lo llena al registrar, pero ningún endpoint lo consulta. |
-
-> **Por validar.** Quién llama a estos endpoints. El código no lo indica y no aparecen en el contrato del API Gateway.
-
-> **Por validar.** Si las respuestas omiten los campos vacíos o nulos. Depende de la configuración de Micronaut, que el repositorio no fija. Los ejemplos muestran solo los campos que el servicio llena.
