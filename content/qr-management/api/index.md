@@ -1,27 +1,12 @@
 ---
-title: API
+title: Visión general
 summary: Resumen de los 17 endpoints HTTP y de las reglas comunes a todos.
 ---
-# API
+# Visión general
 
-Esta sección describe los 17 endpoints HTTP del microservicio. Aquí están las reglas que comparten todos: cómo se llega al servicio, qué lo protege, qué cabeceras se leen siempre y qué errores puede devolver cualquier endpoint. Cada grupo de endpoints tiene su propia página con una ficha por endpoint.
+Esta sección describe los 17 endpoints HTTP del microservicio. Aquí están las reglas que comparten todos: cómo se llega al servicio, qué lo protege, qué cabeceras se leen siempre y qué errores puede devolver cualquier endpoint. Cada grupo de endpoints tiene su propia página.
 
 Todo sale del código del commit `902170f8` (rama `develop`). Cada dato lleva un enlace al código que lo respalda.
-
-## Cómo leer una ficha
-
-Cada ficha empieza con un encabezado con el método y la ruta tal como aparecen en el código, por ejemplo `POST /v1/qr/branch-office/register`. Después tiene estas partes, siempre en el mismo orden:
-
-| Parte | Qué encuentras |
-|---|---|
-| Qué hace | Una o dos líneas y quién lo llama. |
-| Petición | Cabeceras, parámetros de ruta y de consulta, y campos del body, con un JSON de ejemplo. |
-| Respuestas | La respuesta exitosa con su código y JSON de ejemplo, y una tabla de errores. |
-| Recorrido interno | Un diagrama de secuencia desde el controlador hasta la base de datos o el servicio externo, y la lista de pasos con su evidencia. Si hay decisiones que cambian el camino, también un diagrama de flujo. |
-| Efectos | Qué escribe en base de datos, qué llamadas externas hace y qué publica. |
-| Evidencia | Enlaces al controlador, al handler y a los servicios principales. |
-
-Los avisos **Por validar** marcan datos que el código no permite confirmar. Los JSON de ejemplo se arman a partir de las clases del código y usan valores ficticios.
 
 ## Ruta base
 
@@ -56,7 +41,7 @@ sequenceDiagram
 
 > **Por validar.** La ruta de `useraval`. El API Gateway publica `/v1/useraval` y lo envía a `/qr/v1/useraval` ([api-docs.json · 687-698](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/api-docs.json#L687-L698), [api-docs.json · 806-808](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/api-docs.json#L806-L808)), pero el controlador escucha en `/v1/qr/useraval` ([UserAvalController.java · 26](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/UserAvalController.java#L26)). Si Ambassador quita `/qr/`, la petición llega a `/v1/useraval`, que no existe en el código. Hay que confirmar si existe otra regla de enrutamiento o si esta ruta no funciona.
 
-Dos rutas de `api-docs.json` no llegan a este servicio por HTTP: `POST /v1/qr` y `POST /v1/qr/transaction` escriben directamente en colas SQS ([api-docs.json · 184-185](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/api-docs.json#L184-L185), [api-docs.json · 1075-1076](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/api-docs.json#L1075-L1076)). El servicio las procesa como mensajes, no como endpoints; se describen en la sección de procesos asíncronos.
+Dos rutas de `api-docs.json` no llegan a este servicio por HTTP: `POST /v1/qr` y `POST /v1/qr/transaction` escriben directamente en colas SQS ([api-docs.json · 184-185](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/api-docs.json#L184-L185), [api-docs.json · 1075-1076](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/api-docs.json#L1075-L1076)). El servicio las procesa como mensajes, no como endpoints; esos procesos se documentarán más adelante.
 
 ## Autenticación
 
@@ -72,7 +57,7 @@ Estos 8 endpoints están en `api-docs.json` y pasan por el autorizador: `GET /v1
 
 ## Cabeceras comunes
 
-Estas cabeceras las leen varios endpoints o el servicio entero. Las de un solo endpoint se explican en su ficha.
+Estas cabeceras las leen varios endpoints o el servicio entero. Las de un solo endpoint se explican en la página de ese endpoint.
 
 | Cabecera | Quién la lee | Para qué | Evidencia |
 |---|---|---|---|
@@ -113,32 +98,19 @@ Cuando un endpoint lanza una excepción, Micronaut busca su manejador en `applic
 | `CipherException` (del dominio) | 412 | Ningún código de este commit la lanza. Los handlers usan otra `CipherException`, la de la librería de cifrado. | El estado y el mensaje de la excepción | [CipherExceptionHandler.java · 26-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/CipherExceptionHandler.java#L26-L39) |
 | Cualquier otra excepción | 500 | Un error no previsto: fallo de DynamoDB, de un servicio externo, un dato nulo, etc. | Texto plano, no JSON: `Error, please wait a few minutes before you try again.` | [GeneralExceptionHandler.java · 26-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/GeneralExceptionHandler.java#L26-L35) |
 
-Algunos endpoints no lanzan excepción ante un error: arman ellos mismos la respuesta con un código dentro del cuerpo y responden HTTP 200 o eligen el código HTTP. Cada ficha lo indica.
+Algunos endpoints no lanzan excepción ante un error: arman ellos mismos la respuesta con un código dentro del cuerpo y responden HTTP 200 o eligen el código HTTP. La página de cada endpoint lo indica.
 
 > **Por validar.** Qué responde el servicio cuando el body no es un JSON válido o falta una cabecera marcada con `@Header`. Lo resuelve Micronaut antes de llegar al controlador, y no se puede confirmar desde el código si la respuesta la produce Micronaut o el manejador general de este servicio.
 
-## Endpoints
+## Grupos de endpoints
 
-| Método | Ruta en el código | Qué hace | Ficha |
+| Grupo | Qué hace | Endpoints | Ver |
 |---|---|---|---|
-| POST | `/v1/qr/branch-office/register` | Registra una sucursal en el proveedor y la guarda en DynamoDB. | [Registrar sucursal](sucursales/registrar.md) |
-| GET | `/v1/qr/branch-office/{merchantId}` | Consulta una sucursal por su `merchantId`. | [Consultar sucursal](sucursales/consultar.md) |
-| GET | `/v1/qr/branch-office/commerce/{commerceId}` | Lista las sucursales de un comercio. | [Listar sucursales de un comercio](sucursales/listar-por-comercio.md) |
-| POST | `/v1/qr/branch-office/{merchantId}/name` | Cambia el nombre de una sucursal. | [Actualizar nombre de sucursal](sucursales/actualizar-nombre.md) |
-| POST | `/v1/qr/branch-office/{merchantId}/account` | Cambia la cuenta bancaria de una sucursal. | [Actualizar cuenta de sucursal](sucursales/actualizar-cuenta.md) |
-| GET | `/v1/qr` | Consulta el estado de inscripción del QR de un comercio. | [Inscripción y validaciones](inscripcion.md) |
-| POST | `/v1/qr/validate-keys` | Pide las llaves al core y, si llegan, actualiza el registro del comercio. | [Inscripción y validaciones](inscripcion.md) |
-| POST | `/v1/qr/validate-merchant` | Valida un comercio (merchant) contra el servicio externo. | [Inscripción y validaciones](inscripcion.md) |
-| POST | `/v1/qr/ValidateCommerce` | Valida si un comercio ya existe. | [Inscripción y validaciones](inscripcion.md) |
-| POST | `/v1/qr/register-keys` | Busca la cuenta del comercio y pide generar sus llaves. | [Inscripción y validaciones](inscripcion.md) |
-| POST | `/v1/qr/physical` | Registra el QR físico de un comercio. | [Inscripción y validaciones](inscripcion.md) |
-| POST | `/v1/qr/revtx/email` | Envía la notificación por correo de una devolución. | [Devoluciones](devoluciones.md) |
-| GET | `/v1/qr/transaction` | Consulta el estado de las devoluciones de un comercio. | [Devoluciones](devoluciones.md) |
-| GET | `/v1/qr/transaction/motive` | Lista los motivos de devolución. | [Devoluciones](devoluciones.md) |
-| POST | `/v1/qr/error` | Guarda un error de QR del comercio. | [Errores y usuario](errores-y-usuario.md) |
-| POST | `/v1/qr/error/email` | Envía por correo el aviso de un error de QR. | [Errores y usuario](errores-y-usuario.md) |
-| GET | `/v1/qr/useraval` | Consulta un cliente en el banco y revisa si está bloqueado. | [Errores y usuario](errores-y-usuario.md) |
-
-Las fichas de Inscripción, Devoluciones y Errores y usuario aún no están escritas. Cuando lo estén, esta tabla enlazará al ancla de cada ficha.
+| Sucursales | Registra, consulta y actualiza las sucursales de un comercio. | 5 | [Sucursales](sucursales/index.md) |
+| Inscripción del QR | Consulta el estado de inscripción del QR de un comercio y registra su QR físico. | 2 | [Inscripción del QR](inscripcion/index.md) |
+| Validaciones | Valida el comercio contra el servicio externo y pide o genera sus llaves. | 4 | [Validaciones](validaciones/index.md) |
+| Devoluciones | Consulta las devoluciones de un comercio y sus motivos, y envía su notificación por correo. | 3 | [Devoluciones](devoluciones/index.md) |
+| Errores de QR | Guarda los errores de QR del comercio y envía su aviso por correo. | 2 | [Errores de QR](errores/index.md) |
+| Usuario Aval | Consulta un cliente en el banco y revisa si está bloqueado. | 1 | [Usuario Aval](usuario-aval/index.md) |
 
 Evidencia de las rutas: [BranchController.java · 22-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L22-L64), [RegisterQrController.java · 32-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/RegisterQrController.java#L32-L76), [ValidateQrController.java · 33-88](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/ValidateQrController.java#L33-L88), [RegisterQrPhysicalController.java · 29-65](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/RegisterQrPhysicalController.java#L29-L65), [GiveBackTxController.java · 29-69](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/GiveBackTxController.java#L29-L69), [QrReturnStatusController.java · 25-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/QrReturnStatusController.java#L25-L57), [MotiveQrController.java · 25-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/MotiveQrController.java#L25-L57), [QrErrorController.java · 27-67](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/QrErrorController.java#L27-L67), [UserAvalController.java · 26-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/UserAvalController.java#L26-L76).

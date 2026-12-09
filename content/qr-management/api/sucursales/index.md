@@ -19,7 +19,7 @@ Lo común a los cinco:
 
 ## Endpoints
 
-| Método | Ruta | Qué hace | Detalle |
+| Método | Ruta | Qué hace | Ver |
 |---|---|---|---|
 | POST | `/v1/qr/branch-office/register` | Registra una sucursal en el proveedor y la guarda en DynamoDB. | [Registrar sucursal](registrar.md) |
 | GET | `/v1/qr/branch-office/{merchantId}` | Consulta una sucursal por su `merchantId`. | [Consultar sucursal](consultar.md) |
