@@ -4,7 +4,7 @@ summary: Resumen de los 17 endpoints HTTP y de las reglas comunes a todos.
 ---
 # Visión general
 
-Esta sección describe los 17 endpoints HTTP del microservicio. Aquí están las reglas que comparten todos: cómo se llega al servicio, qué lo protege, qué cabeceras se leen siempre y qué errores puede devolver cualquier endpoint. Cada grupo de endpoints tiene su propia página.
+Esta sección describe los 17 endpoints HTTP del microservicio. Aquí están las reglas que comparten todos: cómo se llega al servicio, qué lo protege, qué cabeceras se leen siempre y qué errores puede devolver cualquier endpoint. Al final está la lista de los 17 endpoints, agrupados por tema.
 
 Todo sale del código del commit `902170f8` (rama `develop`). Cada dato lleva un enlace al código que lo respalda.
 
@@ -102,15 +102,30 @@ Algunos endpoints no lanzan excepción ante un error: arman ellos mismos la resp
 
 > **Por validar.** Qué responde el servicio cuando el body no es un JSON válido o falta una cabecera marcada con `@Header`. Lo resuelve Micronaut antes de llegar al controlador, y no se puede confirmar desde el código si la respuesta la produce Micronaut o el manejador general de este servicio.
 
-## Grupos de endpoints
+## Endpoints
 
-| Grupo | Qué hace | Endpoints | Ver |
-|---|---|---|---|
-| Sucursales | Registra, consulta y actualiza las sucursales de un comercio. | 5 | [Sucursales](sucursales/index.md) |
-| Inscripción del QR | Consulta el estado de inscripción del QR de un comercio y registra su QR físico. | 2 | [Inscripción del QR](inscripcion/index.md) |
-| Validaciones | Valida el comercio contra el servicio externo y pide o genera sus llaves. | 4 | [Validaciones](validaciones/index.md) |
-| Devoluciones | Consulta las devoluciones de un comercio y sus motivos, y envía su notificación por correo. | 3 | [Devoluciones](devoluciones/index.md) |
-| Errores de QR | Guarda los errores de QR del comercio y envía su aviso por correo. | 2 | [Errores de QR](errores/index.md) |
-| Usuario Aval | Consulta un cliente en el banco y revisa si está bloqueado. | 1 | [Usuario Aval](usuario-aval/index.md) |
+La sección [Sucursales](sucursales/index.md) reúne lo común a sus cinco endpoints.
+
+| Grupo | Método | Ruta | Qué hace | Ver |
+|---|---|---|---|---|
+| Sucursales | POST | `/v1/qr/branch-office/register` | Registra una sucursal en el proveedor y la guarda en DynamoDB. | [Registrar sucursal](sucursales/registrar.md) |
+| Sucursales | GET | `/v1/qr/branch-office/{merchantId}` | Consulta una sucursal por su `merchantId`. | [Consultar sucursal](sucursales/consultar.md) |
+| Sucursales | GET | `/v1/qr/branch-office/commerce/{commerceId}` | Lista las sucursales de un comercio. | [Listar sucursales de un comercio](sucursales/listar-por-comercio.md) |
+| Sucursales | POST | `/v1/qr/branch-office/{merchantId}/name` | Cambia el nombre de una sucursal. | [Actualizar nombre de sucursal](sucursales/actualizar-nombre.md) |
+| Sucursales | POST | `/v1/qr/branch-office/{merchantId}/account` | Cambia la cuenta bancaria de una sucursal. | [Actualizar cuenta de sucursal](sucursales/actualizar-cuenta.md) |
+| Inscripción del QR | GET | `/v1/qr` | Consulta el estado de inscripción del QR de un comercio. |  |
+| Inscripción del QR | POST | `/v1/qr/physical` | Registra el QR físico de un comercio. |  |
+| Validaciones | POST | `/v1/qr/validate-keys` | Pide las llaves al core y, si llegan, actualiza el registro del comercio. |  |
+| Validaciones | POST | `/v1/qr/validate-merchant` | Valida un comercio (merchant) contra el servicio externo. |  |
+| Validaciones | POST | `/v1/qr/ValidateCommerce` | Valida si un comercio ya existe. |  |
+| Validaciones | POST | `/v1/qr/register-keys` | Busca la cuenta del comercio y pide generar sus llaves. |  |
+| Devoluciones | POST | `/v1/qr/revtx/email` | Envía la notificación por correo de una devolución. |  |
+| Devoluciones | GET | `/v1/qr/transaction` | Consulta el estado de las devoluciones de un comercio. |  |
+| Devoluciones | GET | `/v1/qr/transaction/motive` | Lista los motivos de devolución. |  |
+| Errores de QR | POST | `/v1/qr/error` | Guarda un error de QR del comercio. |  |
+| Errores de QR | POST | `/v1/qr/error/email` | Envía por correo el aviso de un error de QR. |  |
+| Usuario Aval | GET | `/v1/qr/useraval` | Consulta un cliente en el banco y revisa si está bloqueado. |  |
+
+> **En desarrollo.** Las páginas de los endpoints de Inscripción del QR, Validaciones, Devoluciones, Errores de QR y Usuario Aval aún no están escritas.
 
 Evidencia de las rutas: [BranchController.java · 22-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L22-L64), [RegisterQrController.java · 32-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/RegisterQrController.java#L32-L76), [ValidateQrController.java · 33-88](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/ValidateQrController.java#L33-L88), [RegisterQrPhysicalController.java · 29-65](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/RegisterQrPhysicalController.java#L29-L65), [GiveBackTxController.java · 29-69](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/GiveBackTxController.java#L29-L69), [QrReturnStatusController.java · 25-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/QrReturnStatusController.java#L25-L57), [MotiveQrController.java · 25-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/MotiveQrController.java#L25-L57), [QrErrorController.java · 27-67](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/QrErrorController.java#L27-L67), [UserAvalController.java · 26-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/UserAvalController.java#L26-L76).
