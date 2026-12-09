@@ -41,6 +41,13 @@ Cada sucursal es una fila de una tabla de DynamoDB. Su nombre se lee de la propi
 | Índice `commerce-index` | Clave: `commerceId`, con `cityId` como clave de orden. Lo usa el listado. |
 | Índice `city-index` | Clave: `commerceId#cityId`. El servicio llena ese valor al registrar si llegan `commerceId` y `cityId`, pero ningún endpoint consulta este índice. |
 
-> **Por validar.** De dónde sale el valor de `qr.branch.dynamodb.name` y de `qr.branch.register.api` en cada ambiente. No están en el repositorio.
+En el ambiente `dale-portal-dev`, Parameter Store tiene las dos propiedades que no están en el repositorio, bajo la ruta `/dale-portal-dev/dale-portal-backend-qr-management/`:
 
-> **Por validar.** Qué atributos trae cada índice. La consulta, el listado y las actualizaciones leen la sucursal desde un índice, y lo que el índice incluye se define al crear la tabla en AWS, no en el repositorio.
+| Propiedad | Parámetro | Tipo |
+|---|---|---|
+| `qr.branch.dynamodb.name` | `qr/branch/dynamodb/name` | SecureString |
+| `qr.branch.register.api` | `qr/branch/register/api` | SecureString |
+
+En dev, `qr/branch/dynamodb/name` apunta a la tabla `dale-portal_branches`. Sus tres índices coinciden con los del código y traen **todos los atributos** de la fila, así que la consulta, el listado y las actualizaciones leen la sucursal completa.
+
+> **Por validar.** Los parámetros de los demás ambientes. Solo se revisó la cuenta de dev.
