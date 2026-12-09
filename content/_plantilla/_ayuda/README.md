@@ -2,6 +2,8 @@
 
 Copia la carpeta `_plantilla` a `content/<id>/` y cambia `id` en `manifest.json` para que coincida con el nombre de la nueva carpeta. Después reemplaza los textos. Las carpetas que empiezan por `_`, como esta ayuda o la propia plantilla, no se publican.
 
+Para documentar la API de un microservicio, sigue [el molde de API](MOLDE-API.md).
+
 ## manifest.json
 
 | Campo | Obligatorio | Contenido |
