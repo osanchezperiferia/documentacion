@@ -1,38 +1,24 @@
 ---
 title: Actualizar nombre de sucursal
-summary: Cambia el nombre de una sucursal.
+summary: Cambia el nombre de una sucursal en la tabla de sucursales.
 ---
 # Actualizar nombre de sucursal
 
 `POST /v1/qr/branch-office/{merchantId}/name`
 
-## Qué hace
-
-Cambia el nombre de una sucursal existente, buscándola por su `merchantId`. Solo cambia la tabla local: no avisa al proveedor.
-
-> **Por validar.** Quién llama a este endpoint.
+Cambia el nombre de una sucursal existente, buscándola por su `merchantId`. El cambio queda solo en la tabla de sucursales: el proveedor externo no se entera.
 
 ## Petición
 
-### Cabeceras
+No lleva parámetros de consulta.
 
-No lee cabeceras propias.
+| Parámetro de ruta | Descripción | Ejemplo |
+|---|---|---|
+| `merchantId` | Sucursal que se quiere actualizar. | `MERCHANT-EJEMPLO-01` |
 
-### Parámetros
-
-**De ruta.**
-
-| Parámetro | Tipo | Obligatorio | Para qué | Ejemplo |
-|---|---|---|---|---|
-| `merchantId` | string | Sí | Sucursal que se actualiza. | `MERCHANT-EJEMPLO-01` |
-
-**De consulta.** No tiene.
-
-### Body
-
-| Campo | Tipo | Obligatorio | Validaciones |
-|---|---|---|---|
-| `branchName` | string | No declarado | Ninguna. Si llega nulo o vacío, se guarda así. |
+| Campo del body | Descripción |
+|---|---|
+| `branchName` | Nombre nuevo de la sucursal. Si llega vacío o nulo, se guarda así. |
 
 ```json
 {
@@ -42,9 +28,13 @@ No lee cabeceras propias.
 
 ## Respuestas
 
-### Éxito
+| HTTP | `statusCode` | Cuándo ocurre |
+|---|---|---|
+| 200 | `"200"` | El nombre se actualizó. |
+| 400 | `"400"` | No hay ninguna sucursal con ese `merchantId`. |
+| 500 | No aplica | Falló la lectura o el guardado en la tabla, o la petición llegó sin body. |
 
-**HTTP 200**.
+### Nombre actualizado
 
 ```json
 {
@@ -52,49 +42,47 @@ No lee cabeceras propias.
 }
 ```
 
-### Errores
+### Sucursal no encontrada
 
-| HTTP | Cuándo ocurre | Mensaje o cuerpo |
-|---|---|---|
-| 400 | No hay sucursal con ese `merchantId`. | `{"statusCode": "400", "message": "Branch profile not found"}`. |
-| 500 | Falla la consulta o la escritura en DynamoDB, o el body no llega. | Texto plano: `Error, please wait a few minutes before you try again.`. |
+```json
+{
+  "statusCode": "400",
+  "message": "Branch profile not found"
+}
+```
 
-> **Por validar.** El caso "el body no llega". Si Micronaut acepta la petición sin body, `request.getBranchName()` lanza un error de nulo y se responde 500; si Micronaut la rechaza antes, la respuesta la da el framework. Ver [Errores comunes](../errores.md).
+### Error inesperado
 
-## Recorrido interno
+El cuerpo es texto plano, no JSON:
+
+```text
+Error, please wait a few minutes before you try again.
+```
+
+> **Por validar.** Qué pasa si la petición llega sin body. Si Micronaut la deja pasar, el servicio responde 500; si la rechaza antes, la respuesta la da el framework.
+
+## Cómo funciona
 
 ```mermaid
 sequenceDiagram
   accTitle: Cambio de nombre de una sucursal
-  participant C as BranchController
-  participant H as UpdateBranchNameByMerchantIdHandler
-  participant R as BranchProfileDynamoRepository
-  participant D as DynamoDB
-  participant E as BranchProfileExceptionHandler
-  C->>H: execute(merchantId, requestDto)
-  H->>R: updateBranchNameByMerchantId(merchantId, branchName)
-  R->>D: query en merchant-index
-  D-->>R: primera fila o vacío
-  alt encontrada
-    R->>D: updateItem con branchName y updatedAt
-    R-->>H: modelo actualizado
-    H-->>C: statusCode 200
-  else no encontrada
-    H->>E: BranchProfileException
-    E-->>C: HTTP 400 con ErrorCode
+  participant C as Cliente
+  participant S as QR Management
+  participant D as Tabla de sucursales
+  C->>S: POST /{merchantId}/name
+  S->>D: Busca por merchantId
+  D-->>S: Sucursal o nada
+  alt Encontrada
+    S->>D: Guarda el nombre nuevo
+    S-->>C: statusCode 200
+  else No encontrada
+    S-->>C: HTTP 400
   end
 ```
 
-1. El controlador pasa el `merchantId` y el body al handler.
-2. El repositorio busca la primera fila con ese `merchantId` en `merchant-index`.
-3. Si la encuentra, cambia `branchName` y `updatedAt` y llama a `updateItem`.
-4. Si no la encuentra, el handler lanza `BranchProfileException` con `BRANCH_NOT_FOUND`.
-5. Si todo sale bien, responde `statusCode` `"200"`.
+El servicio busca la sucursal en el índice `merchant-index`. Si la encuentra, cambia el nombre y la fecha de actualización y vuelve a guardar la fila completa.
 
-## Efectos
+## Qué cambia
 
-- **Base de datos.** Un `updateItem` sobre la fila encontrada, con el nuevo `branchName` y la fecha en `updatedAt`. La fila se escribe completa a partir de lo leído.
-- **Llamadas externas.** Ninguna. El nombre no se actualiza en el proveedor.
-- **Publica.** Nada.
-
-[Volver a Sucursales](index.md)
+- **Tabla de sucursales.** Se actualizan `branchName` y `updatedAt` de la sucursal.
+- **Proveedor externo.** Nada: el nombre no se actualiza en el proveedor.

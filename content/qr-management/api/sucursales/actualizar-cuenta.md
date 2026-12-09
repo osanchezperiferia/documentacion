@@ -1,42 +1,30 @@
 ---
 title: Actualizar cuenta de sucursal
-summary: Cambia la cuenta bancaria de una sucursal.
+summary: Cambia la cuenta bancaria de una sucursal en la tabla de sucursales.
 ---
 # Actualizar cuenta de sucursal
 
 `POST /v1/qr/branch-office/{merchantId}/account`
 
-## Qué hace
-
-Cambia la cuenta bancaria (tipo, número y banco) de una sucursal existente, buscándola por su `merchantId`. Solo cambia la tabla local: no avisa al proveedor.
-
-> **Por validar.** Quién llama a este endpoint.
+Cambia la cuenta bancaria de una sucursal existente (tipo, número y banco), buscándola por su `merchantId`. El cambio queda solo en la tabla de sucursales: el proveedor externo no se entera.
 
 ## Petición
 
-### Cabeceras
+No lleva parámetros de consulta.
 
-No lee cabeceras propias.
+| Parámetro de ruta | Descripción | Ejemplo |
+|---|---|---|
+| `merchantId` | Sucursal que se quiere actualizar. | `MERCHANT-EJEMPLO-01` |
 
-### Parámetros
+| Campo del body | Descripción |
+|---|---|
+| `accountType` | Tipo de la cuenta nueva. |
+| `accountNumber` | Número de la cuenta nueva. |
+| `bankId` | Banco de la cuenta nueva. |
 
-**De ruta.**
+Los tres campos se sobrescriben siempre. Si alguno no llega en el body, se envía nulo a la tabla.
 
-| Parámetro | Tipo | Obligatorio | Para qué | Ejemplo |
-|---|---|---|---|---|
-| `merchantId` | string | Sí | Sucursal que se actualiza. | `MERCHANT-EJEMPLO-01` |
-
-**De consulta.** No tiene.
-
-### Body
-
-| Campo | Tipo | Obligatorio | Validaciones |
-|---|---|---|---|
-| `accountType` | string | No declarado | Ninguna. Si falta, llega nulo y se pasa nulo a DynamoDB. |
-| `accountNumber` | string | No declarado | Ninguna. Si falta, llega nulo y se pasa nulo a DynamoDB. |
-| `bankId` | string | No declarado | Ninguna. Si falta, llega nulo y se pasa nulo a DynamoDB. |
-
-Los tres campos se sobrescriben siempre, aunque no lleguen en el body.
+> **Por validar.** Si un campo nulo borra el valor guardado o lo deja como estaba. Depende del modo de actualización de DynamoDB, que el servicio no fija.
 
 ```json
 {
@@ -48,9 +36,13 @@ Los tres campos se sobrescriben siempre, aunque no lleguen en el body.
 
 ## Respuestas
 
-### Éxito
+| HTTP | `statusCode` | Cuándo ocurre |
+|---|---|---|
+| 200 | `"200"` | La cuenta se actualizó. |
+| 400 | `"400"` | No hay ninguna sucursal con ese `merchantId`. |
+| 500 | No aplica | Falló la lectura o el guardado en la tabla, o la petición llegó sin body. |
 
-**HTTP 200**.
+### Cuenta actualizada
 
 ```json
 {
@@ -58,53 +50,49 @@ Los tres campos se sobrescriben siempre, aunque no lleguen en el body.
 }
 ```
 
-### Errores
+### Sucursal no encontrada
 
-| HTTP | Cuándo ocurre | Mensaje o cuerpo |
-|---|---|---|
-| 400 | No hay sucursal con ese `merchantId`. | `{"statusCode": "400", "message": "Branch profile not found"}`. |
-| 500 | Falla la consulta o la escritura en DynamoDB, o el body no llega. | Texto plano: `Error, please wait a few minutes before you try again.`. |
+```json
+{
+  "statusCode": "400",
+  "message": "Branch profile not found"
+}
+```
 
-> **Por validar.** El caso "el body no llega", igual que en el cambio de nombre. Ver [Errores comunes](../errores.md).
+### Error inesperado
 
-> **Por validar.** Si un atributo nulo en `updateItem` borra el valor guardado o lo deja como estaba. Depende del modo de actualización por defecto del cliente mejorado de DynamoDB, que el código no fija.
+El cuerpo es texto plano, no JSON:
 
-## Recorrido interno
+```text
+Error, please wait a few minutes before you try again.
+```
+
+> **Por validar.** Qué pasa si la petición llega sin body. Si Micronaut la deja pasar, el servicio responde 500; si la rechaza antes, la respuesta la da el framework.
+
+## Cómo funciona
 
 ```mermaid
 sequenceDiagram
   accTitle: Cambio de cuenta de una sucursal
-  participant C as BranchController
-  participant H as UpdateBranchAccountByMerchantIdHandler
-  participant R as BranchProfileDynamoRepository
-  participant D as DynamoDB
-  participant E as BranchProfileExceptionHandler
-  C->>H: execute(merchantId, requestDto)
-  H->>R: updateBranchAccountByMerchantId(merchantId, tipo, número, banco)
-  R->>D: query en merchant-index
-  D-->>R: primera fila o vacío
-  alt encontrada
-    R->>D: updateItem con cuenta, banco y updatedAt
-    R-->>H: modelo actualizado
-    H-->>C: statusCode 200
-  else no encontrada
-    H->>E: BranchProfileException
-    E-->>C: HTTP 400 con ErrorCode
+  participant C as Cliente
+  participant S as QR Management
+  participant D as Tabla de sucursales
+  C->>S: POST /{merchantId}/account
+  S->>D: Busca por merchantId
+  D-->>S: Sucursal o nada
+  alt Encontrada
+    S->>D: Guarda la cuenta nueva
+    S-->>C: statusCode 200
+  else No encontrada
+    S-->>C: HTTP 400
   end
 ```
 
-1. El controlador pasa el `merchantId` y el body al handler.
-2. El repositorio busca la primera fila con ese `merchantId` en `merchant-index`.
-3. Si la encuentra, cambia `accountType`, `accountNumber`, `bankId` y `updatedAt`, y llama a `updateItem`.
-4. Si no la encuentra, el handler lanza `BranchProfileException` con `BRANCH_NOT_FOUND`.
-5. Si todo sale bien, responde `statusCode` `"200"`.
+El servicio busca la sucursal en el índice `merchant-index`. Si la encuentra, cambia el tipo de cuenta, el número, el banco y la fecha de actualización.
 
-## Efectos
+## Qué cambia
 
-- **Base de datos.** Un `updateItem` sobre la fila encontrada, con la nueva cuenta, el banco y la fecha en `updatedAt`.
-- **Llamadas externas.** Ninguna. La cuenta no se actualiza en el proveedor, que recibió la cuenta original al registrar la sucursal.
-- **Publica.** Nada.
+- **Tabla de sucursales.** Se actualizan `accountType`, `accountNumber`, `bankId` y `updatedAt` de la sucursal.
+- **Proveedor externo.** Nada: el proveedor conserva la cuenta con la que se registró la sucursal.
 
-> **Por validar.** Si cambiar la cuenta solo en la tabla local es suficiente para que los pagos lleguen a la nueva cuenta. El proveedor guardó la cuenta del registro y este endpoint no lo actualiza.
-
-[Volver a Sucursales](index.md)
+> **Por validar.** Si basta con cambiar la cuenta en la tabla para que los pagos lleguen a la cuenta nueva, ya que el proveedor sigue teniendo la cuenta original.

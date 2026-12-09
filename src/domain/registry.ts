@@ -50,9 +50,55 @@ export function sectionIndex(project: Project, section: Section) {
   return project.pages.find((page) => page.path && page.path === section.folder)
 }
 
-/** Número de la página en el orden de lectura (1 es la primera después del inicio). Lo comparten la portada y el menú. */
+/**
+ * Números de las páginas, contados dentro de cada sección de primer nivel: "1", "2"...
+ * Una sección que está dentro de otra cuenta como un elemento: su index.md lleva ese número ("2")
+ * y sus demás páginas, "2.1", "2.2"... Lo comparten la portada, el menú y las migas.
+ */
+export function pageNumbers(project: Project) {
+  const numbers = new Map<Page, string>()
+  for (const { section, children } of sectionGroups(project)) {
+    let top = 0
+    const childNumbers = new Map<Section, { number: number; next: number }>()
+    for (const page of project.pages) {
+      if (!page.path) continue
+      if (page.folder === section.folder) {
+        numbers.set(page, String(++top))
+        continue
+      }
+      const child = children.filter((item) => page.folder === item.folder || isInside(page.folder, item.folder)).sort((x, y) => x.folder.length - y.folder.length)[0]
+      if (!child) continue
+      let counter = childNumbers.get(child)
+      if (!counter) {
+        counter = { number: ++top, next: 0 }
+        childNumbers.set(child, counter)
+      }
+      numbers.set(page, page.path === child.folder ? String(counter.number) : `${counter.number}.${++counter.next}`)
+    }
+  }
+  return numbers
+}
+
+const numberCache = new WeakMap<Project, Map<Page, string>>()
+
+/** Número de la página según pageNumbers ("2.1"); vacío para el inicio del proyecto. */
 export function pageNumber(project: Project, page: Page) {
-  return project.pages.filter((item) => item.path).indexOf(page) + 1
+  let numbers = numberCache.get(project)
+  if (!numbers) {
+    numbers = pageNumbers(project)
+    numberCache.set(project, numbers)
+  }
+  return numbers.get(page) ?? ''
+}
+
+/** Primera página de una sección en el orden de lectura: su index.md o, si no tiene, la primera de la carpeta. */
+export function sectionEntry(project: Project, section: Section) {
+  return sectionIndex(project, section) ?? project.pages.find((page) => page.path && (page.folder === section.folder || isInside(page.folder, section.folder)))
+}
+
+/** Páginas de una sección contando las de sus secciones internas. */
+export function sectionPageCount(project: Project, section: Section) {
+  return project.pages.filter((page) => page.path && (page.folder === section.folder || isInside(page.folder, section.folder))).length
 }
 
 export function pageUrl(project: Project, page: Page) {

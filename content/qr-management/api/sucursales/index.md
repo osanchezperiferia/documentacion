@@ -1,28 +1,41 @@
 ---
 title: Sucursales
-summary: Lo común a los cinco endpoints de branch-office: cómo se registra una sucursal, dónde se guarda y qué falta confirmar.
+summary: Endpoints para registrar, consultar, listar y actualizar las sucursales de un comercio.
 ---
 # Sucursales
 
-Los cinco endpoints de esta sección viven en `BranchController`, bajo la ruta `/v1/qr/branch-office`. Gestionan las sucursales de un comercio: una sucursal se registra en un proveedor externo, que le asigna un `merchantId`, y después se guarda en la tabla de sucursales de DynamoDB.
+Una sucursal es un punto de venta de un comercio. Para crearla, el servicio la registra primero en un proveedor externo, que le asigna un identificador llamado `merchantId`, y después la guarda en una tabla de DynamoDB. Las consultas y las actualizaciones trabajan solo sobre esa tabla.
 
-Lo común a los cinco:
-
-- Ninguno está en `api-docs.json`. Ver [Autenticación](../index.md#autenticación).
-- Ninguno lee cabeceras propias. Solo se leen las de traza comunes a todo el servicio ([Cabeceras comunes](../index.md#cabeceras-comunes)).
-- Los bodies no tienen validaciones: el controlador no usa `@Valid` y las clases no tienen anotaciones de validación.
-- La tabla de DynamoDB tiene como clave `pk = BRANCH#<branchId>` y `sk = METADATA`, y tres índices: `merchant-index` (por `merchantId`), `commerce-index` (por `commerceId` y `cityId`) y `city-index` (por `commerceId#cityId`). El nombre de la tabla sale del parámetro `qr.branch.dynamodb.name`.
-
-> **Por validar.** Quién llama a estos endpoints. El código no lo indica, y no aparecen en el contrato del API Gateway.
-
-> **Por validar.** Si las respuestas omiten los campos vacíos o nulos. Depende de la configuración de serialización de Micronaut 3.6, que este repositorio no fija. Los ejemplos muestran solo los campos que el código llena.
+Todos los endpoints de este grupo están bajo la ruta `/v1/qr/branch-office`.
 
 ## Endpoints
 
 | Método | Ruta | Qué hace | Ver |
 |---|---|---|---|
-| POST | `/v1/qr/branch-office/register` | Registra una sucursal en el proveedor y la guarda en DynamoDB. | [Registrar sucursal](registrar.md) |
-| GET | `/v1/qr/branch-office/{merchantId}` | Consulta una sucursal por su `merchantId`. | [Consultar sucursal](consultar.md) |
+| POST | `/v1/qr/branch-office/register` | Registra una sucursal en el proveedor y la guarda. | [Registrar sucursal](registrar.md) |
+| GET | `/v1/qr/branch-office/{merchantId}` | Devuelve el detalle de una sucursal. | [Consultar sucursal](consultar.md) |
 | GET | `/v1/qr/branch-office/commerce/{commerceId}` | Lista las sucursales de un comercio. | [Listar sucursales de un comercio](listar-por-comercio.md) |
 | POST | `/v1/qr/branch-office/{merchantId}/name` | Cambia el nombre de una sucursal. | [Actualizar nombre de sucursal](actualizar-nombre.md) |
 | POST | `/v1/qr/branch-office/{merchantId}/account` | Cambia la cuenta bancaria de una sucursal. | [Actualizar cuenta de sucursal](actualizar-cuenta.md) |
+
+## Lo que comparten
+
+- **Acceso.** No están publicados en el API Gateway. Ver [Autenticación](../index.md#autenticación).
+- **Cabeceras.** No piden cabeceras propias; solo se usan las [cabeceras comunes](../index.md#cabeceras-comunes) de trazabilidad.
+- **Validaciones.** El servicio no valida los datos de entrada: si falta un campo, se procesa como nulo.
+- **Respuestas.** Varios endpoints responden HTTP 200 aunque la operación falle. El resultado real está en el campo `statusCode` del cuerpo, así que hay que revisarlo siempre.
+
+## Dónde se guardan
+
+Cada sucursal es una fila de una tabla de DynamoDB, cuyo nombre se configura en el parámetro `qr.branch.dynamodb.name`.
+
+| Elemento | Valor |
+|---|---|
+| Clave | `pk = BRANCH#<branchId>` y `sk = METADATA` |
+| Índice `merchant-index` | Busca por `merchantId`. Lo usan la consulta y las actualizaciones. |
+| Índice `commerce-index` | Busca por `commerceId`, ordenado por `cityId`. Lo usa el listado. |
+| Índice `city-index` | Busca por `commerceId#cityId`. El servicio lo llena al registrar, pero ningún endpoint lo consulta. |
+
+> **Por validar.** Quién llama a estos endpoints. El código no lo indica y no aparecen en el contrato del API Gateway.
+
+> **Por validar.** Si las respuestas omiten los campos vacíos o nulos. Depende de la configuración de Micronaut, que el repositorio no fija. Los ejemplos muestran solo los campos que el servicio llena.

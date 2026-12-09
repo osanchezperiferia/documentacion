@@ -103,24 +103,71 @@
   background: var(--color-surface-hover);
 }
 
-/* Sección dentro de otra (api/sucursales): sangría y línea guía bajo su sección madre. */
+/* Sección dentro de otra (api/sucursales): acordeón con sangría y línea guía bajo su sección madre. */
 .subsection {
-  margin: 6px 0 0 12px;
-  padding-left: 8px;
-  border-left: 1px solid var(--color-border);
+  margin-top: 2px;
+}
+
+.subsectionHead {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.subsectionHead > .item {
+  flex: 1;
+  min-width: 0;
 }
 
 .subsectionTitle {
-  padding: 8px 12px 4px;
+  flex: 1;
+  padding: 8px 12px;
   color: var(--color-text-soft);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
+}
+
+.toggle {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.toggle svg {
+  transition: transform 150ms ease;
+}
+
+.toggleOpen svg {
+  transform: rotate(90deg);
+}
+
+.subsection [hidden] {
+  display: none;
+}
+
+.subsection .list {
+  margin: 2px 0 0 21px;
+  padding-left: 8px;
+  border-left: 1px solid var(--color-border);
 }
 
 /* Número de la página en el orden de lectura; el mismo que en la portada del proyecto. */
 .number {
   flex: none;
-  min-width: 18px;
+  min-width: 22px;
   color: var(--color-text-muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -160,9 +207,17 @@
   }
 }
 
+@media (max-width: 859px) {
+  .toggle {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
-  .sidebarOpen {
+  .sidebarOpen,
+  .toggle svg {
     transition: none;
   }
 }

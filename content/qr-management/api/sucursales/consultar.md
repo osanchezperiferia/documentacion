@@ -1,44 +1,32 @@
 ---
 title: Consultar sucursal
-summary: Consulta una sucursal por su merchantId.
+summary: Devuelve el detalle de una sucursal a partir de su merchantId.
 ---
 # Consultar sucursal
 
 `GET /v1/qr/branch-office/{merchantId}`
 
-## Qué hace
-
-Devuelve el detalle de una sucursal buscándola por su `merchantId`.
-
-> **Por validar.** Quién llama a este endpoint.
+Devuelve todos los datos de una sucursal, buscándola por el `merchantId` que le asignó el proveedor al registrarla.
 
 ## Petición
 
-### Cabeceras
+No lleva body ni parámetros de consulta.
 
-No lee cabeceras propias.
-
-### Parámetros
-
-**De ruta.**
-
-| Parámetro | Tipo | Obligatorio | Para qué | Ejemplo |
-|---|---|---|---|---|
-| `merchantId` | string | Sí | Identificador que el proveedor asignó a la sucursal al registrarla. | `MERCHANT-EJEMPLO-01` |
-
-**De consulta.** No tiene.
-
-### Body
-
-No tiene.
+| Parámetro de ruta | Descripción | Ejemplo |
+|---|---|---|
+| `merchantId` | Identificador de la sucursal ante el proveedor. | `MERCHANT-EJEMPLO-01` |
 
 ## Respuestas
 
-El endpoint responde **HTTP 200 también cuando la sucursal no existe**. El resultado está en `statusCode`.
+Este endpoint responde **HTTP 200 aunque la sucursal no exista**. El resultado real está en el campo `statusCode` del cuerpo.
 
-### Éxito
+| HTTP | `statusCode` | Cuándo ocurre |
+|---|---|---|
+| 200 | `"200"` | La sucursal existe. |
+| 200 | `"404"` | No hay ninguna sucursal con ese `merchantId`. |
+| 500 | No aplica | Falló la consulta a la tabla. |
 
-**HTTP 200 con `statusCode` `"200"`**.
+### Sucursal encontrada
 
 ```json
 {
@@ -66,46 +54,43 @@ El endpoint responde **HTTP 200 también cuando la sucursal no existe**. El resu
 
 Las fechas usan el formato `yyyy-MM-dd'T'HH:mm:ss.SSS`, sin zona horaria.
 
-### Errores
+### Sucursal no encontrada
 
-| HTTP | Cuándo ocurre | Mensaje o cuerpo |
-|---|---|---|
-| 200 | No hay sucursal con ese `merchantId`. | `{"statusCode": "404", "message": "Branch profile not found"}`. |
-| 500 | Falla la consulta a DynamoDB. | Texto plano: `Error, please wait a few minutes before you try again.`. |
+```json
+{
+  "statusCode": "404",
+  "message": "Branch profile not found"
+}
+```
 
-## Recorrido interno
+### Error inesperado
+
+El cuerpo es texto plano, no JSON:
+
+```text
+Error, please wait a few minutes before you try again.
+```
+
+## Cómo funciona
 
 ```mermaid
 sequenceDiagram
   accTitle: Consulta de una sucursal por merchantId
-  participant C as BranchController
-  participant H as FindBranchByMerchantIdHandler
-  participant R as BranchProfileDynamoRepository
-  participant D as DynamoDB
-  participant F as BranchProfileResponseFactory
-  C->>H: execute(merchantId)
-  H->>R: findByMerchantId(merchantId)
-  R->>D: query en merchant-index
-  D-->>R: filas
-  R-->>H: primera fila o vacío
-  alt encontrada
-    H->>F: buildFromModel(model)
-  else no encontrada
-    H->>F: buildNotFound()
+  participant C as Cliente
+  participant S as QR Management
+  participant D as Tabla de sucursales
+  C->>S: GET /{merchantId}
+  S->>D: Busca por merchantId
+  D-->>S: Sucursal o nada
+  alt Encontrada
+    S-->>C: statusCode 200 con los datos
+  else No encontrada
+    S-->>C: statusCode 404
   end
-  H-->>C: BranchProfileResponseDto
 ```
 
-1. El controlador pasa el `merchantId` al handler.
-2. El repositorio consulta el índice `merchant-index` y se queda con la primera fila.
-3. Si la encuentra, el handler la convierte en la respuesta completa; si no, arma la respuesta `404` dentro del cuerpo.
+El servicio busca la sucursal en el índice `merchant-index` de la tabla y devuelve la primera que encuentra. Si hay dos filas con el mismo `merchantId`, por ejemplo por un registro repetido, devuelve solo una, sin un criterio fijo.
 
-Si dos filas comparten `merchantId` (por ejemplo, por un registro repetido), devuelve solo una, y el código no fija cuál.
+## Qué cambia
 
-## Efectos
-
-- **Base de datos.** Solo lectura: un `query` en `merchant-index`.
-- **Llamadas externas.** Ninguna.
-- **Publica.** Nada.
-
-[Volver a Sucursales](index.md)
+Nada. Solo lee la tabla de sucursales.

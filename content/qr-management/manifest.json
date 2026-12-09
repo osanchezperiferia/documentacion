@@ -15,13 +15,12 @@
   "pages": {
     "": { "order": 1 },
     "api": { "order": 2 },
-    "api/errores": { "order": 3 },
-    "api/sucursales": { "order": 4 },
-    "api/sucursales/registrar": { "order": 5 },
-    "api/sucursales/consultar": { "order": 6 },
-    "api/sucursales/listar-por-comercio": { "order": 7 },
-    "api/sucursales/actualizar-nombre": { "order": 8 },
-    "api/sucursales/actualizar-cuenta": { "order": 9 }
+    "api/sucursales": { "order": 3 },
+    "api/sucursales/registrar": { "order": 4 },
+    "api/sucursales/consultar": { "order": 5 },
+    "api/sucursales/listar-por-comercio": { "order": 6 },
+    "api/sucursales/actualizar-nombre": { "order": 7 },
+    "api/sucursales/actualizar-cuenta": { "order": 8 }
   },
   "sections": {
     "api": { "title": "API" },

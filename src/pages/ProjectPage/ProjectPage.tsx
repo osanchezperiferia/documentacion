@@ -5,8 +5,7 @@ import { Icon } from '../../components/Icon/Icon'
 import { PageLoading } from '../../components/MarkdownPage/PageLoading'
 import { APP_NAME } from '../../data/constants'
 import { usePageContent } from '../../domain/pageContent'
-import { formatDate, pageNumber, pageUrl, projects, sectionGroups, sectionPages } from '../../domain/registry'
-import type { Project, Section } from '../../domain/types'
+import { formatDate, pageUrl, projects, sectionEntry, sectionGroups, sectionIndex, sectionPageCount } from '../../domain/registry'
 import { NotFoundPage } from '../NotFoundPage/NotFoundPage'
 import styles from './ProjectPage.module.css'
 
@@ -29,9 +28,6 @@ function createMarkdownComponents() {
 }
 
 let markdown = createMarkdownComponents()
-
-/** id del título de una sección de la portada, para nombrar su región. */
-const sectionId = (folder: string) => `seccion-${folder.replace(/\//g, '-') || 'raiz'}`
 
 export function ProjectPage() {
   const { proyecto, '*': splat } = useParams()
@@ -85,43 +81,27 @@ export function ProjectPage() {
       </header>
       {index && <div className={styles.intro}><Suspense fallback={<PageLoading />}><MarkdownView project={project} page={index} content={content} /></Suspense></div>}
       {project.sections.length ? (
-        <div className={styles.sections}>
-          {/* Cada sección de primer nivel es un título; las que están dentro (api/sucursales) van como subtítulo bajo ella. */}
-          {sectionGroups(project).map(({ section, children }) => (
-            <section key={section.folder} className={styles.section} aria-labelledby={sectionId(section.folder)}>
-              <h2 id={sectionId(section.folder)}>{section.label}</h2>
-              <PageCards project={project} section={section} />
-              {children.map((child) => (
-                <section key={child.folder} className={styles.subsection} aria-labelledby={sectionId(child.folder)}>
-                  <h3 id={sectionId(child.folder)}>{child.label}</h3>
-                  <PageCards project={project} section={child} />
-                </section>
-              ))}
-            </section>
-          ))}
-        </div>
+        <section className={styles.section} aria-labelledby="contenido">
+          <h2 id="contenido">Contenido</h2>
+          {/* Una tarjeta por sección de primer nivel; lleva a su primera página (la Visión general de la API). */}
+          <ul className={styles.cards}>
+            {sectionGroups(project).map(({ section }) => {
+              const entry = sectionEntry(project, section)
+              if (!entry) return null
+              const count = sectionPageCount(project, section)
+              return (
+                <li key={section.folder}>
+                  <Link to={pageUrl(project, entry)} className={styles.card}>
+                    <span className={styles.cardTitle}>{section.label}</span>
+                    {sectionIndex(project, section)?.summary && <span className={styles.cardSummary}>{sectionIndex(project, section)?.summary}</span>}
+                    <span className={styles.cardMeta}>{count} {count === 1 ? 'página' : 'páginas'}</span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
       ) : !index && <p className={styles.empty}>Este proyecto aún no tiene páginas visibles.</p>}
     </div>
-  )
-}
-
-/** Una tarjeta por página de la sección: número, título y resumen. */
-function PageCards({ project, section }: { project: Project; section: Section }) {
-  const pages = sectionPages(project, section.folder)
-  if (!pages.length) return null
-  return (
-    <ul className={styles.cards}>
-      {pages.map((item) => (
-        <li key={item.path}>
-          <Link to={pageUrl(project, item)} className={styles.card}>
-            <span className={styles.cardTitle}>
-              <span className={styles.number} aria-hidden="true">{pageNumber(project, item)}</span>
-              {item.title}
-            </span>
-            {item.summary && <span className={styles.cardSummary}>{item.summary}</span>}
-          </Link>
-        </li>
-      ))}
-    </ul>
   )
 }
