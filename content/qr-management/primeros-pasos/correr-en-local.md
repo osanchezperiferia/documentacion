@@ -31,7 +31,7 @@ Para levantar QR Management en un equipo de desarrollo hacen falta Java 11, unas
 
 Hay que hacer este procedimiento porque esas librerías no están en Maven Central, y Maven Central es el único repositorio que declara `build.gradle`. Sin él, Gradle no las encuentra y el proyecto no compila. [build.gradle · 22-24](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/build.gradle#L22-L24)
 
-1. **Conseguir los `.jar`** de las seis librerías.
+1. **Conseguir los `.jar`** de las seis librerías: vienen en el archivo `Librerias.7z`, en el SharePoint del Portal GOU, en la carpeta *Documentos compartidos › General › EPD - AvalPay(GOU) › Backend › Fuentes*. Hay que descomprimirlo.
 2. **Crear la carpeta `librerias/`** en la raíz del proyecto, junto a `build.gradle`, y poner ahí los `.jar`.
 3. **Comentar en `build.gradle` las dependencias remotas** de esas librerías: la de `inpath` y las cinco de `implementation`.
 4. **Agregar las dependencias a los `.jar` locales**: un repositorio `flatDir` que apunta a `librerias/` y una línea `implementation name: '<archivo sin .jar>', ext: 'jar'` por cada `.jar`.
@@ -79,7 +79,7 @@ Con este cambio, dos librerías quedan en otra versión que la de `build.gradle`
 
 > **Advertencia.** Este cambio es solo para correr en local. La carpeta `librerias/` y el cambio de `build.gradle` no se suben al repositorio. `.gitignore` ya ignora los `.jar`, pero `build.gradle` aparece como modificado: no lo incluyas en un commit. [.gitignore · 150](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/.gitignore#L150)
 
-> **Por validar.** Dónde se consiguen los `.jar` y quién los entrega, y si las versiones distintas de `dale-pasarela-commons` y `dale-portal-lib-error-event-logs` son las que corresponden. Las líneas comentadas de `build.gradle` apuntaban a un script externo del equipo. Lo sabría el equipo dueño de QR Management. [build.gradle · 15-16](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/build.gradle#L15-L16)
+> **Por validar.** Si las versiones distintas de `dale-pasarela-commons` y `dale-portal-lib-error-event-logs` son las que corresponden. Lo sabría el equipo dueño de QR Management.
 
 ## Configuración mínima
 
