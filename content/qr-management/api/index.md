@@ -34,8 +34,10 @@ El código está ordenado por capas. Una petición pasa por ellas en este orden:
 Estas reglas valen para todos los endpoints documentados. Cada página de endpoint remite aquí y no las repite.
 
 - **HTTP 200 no siempre es éxito.** Muchos endpoints responden HTTP 200 aunque la operación falle. El resultado real va en el campo `statusCode` del cuerpo, junto con `message`.
-- **Error interno.** Responde HTTP 500 con el texto plano `Error, please wait a few minutes before you try again.`, no con JSON. Lo arma el manejador general de excepciones. [GeneralExceptionHandler.java · 26-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/GeneralExceptionHandler.java#L26-L35)
+- **Error interno.** Responde HTTP 500 con el texto plano `Error, please wait a few minutes before you try again.`, no con JSON, aunque la cabecera `Content-Type` dice `application/json`. Lo arma el manejador general de excepciones. [GeneralExceptionHandler.java · 26-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/GeneralExceptionHandler.java#L26-L35)
 - **Petición sin body.** En los endpoints que exigen body, responde HTTP 400 con el error de Micronaut `Required Body [...] not specified`. La petición no llega al controlador.
+- **JSON mal formado.** Responde HTTP 400 con el error de Micronaut `Invalid JSON: ...`, con la forma del ejemplo de abajo pero sin `path`.
+- **Body que no es JSON.** Con un `Content-Type` distinto de `application/json`, responde HTTP 415 con `Content Type [...] not allowed. Allowed types: [application/json]`.
 - **Campos nulos o vacíos.** Los campos nulos y los de texto vacío (`""`) no aparecen en las respuestas. Es lo que hace Micronaut 3 por defecto, y el repositorio no lo cambia.
 
 **Salida · lo que responde** cuando falta el body (`path` y `href` cambian según el endpoint):
