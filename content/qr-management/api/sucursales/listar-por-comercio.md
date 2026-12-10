@@ -25,7 +25,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 200 | — (la respuesta es una lista) | La consulta funcionó. Sin sucursales, la lista llega vacía (`[]`) |
 | 500 | — | Falló la consulta a la tabla |
 
-> **Por validar.** Si aparecen en el listado las sucursales registradas sin `cityId` o sin `commerceId`. Los dos son las claves de `commerce-index` en el código, y DynamoDB deja fuera de un índice las filas que no tienen sus claves. Tampoco acepta texto vacío en ellas: si llegan como `""` al registrar, el guardado fallaría con HTTP 500 cuando la sucursal ya quedó en el servicio de registro. Se resuelve con la definición del índice en dev o con una sucursal de prueba sin `cityId`.
+> **Por validar.** Si aparecen en el listado las sucursales registradas sin `cityId` o sin `commerceId`. Los dos son las claves de `commerce-index`, en el código y en dev, y DynamoDB deja fuera de un índice las filas que no tienen sus claves. Tampoco acepta texto vacío en ellas: si llegan como `""` al registrar, el guardado fallaría con HTTP 500 cuando la sucursal ya quedó en el servicio de registro. Se resolvería registrando una sucursal de prueba sin `cityId`, que también quedaría creada en el servicio de registro.
 
 **Salida · lo que responde**
 
@@ -63,7 +63,7 @@ sequenceDiagram
 
 1. El cliente pide las sucursales; el controlador pasa el `commerceId` al handler. [BranchController.java · 44-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L44-L48)
 2. El repositorio consulta el índice `commerce-index` con ese valor. [BranchProfileDynamoRepository.java · 57-68](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L57-L68)
-3. Recorre todas las páginas de resultados: la lista no se pagina ni se filtra por `status`, y sale en el orden del índice, por `cityId`.
+3. Recorre todas las páginas de resultados: la lista no se pagina ni se filtra por `status`, y sale en el orden del índice, por `cityId`. [BranchProfileDynamoRepository.java · 63-67](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L63-L67)
 4. Devuelve seis campos de cada fila. [BranchSummaryResponseFactory.java · 10-19](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/BranchSummaryResponseFactory.java#L10-L19)
 
 ## Elementos

@@ -4,7 +4,7 @@ summary: Grupos de endpoints de la API de QR Management, recorrido de una petici
 ---
 # Introducción
 
-La API de QR Management es REST y trabaja con JSON. Lo que vale para todos sus endpoints está aquí; lo propio de cada uno, en su página.
+La API de QR Management es REST y trabaja con JSON. Esta página reúne lo común a los endpoints documentados; lo propio de cada uno está en su página.
 
 ## Grupos de endpoints
 
@@ -187,7 +187,9 @@ hola
 
 ## Autenticación y autorización
 
-El código no autentica (no comprueba quién llama) ni autoriza (no comprueba si quien llama puede tocar ese dato). No usa un módulo de seguridad, su único filtro es el de traza y los endpoints de Sucursales no leen cabeceras. Quien llegue al servicio puede consultar, listar o modificar cualquier sucursal si conoce su `merchantId` o su `commerceId`.
+Los endpoints de Sucursales no autentican (no comprueban quién llama) ni autorizan (no comprueban si quien llama puede tocar ese dato). El servicio no usa un módulo de seguridad, su único filtro es el de traza y estos endpoints no leen cabeceras. Quien llegue al servicio puede consultar, listar o modificar cualquier sucursal si conoce su `merchantId` o su `commerceId`.
+
+Otros endpoints del servicio sí reciben tokens en cabeceras, como `Authorization` o `idtoken`; lo que hacen con ellos irá en sus páginas. [RegisterQrPhysicalController.java · 57-63](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/RegisterQrPhysicalController.java#L57-L63)
 
 CORS está activado sin lista de orígenes, así que Micronaut acepta llamadas de navegador desde cualquier origen. [application.yml · 4-6](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L4-L6)
 
@@ -195,7 +197,7 @@ CORS está activado sin lista de orígenes, así que Micronaut acepta llamadas d
 
 ## Trazabilidad
 
-Cuatro piezas escriben el log de una petición, y cada línea tiene la forma `fecha [nivel] [traceId] clase(línea) - mensaje`. [logback.xml · 8](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/logback.xml#L8)
+El filtro de traza le da a cada petición un `traceId`, y tres anotaciones escriben en el log su entrada, su paso por cada capa y sus llamadas a la tabla o al servicio de registro. Las clases escriben además sus propios mensajes, como la línea `Headers:` del registro. Cada línea tiene la forma `fecha [nivel] [traceId] clase(línea) - mensaje`. [logback.xml · 8](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/logback.xml#L8)
 
 | Elemento | Qué hace | Evidencia |
 |---|---|---|
@@ -206,6 +208,6 @@ Cuatro piezas escriben el log de una petición, y cada línea tiene la forma `fe
 
 Las tres anotaciones vienen de la librería interna `dale-pasarela-application-log`, y AspectJ las teje en el código al compilar. [build.gradle · 37-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/build.gradle#L37-L40)
 
-Registrar deja en el log el body completo que recibe, las cabeceras y el body que envía al servicio de registro (incluida la `X-API-Key`) y la respuesta de ese servicio. [RegisterBranchConsumerHttp.java · 44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L44), [RegisterBranchConsumerHttp.java · 81](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L81) Los demás endpoints solo registran el `merchantId` o el `commerceId`.
+Registrar deja en el log el body completo que recibe, las cabeceras y el body que envía al servicio de registro (incluida la `X-API-Key`) y la respuesta de ese servicio. Los demás endpoints solo registran el `merchantId` o el `commerceId`. [RegisterBranchConsumerHttp.java · 44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L44), [RegisterBranchConsumerHttp.java · 81](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L81)
 
 El `traceId` no vuelve al cliente ni viaja al servicio de registro, que recibe un `X-Request-ID` nuevo. Para unir las dos trazas, busca la línea `Headers:` que tenga el mismo `traceId`: en ella está ese `X-Request-ID`.
