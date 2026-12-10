@@ -73,14 +73,17 @@ Título, línea inicial y la ruta en código: `` `POST /v1/...` ``. Después, cu
 |---|---|---|
 | Entrada | Cabeceras, parámetros y tabla del body `Campo \| Tipo \| Obligatorio \| Qué es`, con un ejemplo | Validaciones que el código no hace |
 | Salida | Enlace a Cómo responde la API, tabla `HTTP \| statusCode \| Cuándo ocurre` y ejemplos de respuesta | Las reglas comunes de la Introducción |
-| Cómo funciona | Diagrama de secuencia con su paso a paso; si hay muchas ramas, un diagrama de decisiones; lo que se envía a servicios externos | Explicaciones de clases o del framework |
+| Cómo funciona | Diagrama de secuencia con su paso a paso, diagrama de flujo con las decisiones y lo que se envía a servicios externos | Explicaciones de clases o del framework |
 | Elementos | Tabla `Elemento \| Qué es \| Evidencia` con cada pieza del código que interviene | Piezas que no tocan este endpoint |
 
 ## Procesos asíncronos (`procesos/`)
 
 - **`index.md`**: una línea de qué son y tabla `Proceso | Cola (propiedad) | Estado | Ver`, con todos los listeners. Uno inactivo no tiene página: solo una línea con su evidencia.
-- **Página de proceso**: una o dos líneas con qué hace y qué cola lo dispara, y luego estos `##`:
-  - **Cómo avanza**: diagrama con su paso a paso.
+- **Página de proceso**: una o dos líneas con qué hace y qué cola lo dispara, y luego estos `##`, en este orden:
+  - **Entrada**: el mensaje que llega por la cola. Tabla `Campo | Tipo | Qué es`, tomada de la clase que recibe el listener; qué campos llegan cifrados y cómo se descifran; el ejemplo con la etiqueta `**Entrada · lo que recibe**`, y un aviso `**Por validar.**` con quién deja el mensaje en la cola si el código no lo dice.
+  - **Cómo funciona**, con dos `###`:
+    - **Secuencia**: diagrama de secuencia con `autonumber` y `accTitle`, y participantes con nombres de negocio (la cola, el servicio, la caché, los servicios externos, las tablas, las colas a las que publica y la suscripción de estado). Debajo, su **Paso a paso del diagrama**.
+    - **Flujo**: diagrama de flujo con las decisiones y el código de estado de cada salida, sin paso a paso propio: los números van en la secuencia. Debajo, lo que pasa cuando algo falla entre pasos.
   - **Códigos de estado**: tabla `status | Qué significa | Evidencia`.
   - **Dónde se guarda el estado**: tablas, claves e índices.
   - **Elementos**: tabla `Elemento | Qué es | Evidencia` con listener, handler, servicios, clientes externos, tablas y colas a las que publica.
@@ -89,7 +92,7 @@ Título, línea inicial y la ruta en código: `` `POST /v1/...` ``. Después, cu
 ## Reglas de estilo
 
 1. **Línea inicial**: cada página empieza diciendo qué cubre.
-2. **Diagrama de secuencia** con `autonumber`, seguido de **Paso a paso del diagrama**: una línea por número, con su evidencia.
+2. **Dos diagramas siempre**: todo endpoint y todo proceso lleva un diagrama de secuencia y un diagrama de flujo, los dos con `accTitle`. El de secuencia lleva `autonumber` y va seguido de **Paso a paso del diagrama**: una línea por flecha, con su número y su evidencia. Las salidas del de flujo coinciden con las filas de la tabla de Salida o con los códigos de estado.
 3. **Tablas** `Elemento | Qué es | Evidencia` para piezas de código y almacenamiento.
 4. **Evidencia compacta** enlazada al commit, no a la rama: `[Archivo.java · 32-36](https://github.com/.../blob/<commit>/...#L32-L36)`.
 5. **Por validar junto al dato**: el aviso va justo después de lo que hay que confirmar y dice quién lo resolvería.

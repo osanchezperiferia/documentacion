@@ -66,6 +66,17 @@ sequenceDiagram
 3. Recorre todas las páginas de resultados: la lista no se pagina ni se filtra por `status`, y sale en el orden del índice, por `cityId`. [BranchProfileDynamoRepository.java · 63-67](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L63-L67)
 4. Devuelve seis campos de cada fila. [BranchSummaryResponseFactory.java · 10-19](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/BranchSummaryResponseFactory.java#L10-L19)
 
+```mermaid
+flowchart TD
+  accTitle: Decisiones al listar las sucursales de un comercio
+  A["Llega la petición"] --> B["Busca el commerceId en commerce-index, en todas las páginas"]
+  B --> C{"¿Falló la consulta?"}
+  C -->|Sí| E500["HTTP 500"]
+  C -->|No| D{"¿Encontró alguna fila?"}
+  D -->|No| R200V["HTTP 200 con la lista vacía"]
+  D -->|Sí| R200["HTTP 200 con un resumen de cada una"]
+```
+
 ## Elementos
 
 | Elemento | Qué es | Evidencia |
