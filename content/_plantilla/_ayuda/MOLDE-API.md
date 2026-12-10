@@ -8,6 +8,8 @@ Cómo documentar la API de un microservicio. El ejemplo real es `content/qr-mana
 content/<id>/
 ├── manifest.json
 ├── index.md              inicio del proyecto
+├── primeros-pasos/
+│   └── correr-en-local.md  Correr en local
 ├── arquitectura/
 │   ├── index.md          Visión general
 │   ├── contexto.md       Con quién se comunica (C4 nivel 1)
@@ -23,9 +25,11 @@ content/<id>/
 ├── procesos/
 │   ├── index.md          procesos asíncronos
 │   └── <proceso>.md      una página por proceso
-└── operacion/
-    ├── index.md          Operación
-    └── configuracion.md  Configuración
+└── configuracion/
+    ├── index.md                 Cómo se carga
+    ├── archivos-y-variables.md  Archivos y variables
+    ├── propiedades.md           Propiedades
+    └── inconsistencias.md       Inconsistencias
 ```
 
 ## API o proceso asíncrono
@@ -55,7 +59,7 @@ Llena también la ficha (`repo`, `branch`, `commit`, `updated`, `status`): el co
 
 - **Qué es el servicio**: un párrafo con lo que hace.
 - **Qué cubre la documentación**: qué partes están documentadas y de qué rama y commit salen.
-- **Tabla de secciones**: `Sección | Contenido`, con un enlace a cada una, en este orden: Arquitectura, API, Procesos asíncronos y Operación.
+- **Tabla de secciones**: `Sección | Contenido`, con un enlace a cada una y una línea por fila, en este orden: Primeros pasos, Arquitectura, API, Procesos asíncronos y Configuración.
 
 ## Arquitectura (`arquitectura/`)
 
@@ -67,7 +71,7 @@ Las tres páginas C4 llevan un diagrama `flowchart` con `accTitle`, cuyas flecha
 |---|---|---|
 | `index.md` · Visión general | `## Qué hace el servicio`: un párrafo sin jerga con lo que hace para el negocio. `## Ficha técnica`: tabla `Aspecto \| Valor \| Evidencia` con lenguaje, framework, construcción, servidor, base de datos, caché, mensajería, configuración, pruebas y calidad, tomada del archivo de build y de la configuración. `## Estilo de arquitectura`: el estilo que sigue según la estructura de paquetes, la tabla `Anillo \| Paquetes \| Qué contiene`, la regla de dependencias y `### Dónde no la cumple`, tabla `Desviación \| Por qué importa \| Evidencia` con cada violación comprobada en los `import` (si no hay ninguna, se dice). `## Páginas de esta sección`: tabla `Página \| Qué responde` | Desviaciones sin evidencia ni afirmaciones como "100 % hexagonal" |
 | `contexto.md` · Con quién se comunica (C4, nivel 1) | `flowchart LR` con el servicio como una sola caja y, alrededor, como máximo 8 cajas: quién lo usa (el cliente de la API y quien deja mensajes en las colas, con su Por validar) y los sistemas con los que habla, agrupados por dueño o plataforma según los paquetes de los clientes, los nombres de las clases y las propiedades de sus URLs. Una flecha por relación, con su número y el tipo de comunicación. Lo que no se pueda confirmar del agrupamiento va en un Por validar. Debajo, tabla `Elemento \| Qué es \| Evidencia` solo con las cajas del diagrama | Cada llamada individual, las colas como cajas, librerías internas, tablas y caché: van en Integraciones, Datos y Piezas del servicio, que se enlazan |
-| `contenedores.md` · Piezas del servicio (C4, nivel 2) | `flowchart LR` con lo que corre (la API HTTP y los listeners), las tablas, la caché, las colas que lee y escribe y de dónde sale la configuración. Debajo, tabla `Elemento \| Tecnología \| Qué es \| Evidencia` | Valores de ambientes ni detalles de despliegue |
+| `contenedores.md` · Piezas del servicio (C4, nivel 2) | `flowchart LR` con lo que corre (la API HTTP y los listeners), las tablas, la caché, las colas que lee y escribe y de dónde sale la configuración. Debajo, tabla `Elemento \| Tecnología \| Qué es \| Evidencia` | Valores de ambientes |
 | `componentes.md` · Organización del código (C4, nivel 3) | `## Estructura hexagonal`: `flowchart` con un `subgraph` por anillo (Entrada, Aplicación, Dominio, Infraestructura), flechas hacia donde van las dependencias (las que rompen la regla, punteadas), su paso a paso y un enlace a Estilo de arquitectura. `## Cómo recorre una petición el código`: `flowchart TD` con las capas: filtro, controlador, listener, handler, factory, servicio de dominio, puerto, adaptador, externos y manejador de excepciones. Al final, la tabla `Capa \| Anillo \| Carpeta \| Qué hace` | Las clases de cada endpoint: van en su tabla Elementos |
 | `datos.md` · Datos | Tabla `Almacén \| Tipo \| Qué guarda \| Escriben \| Leen \| Detalle`, con cada tabla y cada uso de la caché. Escriben y Leen enlazan a endpoints y procesos; Detalle, a su sección **Dónde se guarda** | Claves, índices ni atributos |
 | `integraciones.md` · Integraciones | Tabla `Sistema \| Para qué \| Protocolo \| Configuración (propiedad) \| Lo usan`, separada en servicios HTTP, colas y otros. La propiedad va con su evidencia, y Lo usan enlaza a endpoints y procesos | Lo que se envía a cada sistema: va en la página que lo usa |
@@ -116,19 +120,26 @@ Título, línea inicial y la ruta en código: `` `POST /v1/...` ``. Después, cu
   - **Elementos**: tabla `Elemento | Qué es | Evidencia` con listener, handler, servicios, clientes externos, tablas y colas a las que publica.
   - Al final, una línea que enlaza al endpoint que consulta el estado.
 
-## Operación (`operacion/`)
+## Primeros pasos (`primeros-pasos/`)
 
-Cómo se configura, se despliega, se prueba y se protege el servicio, y qué riesgos tiene. En `manifest.json` va al final, después de `procesos`, con `"sections": { "operacion": { "title": "Operación" } }`, y el inicio del proyecto tiene su fila enlazada a `operacion/index.md`.
+Lo que necesita un desarrollador para levantar el servicio en su equipo. En `manifest.json` va justo después del inicio, con `"sections": { "primeros-pasos": { "title": "Primeros pasos" } }`, y el inicio del proyecto tiene su fila enlazada a `primeros-pasos/correr-en-local.md`.
 
-- **`index.md`** (title "Operación"): una o dos líneas sin jerga con lo que cubre la sección y tabla `Página | Qué responde`, con una fila por página que exista.
-- **`configuracion.md`** (title "Configuración"): el primer párrafo explica, sin jerga, qué es la configuración y por qué importa. Luego estos `##`, en este orden:
-  - **Cómo se carga**: qué archivos lee el servicio al arrancar, cuándo se activa cada uno y cómo trae los parámetros externos (por ejemplo, Parameter Store). Dos `###`: **Secuencia**, diagrama de secuencia con `autonumber` y `accTitle` del arranque (servicio, archivos del repositorio, variables de entorno, almacén de parámetros, servicio listo) y su **Paso a paso del diagrama**; y **Flujo**, `flowchart TD` con `accTitle` de qué valor gana cuando una propiedad está en más de un lugar. El orden de precedencia sale del código o de la versión del framework que usa el repositorio; si no se puede comprobar, va un Por validar.
-  - **Archivos de configuración**: tabla `Archivo | Cuándo se usa | Qué configura | Evidencia` con cada archivo de configuración del repositorio, incluidos los de logs y los de pruebas.
-  - **Variables de entorno**: tabla `Variable | Para qué sirve | Dónde se define | Evidencia`, solo con nombres.
-  - **Propiedades**: tablas `Propiedad | Para qué sirve | Origen | Evidencia`, con un `###` por tema: Servidor y aplicación, AWS, Clientes HTTP, Seguridad y cifrado, Servicios externos y Otras. Origen dice si sale de un archivo del repositorio, del almacén de parámetros o de una variable de entorno. Si ningún código lee una propiedad, se dice en Para qué sirve. Servicios externos es una sola línea que enlaza a Integraciones, y las tablas y la caché enlazan a Datos: no se repiten.
-  - **Correr en local**: lo que el código exige para arrancar fuera de un ambiente (entorno o perfil, variables, accesos) y el comando para iniciar, tomado del README, del archivo de build o de los scripts. Lo que el repositorio no explica va en un Por validar.
-  - **Inconsistencias**: tabla `Inconsistencia | Por qué importa | Evidencia`, solo de configuración y comprobables en el código. Las de despliegue van en su propia página.
-  - **Elementos**: tabla `Elemento | Qué es | Evidencia` con las clases que cargan la configuración.
+- **`correr-en-local.md`** (title "Correr en local"): el primer párrafo dice, sin jerga, qué hace falta para levantar el servicio en un equipo de desarrollo y por qué no basta con clonar y ejecutar. Luego estos `##`, en este orden:
+  - **Requisitos**: tabla `Requisito | Para qué | Evidencia` (versión de Java, wrapper de construcción, accesos a la nube, a la caché y librerías internas).
+  - **Librerías internas**, si el servicio usa librerías que no están en los repositorios que declara el archivo de build: tabla `Librería (grupo:nombre:versión) | Para qué la usa el servicio | Evidencia`, por qué hace falta el procedimiento y sus pasos numerados, con el cambio al archivo de build en un bloque etiquetado `**Estructura · cambio en build.gradle**`, sin rutas absolutas ni nombres de usuario. Un aviso dice que ese cambio es solo para local y no se sube al repositorio. Dónde se consiguen las librerías, si el código no lo dice, va en un Por validar.
+  - **Configuración mínima**: entorno o perfil, variables y credenciales que hacen falta para arrancar, con sus Por validar. Enlaza a Configuración para el detalle.
+  - **Arrancar y comprobar**: el comando para iniciar, tomado del README, del archivo de build o de los scripts; el puerto, y cómo comprobar que respondió (por ejemplo, el endpoint de salud). Si en local el servicio consume colas reales, va un aviso `**Importante.**`.
+
+## Configuración (`configuracion/`)
+
+Qué lee el servicio al arrancar, de dónde sale cada parámetro y qué no hace lo que parece. En `manifest.json` va al final, después de `procesos`, con `"sections": { "configuracion": { "title": "Configuración" } }`, y el inicio del proyecto tiene su fila enlazada a `configuracion/index.md`. Cuatro páginas, en este orden; el primer párrafo de cada una se entiende sin jerga:
+
+- **`index.md`** (title "Cómo se carga"): qué es la configuración y por qué importa; qué archivos lee el servicio al arrancar y cómo trae los parámetros externos (por ejemplo, Parameter Store). Dos `###`: **Secuencia**, diagrama de secuencia con `autonumber` y `accTitle` del arranque (servicio, archivos del repositorio, variables de entorno, almacén de parámetros, servicio listo) y su **Paso a paso del diagrama**; y **Flujo**, `flowchart TD` con `accTitle` de qué valor gana cuando una propiedad está en más de un lugar. El orden de precedencia sale del código o de la versión del framework que usa el repositorio; si no se puede comprobar, va un Por validar. Al final, `## Páginas de esta sección` con tabla `Página | Qué responde` de las otras tres.
+- **`archivos-y-variables.md`** (title "Archivos y variables"):
+  - **Archivos de configuración**: tabla `Archivo | Qué es | Qué configura | Para qué sirve | Evidencia` con cada archivo de configuración del repositorio, incluidos los de logs y los de pruebas. Un archivo que solo aplica donde se despliega el servicio lleva una sola línea que lo dice, sin explicar cómo se activa.
+  - **Variables de entorno**: tabla `Variable | Para qué sirve | Evidencia`, solo con nombres y solo las que el código o la configuración del proyecto leen y hacen falta para trabajar.
+- **`propiedades.md`** (title "Propiedades"): tablas `Propiedad | Para qué sirve | Origen | Evidencia`, con un `##` por tema: Servidor y aplicación, AWS, Clientes HTTP, Seguridad y cifrado, Servicios externos y Otras. Origen dice si sale de un archivo del repositorio, del almacén de parámetros o de una variable de entorno. Si ningún código lee una propiedad, se dice en Para qué sirve. Servicios externos es una sola línea que enlaza a Integraciones, y las tablas y la caché enlazan a Datos: no se repiten. Al final, `## Elementos`: tabla `Elemento | Qué es | Evidencia` con las clases que cargan la configuración.
+- **`inconsistencias.md`** (title "Inconsistencias"): el primer párrafo explica que es una configuración que existe pero no hace lo que parece. Tabla `Inconsistencia | Por qué importa | Evidencia`, solo de configuración del repositorio y comprobables en el código.
 - **Regla de valores**: nunca se copian valores de ambientes, URLs, ARN, cuentas, claves ni secretos. De cada parámetro van su nombre, para qué sirve y de dónde sale. Un valor por defecto del repositorio solo se muestra si no es una URL, un secreto ni algo propio de un ambiente (por ejemplo, un tiempo de espera o un puerto).
 
 ## Reglas de estilo
@@ -146,7 +157,7 @@ Cómo se configura, se despliega, se prueba y se protege el servicio, y qué rie
 - Valores de ambientes: URLs, nombres de tablas o colas, cuentas. Se nombra la propiedad de configuración, no su valor.
 - Datos reales de comercios o personas: los ejemplos usan datos de prueba.
 - Secretos: claves, tokens ni contraseñas.
-- Detalles de despliegue: clúster, infraestructura ni pipelines.
+- **Regla de alcance**: la documentación es del microservicio, para el desarrollador que trabaja en él. No se documenta el despliegue: nada de Jenkins, Jenkinsfile, pipeline, CI/CD, Kubernetes, k8s, EKS, Docker, manifiestos, clústeres ni SonarQube. Los archivos de configuración del proyecto (`application.yml`, `bootstrap.yml`, `logback.xml`) sí se documentan: qué son, qué configuran y para qué sirven.
 
 ## Ejemplo completo
 

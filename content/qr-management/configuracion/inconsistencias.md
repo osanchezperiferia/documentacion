@@ -1,0 +1,15 @@
+---
+title: Inconsistencias
+summary: Configuraciones de QR Management que existen pero no hacen lo que parece.
+---
+# Inconsistencias
+
+Una inconsistencia es una configuración que existe pero no hace lo que parece: un archivo que nadie lee, una propiedad que no cambia nada o un dato repetido que tiene que coincidir. Importan porque quien las cambie cree que está configurando algo. Cada una está comprobada en el código.
+
+| Inconsistencia | Por qué importa | Evidencia |
+|---|---|---|
+| `bin/main/application.yml` está versionado con valores propios: otro puerto, una ruta base, propiedades `management.*` de Spring y la dirección de un servicio en `api-commerce.endpoint` | El build no lo usa, pero quien lo lea puede creer que el servicio corre en otro puerto y ruta. Además deja una dirección interna en el repositorio | [bin/main/application.yml · 4-25](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/bin/main/application.yml#L4-L25) |
+| Propiedades declaradas que ningún código lee: `util.date.dateFormat` y `qr.give-back.consumers.isMock` | Parece que controlan algo, por ejemplo un modo de prueba en las devoluciones, y no cambian nada | [application.yml · 18-20](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L18-L20), [application.yml · 39-41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L39-L41) |
+| `aws.params.serviceEndpoint` es obligatoria, pero el cliente de DynamoDB no la usa | Si falta, el cliente no se crea; si cambia, no tiene efecto | [DynamodbConfiguration.java · 33-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/configuration/aws/dynamodb/DynamodbConfiguration.java#L33-L40) |
+| El nombre de la aplicación está repetido en `bootstrap.yml` y `application.yml` | El nombre arma la ruta de Parameter Store, así que las copias tienen que coincidir: un cambio en un solo archivo deja dos nombres distintos | [bootstrap.yml · 2-3](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/bootstrap.yml#L2-L3), [application.yml · 2-3](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L2-L3) |
+| La cola de generación del QR tiene un nombre por defecto en el código; las demás colas no | Si falta la propiedad, el servicio escribe en una cola fija sin avisar, en cualquier ambiente | [GenerateQRMSCPort.java · 22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/port/queue/GenerateQRMSCPort.java#L22) |
