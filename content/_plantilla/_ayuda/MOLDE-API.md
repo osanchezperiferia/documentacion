@@ -9,7 +9,11 @@ content/<id>/
 ├── manifest.json
 ├── index.md              inicio del proyecto
 ├── arquitectura/
-│   └── capas.md          capas del código
+│   ├── contexto.md       C4 nivel 1
+│   ├── contenedores.md   C4 nivel 2
+│   ├── componentes.md    C4 nivel 3: capas del código
+│   ├── datos.md          mapa de lo que guarda y lee
+│   └── integraciones.md  mapa de sistemas externos y colas
 ├── api/
 │   ├── index.md          Introducción
 │   └── <grupo>/
@@ -48,6 +52,20 @@ Llena también la ficha (`repo`, `branch`, `commit`, `updated`, `status`): el co
 - **Qué es el servicio**: un párrafo con lo que hace.
 - **Qué cubre la documentación**: qué partes están documentadas y de qué rama y commit salen.
 - **Tabla de secciones**: `Sección | Contenido`, con un enlace a cada una, en este orden: Arquitectura, API y Procesos asíncronos.
+
+## Arquitectura (`arquitectura/`)
+
+Cinco páginas, en este orden. Las tres primeras siguen el modelo C4: cada una lleva un diagrama `flowchart` con `accTitle`, cuyas flechas llevan un número al inicio de su etiqueta (`"1. HTTP/JSON"`), y debajo su **Paso a paso del diagrama**: una línea por número, con su evidencia. Las cinco reúnen lo que ya está en las páginas de endpoint y de proceso y enlazan a ellas; no repiten su detalle.
+
+| Página | Qué va | Qué no va |
+|---|---|---|
+| `contexto.md` · Contexto (C4, nivel 1) | `flowchart LR` con el servicio en el centro, quién lo usa (el cliente de la API y quien deja mensajes en las colas) y cada sistema externo, con el medio en cada flecha. Debajo, tabla `Elemento \| Qué es \| Evidencia` | Tablas, caché y piezas internas |
+| `contenedores.md` · Contenedores (C4, nivel 2) | `flowchart LR` con lo que corre (la API HTTP y los listeners), las tablas, la caché, las colas que lee y escribe y de dónde sale la configuración. Debajo, tabla `Elemento \| Tecnología \| Qué es \| Evidencia` | Valores de ambientes ni detalles de despliegue |
+| `componentes.md` · Componentes (C4, nivel 3) | `flowchart TD` con las capas: filtro, controlador, listener, handler, factory, servicio de dominio, puerto, adaptador, externos y manejador de excepciones. Debajo, la tabla `Capa \| Carpeta \| Qué hace` | Las clases de cada endpoint: van en su tabla Elementos |
+| `datos.md` · Datos | Tabla `Almacén \| Tipo \| Qué guarda \| Escriben \| Leen \| Detalle`, con cada tabla y cada uso de la caché. Escriben y Leen enlazan a endpoints y procesos; Detalle, a su sección **Dónde se guarda** | Claves, índices ni atributos |
+| `integraciones.md` · Integraciones | Tabla `Sistema \| Para qué \| Protocolo \| Configuración (propiedad) \| Lo usan`, separada en servicios HTTP, colas y otros. La propiedad va con su evidencia, y Lo usan enlaza a endpoints y procesos | Lo que se envía a cada sistema: va en la página que lo usa |
+
+Todo sistema externo, tabla y cola que aparece en una tabla Elementos de un endpoint o de un proceso tiene que estar en Datos o en Integraciones.
 
 ## Introducción (`api/index.md`)
 
