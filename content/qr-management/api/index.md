@@ -38,11 +38,64 @@ Estas reglas valen para los cinco endpoints documentados, y sus páginas no las 
 - **HTTP 200 no siempre es éxito:** Registrar y Consultar responden HTTP 200 aunque la operación falle. El resultado real va en el campo `statusCode` del cuerpo, junto con `message`. Actualizar nombre y Actualizar cuenta sí responden HTTP 400 cuando no encuentran la sucursal, y Listar devuelve una lista sin `statusCode`.
 - **Error interno:** HTTP 500 con el texto plano `Error, please wait a few minutes before you try again.` El cuerpo no es JSON, aunque la cabecera `Content-Type` diga `application/json`. Lo arma el manejador general de excepciones. [GeneralExceptionHandler.java · 26-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/GeneralExceptionHandler.java#L26-L35)
 - **Petición sin body:** en Registrar y en las dos actualizaciones, Micronaut responde HTTP 400 con `Required Body [requestDto] not specified`, sin que la petición llegue al controlador.
-- **JSON mal formado:** HTTP 400. El mensaje empieza por `Invalid JSON` y dice qué encontró Micronaut y en qué línea y columna, como en el ejemplo de abajo.
+- **JSON mal formado:** HTTP 400. El mensaje empieza por `Invalid JSON` y dice qué encontró Micronaut y en qué línea y columna.
 - **Body que no es JSON:** si el `Content-Type` no es `application/json`, responde HTTP 415 con `Content Type [text/plain] not allowed. Allowed types: [application/json]`.
 - **Campos nulos o vacíos:** no aparecen en las respuestas, ni los nulos ni los de texto vacío (`""`). Es lo que hace Micronaut 3 por defecto, y el repositorio no lo cambia.
 
-**Salida · lo que responde** cuando falta el body (`path` y `href` cambian según el endpoint):
+### Ejemplos
+
+Cada caso muestra la petición que llega y lo que responde el servicio.
+
+#### HTTP 200 con un error
+
+Consultar una sucursal que no existe.
+
+**Entrada · lo que recibe**
+
+```
+GET /v1/qr/branch-office/MERCH-999
+```
+
+**Salida · lo que responde:** HTTP 200, con el error dentro del cuerpo.
+
+```json
+{
+  "statusCode": "404",
+  "message": "Branch profile not found"
+}
+```
+
+#### Error interno
+
+Registrar una sucursal con una `address` sin espacio. El resto del body es igual al del ejemplo de [Registrar](sucursales/registrar.md).
+
+**Entrada · lo que recibe**
+
+```
+POST /v1/qr/branch-office/register
+Content-Type: application/json
+
+{ "address": "Calle", ... }
+```
+
+**Salida · lo que responde:** HTTP 500 con la cabecera `Content-Type: application/json`, pero el cuerpo es este texto, no JSON.
+
+```
+Error, please wait a few minutes before you try again.
+```
+
+#### Petición sin body
+
+Actualizar nombre sin enviar body.
+
+**Entrada · lo que recibe**
+
+```
+POST /v1/qr/branch-office/MERCH-001/name
+Content-Type: application/json
+```
+
+**Salida · lo que responde:** HTTP 400. En otros endpoints solo cambia `href`.
 
 ```json
 {
@@ -64,13 +117,20 @@ Estas reglas valen para los cinco endpoints documentados, y sus páginas no las 
 }
 ```
 
-**Entrada · lo que recibe** Actualizar nombre cuando al body le falta la llave de cierre:
+#### JSON mal formado
+
+Actualizar nombre con un body al que le falta la llave de cierre.
+
+**Entrada · lo que recibe**
 
 ```
+POST /v1/qr/branch-office/MERCH-001/name
+Content-Type: application/json
+
 {"branchName": "Prueba"
 ```
 
-**Salida · lo que responde** en ese caso. Micronaut señala la columna 24, donde se acaba el texto:
+**Salida · lo que responde:** HTTP 400. Micronaut señala la línea 1, columna 24, donde se acaba el texto.
 
 ```json
 {
@@ -79,6 +139,40 @@ Estas reglas valen para los cinco endpoints documentados, y sus páginas no las 
     "errors": [
       {
         "message": "Invalid JSON: Unexpected end-of-input\n at [Source: UNKNOWN; line: 1, column: 24]"
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "/v1/qr/branch-office/MERCH-001/name",
+      "templated": false
+    }
+  }
+}
+```
+
+#### Body que no es JSON
+
+Actualizar nombre enviando texto plano.
+
+**Entrada · lo que recibe**
+
+```
+POST /v1/qr/branch-office/MERCH-001/name
+Content-Type: text/plain
+
+hola
+```
+
+**Salida · lo que responde:** HTTP 415.
+
+```json
+{
+  "message": "Unsupported Media Type",
+  "_embedded": {
+    "errors": [
+      {
+        "message": "Content Type [text/plain] not allowed. Allowed types: [application/json]"
       }
     ]
   },
