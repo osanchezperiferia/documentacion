@@ -4,6 +4,8 @@ summary: Todos los sistemas externos y colas con los que habla QR Management, c�
 ---
 # Integraciones
 
+Esta página lista, uno por uno, los otros sistemas con los que QR Management intercambia información y para qué lo hace. Sirve para saber qué se ve afectado si uno de ellos falla o cambia, y a quién preguntar.
+
 Todos los sistemas externos y colas con los que habla QR Management: para qué los usa, por qué medio, qué propiedad los configura y qué endpoints y procesos los llaman. Lo que se envía a cada uno está en la página que lo usa.
 
 ## Servicios HTTP
@@ -50,7 +52,7 @@ Dos colas más aparecen en el código pero el servicio no las usa: la de creaci�
 | Sistema | Para qué | Protocolo | Configuración (propiedad) | Lo usan |
 |---|---|---|---|---|
 | Log de eventos de error | Registrar el error cuando falla la inscripción de un comercio de carga masiva | Librería interna | `commons.path-error-event-logs` · [ErrorEventLogManager.java · 27-28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/lib/erroreventlog/ErrorEventLogManager.java#L27-L28) | [Inscripción del QR](../procesos/inscripcion-qr.md) |
-| Parameter Store | Dar las propiedades que no están en el repositorio | AWS Systems Manager, al arrancar | La ruta depende del ambiente · [bootstrap.yml · 6-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/bootstrap.yml#L6-L13) | Toda la aplicación. Ver [Contenedores](contenedores.md) |
+| Parameter Store | Dar las propiedades que no están en el repositorio | AWS Systems Manager, al arrancar | La ruta depende del ambiente · [bootstrap.yml · 6-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/bootstrap.yml#L6-L13) | Toda la aplicación. Ver [Piezas del servicio](contenedores.md) |
 
 El log de eventos de error solo se llama si el perfil del comercio en la caché tiene el tipo de carga `MASSIVE`, y un fallo al registrarlo solo va al log. [RegisterQrHandler.java · 303-313](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L303-L313)
 

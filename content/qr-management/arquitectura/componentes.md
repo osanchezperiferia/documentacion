@@ -1,10 +1,59 @@
 ---
-title: Componentes (C4, nivel 3)
-summary: Cómo está ordenado por capas el código de QR Management y en qué orden las recorre una petición.
+title: Organización del código
+summary: Cómo está ordenado el código de QR Management en anillos hexagonales y en qué orden los recorre una petición.
 ---
-# Componentes (C4, nivel 3)
+# Organización del código
 
-Cómo está ordenado el código de QR Management y por qué capas pasa una petición HTTP o un mensaje de cola.
+Esta página muestra cómo está ordenado por dentro el código de QR Management: qué parte recibe el trabajo, qué parte tiene las reglas del negocio y qué parte habla con los demás sistemas. Sirve para saber dónde buscar o dónde poner un cambio sin mezclar esas partes.
+
+Vista de componentes, C4 nivel 3. El estilo de arquitectura y dónde no se cumple están en [Estilo de arquitectura](index.md#estilo-de-arquitectura).
+
+## Estructura hexagonal
+
+El código se reparte en cuatro anillos. Las flechas llenas son dependencias que respetan la regla: apuntan hacia el dominio, en el centro. Las punteadas marcan dependencias que la rompen.
+
+```mermaid
+flowchart TB
+  accTitle: Estructura hexagonal de QR Management
+  accDescr: Los cuatro anillos del código y hacia dónde van sus dependencias
+  subgraph ENT["Entrada"]
+    CTL["Controladores"]
+    LIS["Listeners de colas"]
+  end
+  subgraph APP["Aplicación"]
+    HDL["Handlers"]
+    FAC["Factories"]
+  end
+  subgraph DOM["Dominio"]
+    SVC["Servicios de dominio"]
+    MOD["Modelos"]
+    PRT["Puertos (interfaces)"]
+  end
+  subgraph INF["Infraestructura"]
+    ADP["Adaptadores"]
+  end
+  CTL -->|"1. Usa"| HDL
+  LIS -->|"1. Usa"| HDL
+  HDL -->|"2. Usa"| FAC
+  HDL -->|"3. Usa"| SVC
+  HDL -->|"4. Usa"| PRT
+  SVC -->|"5. Usa"| PRT
+  SVC -->|"5. Usa"| MOD
+  ADP -->|"6. Implementa"| PRT
+  SVC -.->|"7. Desviación"| ADP
+  FAC -.->|"8. Desviación"| ADP
+```
+
+**Paso a paso del diagrama**
+
+1. Los controladores y los listeners solo reciben y le pasan el trabajo a un handler. [BranchController.java · 32-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L32-L36), [QrEnrollListener.java · 42-53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/queue/QrEnrollListener.java#L42-L53)
+2. El handler pide a las factories las cabeceras y los bodies. [RegisterBranchHandler.java · 32-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterBranchHandler.java#L32-L36)
+3. El handler llama a un servicio de dominio. [RegisterBranchService.java · 17-21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/RegisterBranchService.java#L17-L21)
+4. Algunos handlers llaman al puerto directamente, sin servicio de dominio. [UpdateBranchNameByMerchantIdHandler.java · 25-27](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchNameByMerchantIdHandler.java#L25-L27)
+5. El servicio de dominio trabaja con los modelos y pide lo externo a través de un puerto, una interfaz del dominio. [RegisterBranchConsumer.java · 7-10](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/port/consumer/RegisterBranchConsumer.java#L7-L10)
+6. Un adaptador de infraestructura implementa el puerto: la dependencia apunta hacia el dominio. [RegisterBranchConsumerHttp.java · 33](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L33), [BranchProfileDynamoRepository.java · 21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L21)
+7. Algunos servicios y puertos del dominio importan clases de infraestructura, como las filas de DynamoDB. [QrTraceRegisterService.java · 13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/QrTraceRegisterService.java#L13). Todas están en [Dónde no la cumple](index.md#dónde-no-la-cumple).
+8. Seis factories leen propiedades de clases de infraestructura. [RegisterBranchHeadersFactory.java · 6](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/RegisterBranchHeadersFactory.java#L6). Ver [Dónde no la cumple](index.md#dónde-no-la-cumple).
 
 ## Cómo recorre una petición el código
 
@@ -56,16 +105,16 @@ flowchart TD
 
 ## Capas
 
-| Capa | Carpeta | Qué hace |
-|---|---|---|
-| Filtro | `infraestructure/configuration/events` | Marca la petición con su `traceId` (ver [Trazabilidad](../api/index.md#trazabilidad)) |
-| Controlador | `infraestructure/entry/points/controller` | Recibe la petición HTTP y se la pasa al handler |
-| Listener | `infraestructure/adapter/queue` | Recibe un mensaje de una cola de SQS y se lo pasa al handler. Ver [Procesos asíncronos](../procesos/index.md) |
-| Handler | `application/handler` | Ejecuta el caso de uso: arma los datos, llama al dominio o al repositorio y decide la respuesta |
-| Factory | `application/factory` | Arma cabeceras, bodies, filas y respuestas a partir de otros datos |
-| Servicio de dominio | `domain/service` | Lógica de negocio, como validar la entrada. No todos los casos de uso pasan por esta capa |
-| Puerto | `domain/port` | Interfaz con la que el código habla con lo externo, sin depender de cómo se implementa |
-| Adaptador | `infraestructure/adapter` | Implementa los puertos: los clientes HTTP de servicios externos, el acceso a las tablas de DynamoDB y a Redis, el descifrado de tokens y el envío de notificaciones a la cola de SQS |
-| Manejador de excepciones | `application/handler/exception` | Convierte un error en la respuesta HTTP que recibe el cliente. Hay uno por tipo de error, y cada página de endpoint dice en su Salida qué respuestas producen |
+| Capa | Anillo | Carpeta | Qué hace |
+|---|---|---|---|
+| Filtro | Entrada | `infraestructure/configuration/events` | Marca la petición con su `traceId` (ver [Trazabilidad](../api/index.md#trazabilidad)) |
+| Controlador | Entrada | `infraestructure/entry/points/controller` | Recibe la petición HTTP y se la pasa al handler |
+| Listener | Entrada | `infraestructure/adapter/queue` | Recibe un mensaje de una cola de SQS y se lo pasa al handler. Ver [Procesos asíncronos](../procesos/index.md) |
+| Handler | Aplicación | `application/handler` | Ejecuta el caso de uso: arma los datos, llama al dominio o al repositorio y decide la respuesta |
+| Factory | Aplicación | `application/factory` | Arma cabeceras, bodies, filas y respuestas a partir de otros datos |
+| Servicio de dominio | Dominio | `domain/service` | Lógica de negocio, como validar la entrada. No todos los casos de uso pasan por esta capa |
+| Puerto | Dominio | `domain/port` | Interfaz con la que el código habla con lo externo, sin depender de cómo se implementa |
+| Adaptador | Infraestructura | `infraestructure/adapter` | Implementa los puertos: los clientes HTTP de servicios externos, el acceso a las tablas de DynamoDB y a Redis, el descifrado de tokens y el envío de notificaciones a la cola de SQS |
+| Manejador de excepciones | Aplicación (traduce a HTTP: ver [Dónde no la cumple](index.md#dónde-no-la-cumple)) | `application/handler/exception` | Convierte un error en la respuesta HTTP que recibe el cliente. Hay uno por tipo de error, y cada página de endpoint dice en su Salida qué respuestas producen |
 
 El detalle de cada endpoint por capa está en la tabla Elementos de su página.

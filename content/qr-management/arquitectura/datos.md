@@ -4,6 +4,8 @@ summary: Todo lo que QR Management guarda o lee en DynamoDB y en Redis, y quién
 ---
 # Datos
 
+Esta página reúne la información que QR Management guarda y consulta: sucursales, el avance de cada inscripción y devolución del QR, los errores que reportan los comercios y algunos datos de usuarios y comercios que tiene a mano. Sirve para saber dónde queda cada dato y qué parte del servicio lo cambia o lo lee.
+
 Todo lo que QR Management guarda o lee: sus cuatro tablas de DynamoDB y sus tres usos de Redis, con los endpoints y procesos que escriben y leen cada uno. Las claves, los índices y los atributos están en la sección enlazada en Detalle.
 
 | Almacén | Tipo | Qué guarda | Escriben | Leen | Detalle |

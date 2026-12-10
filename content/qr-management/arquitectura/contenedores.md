@@ -1,16 +1,18 @@
 ---
-title: Contenedores (C4, nivel 2)
+title: Piezas del servicio
 summary: Las piezas que forman QR Management y dónde guarda y lee sus datos.
 ---
-# Contenedores (C4, nivel 2)
+# Piezas del servicio
 
-Las piezas que forman QR Management: lo que corre, dónde guarda sus datos, qué colas lee y escribe y de dónde saca su configuración. Los servicios HTTP externos están en [Contexto](contexto.md).
+Esta página abre la caja de QR Management y muestra sus piezas: lo que atiende las peticiones y los mensajes, dónde guarda sus datos, qué colas lee y escribe y de dónde saca su configuración. Sirve para saber qué necesita el servicio para funcionar y dónde queda cada dato.
+
+Vista de contenedores, C4 nivel 2. Los sistemas externos están en [Con quién se comunica](contexto.md).
 
 ## Diagrama
 
 ```mermaid
 flowchart LR
-  accTitle: Contenedores de QR Management
+  accTitle: Piezas de QR Management
   accDescr: La API HTTP y los listeners de colas, sus tablas, su caché, sus colas y su configuración
   CLI["Cliente de la API"]
   QIN["Cola de inscripción<br/>(SQS)"]
@@ -29,7 +31,7 @@ flowchart LR
   QGEN["Cola de generación del QR<br/>(SQS)"]
   QNOT["Cola de notificaciones<br/>(SQS)"]
   PST["Parameter Store"]
-  EXT["Servicios externos<br/>(ver Contexto)"]
+  EXT["Servicios externos<br/>(ver Con quién se comunica)"]
   CLI -->|"1. HTTP/JSON"| API
   QIN -->|"2. SQS"| LIS
   QDEV -->|"3. SQS"| LIS
