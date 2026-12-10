@@ -25,7 +25,7 @@ export function CatalogPage() {
         <h1>Toda la documentación, en <span className={styles.highlight}>un solo lugar</span>.</h1>
         <span className={styles.dots} aria-hidden="true"><span /><span /><span /><span /></span>
         <p className={styles.lead}>
-          Elige un proyecto en el menú o en las tarjetas para ver su arquitectura, guías y referencias. Cada repositorio mantiene su propia documentación.
+          Elige un proyecto en el menú o en las tarjetas para ver su arquitectura, guías y referencias. Cada microservicio tiene su propia documentación, con el mismo orden.
           {start && <> Si es tu primera vez, empieza por <Link to={`/${start.id}`}>{start.name}</Link>.</>}
         </p>
         {/* Ayuda para quien mantiene el visor: solo con npm run dev, no en la versión publicada. */}

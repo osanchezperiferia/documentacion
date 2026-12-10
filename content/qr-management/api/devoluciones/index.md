@@ -24,7 +24,9 @@ La devolución no se hace desde la API: el servicio la procesa al leer una cola.
 
 Solo la consulta del estado lee la tabla de devoluciones. Ninguno de los tres escribe en ella ni inicia una devolución.
 
-> **Por validar.** Qué sistema llama a estos endpoints y quién deja el mensaje en la cola de devoluciones: el código no dice si el portal envía el correo después de consultar el estado, ni si sigue el estado con la consulta, con la suscripción o con las dos. Se resolvería con el equipo del portal.
+Qué sistema llama a estos endpoints y quién deja el mensaje en la cola de devoluciones están por validar en [Con quién se comunica](../../arquitectura/contexto.md#diagrama).
+
+> **Por validar.** El código no dice si el portal envía el correo después de consultar el estado, ni si sigue el estado con la consulta, con la suscripción o con las dos. Se resolvería con el equipo del portal.
 
 ## Dónde se guarda
 

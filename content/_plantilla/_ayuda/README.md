@@ -2,7 +2,7 @@
 
 Copia la carpeta `_plantilla` a `content/<id>/` y cambia `id` en `manifest.json` para que coincida con el nombre de la nueva carpeta. Después reemplaza los textos. Las carpetas que empiezan por `_`, como esta ayuda o la propia plantilla, no se publican.
 
-Para documentar la API de un microservicio, sigue [el molde de API](MOLDE-API.md).
+La plantilla es el esqueleto de un microservicio: cada página trae sus títulos y un aviso **En desarrollo.** con lo que va ahí. Para llenarla, sigue [el molde de microservicio](MOLDE-MICROSERVICIO.md).
 
 ## manifest.json
 
@@ -23,7 +23,7 @@ Para documentar la API de un microservicio, sigue [el molde de API](MOLDE-API.md
 | `pages` | No | Por ruta de página (sin `.md`): `order` (número) y `hidden` (`true` o `false`). La ruta debe existir |
 | `sections` | No | Por ruta de carpeta (`""` es la raíz): `title`. La carpeta debe tener páginas |
 
-Si renombras o borras `guias/borrador.md` o la carpeta `guias`, actualiza `pages` y `sections`.
+Si renombras o borras una página o una carpeta que aparece en `pages` o `sections`, actualiza esas rutas.
 
 `repo`, `branch`, `commit`, `updated` y `status` forman la ficha que aparece en el inicio del proyecto. Solo se muestran los que definas; sin ninguno, no hay ficha.
 

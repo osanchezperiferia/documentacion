@@ -20,7 +20,7 @@ El banco va en la cabecera `companyId`, que el código describe como código del
 |---|---|---|---|
 | GET | `/v1/qr/useraval` | Busca a la persona en ATH y devuelve sus datos, o el motivo por el que no | [Consultar usuario Aval](consultar-usuario.md) |
 
-> **Por validar.** Qué sistema llama a este endpoint. El código no lo dice. Se resolvería con el equipo del portal.
+Qué sistema llama a este endpoint está por validar en [Con quién se comunica](../../arquitectura/contexto.md#diagrama).
 
 ## Dónde se guarda
 

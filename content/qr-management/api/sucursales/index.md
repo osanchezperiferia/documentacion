@@ -26,7 +26,7 @@ Los cinco están bajo `/v1/qr/branch-office`.
 | POST | `/v1/qr/branch-office/{merchantId}/name` | Cambia el nombre de una sucursal | [Actualizar nombre de sucursal](actualizar-nombre.md) |
 | POST | `/v1/qr/branch-office/{merchantId}/account` | Cambia la cuenta bancaria de una sucursal | [Actualizar cuenta de sucursal](actualizar-cuenta.md) |
 
-> **Por validar.** Qué sistema llama a estos endpoints; el código del servicio no lo dice. Pista, no confirmada: la documentación del portal menciona una pantalla de cambio de cuenta de una sucursal en el micro de enrollment. Se resolvería con el equipo del portal.
+Qué sistema llama a estos endpoints está por validar en [Con quién se comunica](../../arquitectura/contexto.md#diagrama).
 
 ## Dónde se guarda
 

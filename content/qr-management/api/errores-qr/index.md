@@ -23,7 +23,9 @@ Los dos están bajo `/v1/qr/error`.
 
 Son independientes: el correo no lee ni escribe la tabla, y guardar el error no envía correo.
 
-> **Por validar.** Qué sistema llama a estos endpoints y si llama a los dos por cada error. El código no lo dice. Se resolvería con el equipo del portal.
+Qué sistema llama a estos endpoints está por validar en [Con quién se comunica](../../arquitectura/contexto.md#diagrama).
+
+> **Por validar.** Si se llama a los dos endpoints por cada error. El código no lo dice. Se resolvería con el equipo del portal.
 
 ## Dónde se guarda
 

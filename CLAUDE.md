@@ -47,6 +47,11 @@ test/   pruebas de dominio con node:test
 - Accesibilidad: contraste AA, :focus-visible, navegación con enlaces (no botones), aria correcto, h1 único.
 - Textos de interfaz en español.
 
+## Documentar un microservicio
+- El código de cada microservicio está en ../repos/<repo> y es la única fuente de verdad: solo lectura.
+- La estructura y las reglas están en content/_plantilla/_ayuda/MOLDE-MICROSERVICIO.md; el ejemplo terminado es content/qr-management/.
+- Regla de alcance: no se documenta el despliegue (Jenkins, pipeline, CI/CD, Kubernetes, Docker, Sonar).
+
 ## Reglas de trabajo
 - Cambios pequeños y solo lo pedido en cada tarea. No agregar dependencias sin pedir permiso (permitidas: react-router, react-markdown, remark-gfm, rehype-slug, github-slugger, @fontsource-variable/inter, @fontsource-variable/fraunces, @fontsource-variable/jetbrains-mono, mermaid).
 - No usar gray-matter (necesita Buffer en el navegador): parsear el frontmatter a mano.

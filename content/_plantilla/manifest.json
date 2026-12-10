@@ -1,17 +1,86 @@
 {
   "id": "plantilla",
-  "name": "Nombre del proyecto",
-  "description": "Descripción breve del proyecto",
-  "group": "General",
+  "name": "Nombre del microservicio",
+  "description": "Descripción breve del microservicio",
+  "group": "Microservicios",
   "order": 1,
   "repo": "https://example.com/mi-repositorio",
-  "version": "1.0",
-  "icon": "book",
-  "tags": ["Guías", "API"],
+  "icon": "code",
+  "status": "En desarrollo",
   "pages": {
-    "guias/borrador": { "hidden": true }
+    "": {
+      "order": 1
+    },
+    "primeros-pasos/correr-en-local": {
+      "order": 2
+    },
+    "arquitectura": {
+      "order": 3
+    },
+    "arquitectura/contexto": {
+      "order": 4
+    },
+    "arquitectura/contenedores": {
+      "order": 5
+    },
+    "arquitectura/componentes": {
+      "order": 6
+    },
+    "arquitectura/desviaciones": {
+      "order": 7
+    },
+    "arquitectura/datos": {
+      "order": 8
+    },
+    "arquitectura/integraciones": {
+      "order": 9
+    },
+    "api": {
+      "order": 10
+    },
+    "api/grupo-ejemplo": {
+      "order": 11
+    },
+    "api/grupo-ejemplo/endpoint-ejemplo": {
+      "order": 12
+    },
+    "procesos": {
+      "order": 13
+    },
+    "procesos/proceso-ejemplo": {
+      "order": 14
+    },
+    "configuracion": {
+      "order": 15
+    },
+    "configuracion/archivos-y-variables": {
+      "order": 16
+    },
+    "configuracion/propiedades": {
+      "order": 17
+    },
+    "configuracion/inconsistencias": {
+      "order": 18
+    }
   },
   "sections": {
-    "guias": { "title": "Guías" }
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "api": {
+      "title": "API"
+    },
+    "api/grupo-ejemplo": {
+      "title": "Grupo de ejemplo"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "procesos": {
+      "title": "Procesos asíncronos"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
   }
 }

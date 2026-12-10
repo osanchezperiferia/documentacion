@@ -11,7 +11,7 @@
   "branch": "develop",
   "commit": "902170f8",
   "updated": "2026-12-10",
-  "status": "En desarrollo",
+  "status": "En revisión",
   "pages": {
     "": { "order": 1 },
     "primeros-pasos/correr-en-local": { "order": 2 },

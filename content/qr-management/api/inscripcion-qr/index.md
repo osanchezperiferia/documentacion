@@ -27,7 +27,9 @@ La inscripción no se hace desde la API: el servicio la hace al leer una cola. V
 
 Los seis están bajo `/v1/qr`. Solo la consulta del estado, Validar llaves y Registrar QR físico tocan la tabla de inscripciones; los demás solo llaman a servicios externos.
 
-> **Por validar.** Qué sistema llama a estos endpoints y en qué orden: el código no dice si la validación del comercio y el registro de llaves van antes de la inscripción por cola. Tampoco si el portal sigue el estado con la consulta, con la suscripción `setQrActivationStatus` que publica cada paso, o con las dos. Se resolvería con el equipo del portal. [RegisterQrHandler.java · 293-300](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L293-L300)
+Qué sistema llama a estos endpoints está por validar en [Con quién se comunica](../../arquitectura/contexto.md#diagrama).
+
+> **Por validar.** En qué orden se llaman estos endpoints: el código no dice si la validación del comercio y el registro de llaves van antes de la inscripción por cola. Tampoco si el portal sigue el estado con la consulta, con la suscripción `setQrActivationStatus` que publica cada paso, o con las dos. Se resolvería con el equipo del portal. [RegisterQrHandler.java · 293-300](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L293-L300)
 
 ## Dónde se guarda
 

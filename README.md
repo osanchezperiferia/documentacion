@@ -26,7 +26,7 @@ Con nvm basta ejecutar `nvm use` en la carpeta del proyecto.
 3. Reemplaza los textos, la URL de `repo` y las páginas.
 4. Ejecuta `npm run build`: los errores indican archivo, motivo y arreglo.
 
-Los campos del manifest, el frontmatter, los enlaces, las imágenes y los avisos se explican en [`content/_plantilla/_ayuda/README.md`](content/_plantilla/_ayuda/README.md). Los errores frecuentes, en [`EJEMPLOS-DE-ERROR.md`](content/_plantilla/_ayuda/EJEMPLOS-DE-ERROR.md).
+Para documentar un microservicio, la estructura y las reglas están en [`MOLDE-MICROSERVICIO.md`](content/_plantilla/_ayuda/MOLDE-MICROSERVICIO.md). Los campos del manifest, el frontmatter, los enlaces, las imágenes y los avisos se explican en [`content/_plantilla/_ayuda/README.md`](content/_plantilla/_ayuda/README.md). Los errores frecuentes, en [`EJEMPLOS-DE-ERROR.md`](content/_plantilla/_ayuda/EJEMPLOS-DE-ERROR.md).
 
 ## URLs y publicación
 

@@ -1,3 +1,7 @@
-# Inicio del proyecto
+---
+title: Nombre del microservicio
+summary: Qué es el servicio y qué cubre esta documentación.
+---
+# Nombre del microservicio
 
-Explica en dos o tres frases qué es el proyecto y para quién. Empieza por los [primeros pasos](guias/primeros-pasos.md).
+> **En desarrollo.** Un párrafo con lo que hace el servicio; otro con qué partes están documentadas y de qué rama y commit salen; y la tabla `Sección | Contenido` con un enlace a Primeros pasos, Arquitectura, API, Procesos asíncronos y Configuración.
