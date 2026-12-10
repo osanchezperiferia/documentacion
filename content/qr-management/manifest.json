@@ -20,10 +20,13 @@
     "api/sucursales/consultar": { "order": 5 },
     "api/sucursales/listar-por-comercio": { "order": 6 },
     "api/sucursales/actualizar-nombre": { "order": 7 },
-    "api/sucursales/actualizar-cuenta": { "order": 8 }
+    "api/sucursales/actualizar-cuenta": { "order": 8 },
+    "api/inscripcion-qr": { "order": 9 },
+    "api/inscripcion-qr/consultar-estado": { "order": 10 }
   },
   "sections": {
     "api": { "title": "API" },
-    "api/sucursales": { "title": "Sucursales" }
+    "api/sucursales": { "title": "Sucursales" },
+    "api/inscripcion-qr": { "title": "Inscripción del QR" }
   }
 }

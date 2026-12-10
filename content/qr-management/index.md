@@ -10,4 +10,4 @@ Esta documentación cubre, por ahora, la API del servicio. Todo sale del código
 
 | Sección | Contenido |
 |---|---|
-| [API](api/index.md) | Cómo responde la API y sus grupos de endpoints. Hoy, las sucursales: registrar, consultar, listar y actualizar. |
+| [API](api/index.md) | Cómo responde la API y sus grupos de endpoints. Hoy, las sucursales (registrar, consultar, listar y actualizar) y la consulta del estado de inscripción del QR. |
