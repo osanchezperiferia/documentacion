@@ -98,10 +98,20 @@ Las variables están explicadas en [Archivos y variables](../configuracion/archi
 
 El plugin `io.micronaut.application` y la clase principal de `build.gradle` permiten iniciar el servicio con `run`. El README solo explica cómo construir (`./gradlew clean build`) y probar (`./gradlew clean test`). [build.gradle · 8-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/build.gradle#L8-L13), [README.md · 26-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/README.md#L26-L36)
 
+**Linux o macOS (bash)**
+
 ```bash
 export MICRONAUT_ENVIRONMENTS=ec2
 export DALE_ENVIRONMENT=<ambiente>
 ./gradlew run
+```
+
+**Windows (PowerShell)**
+
+```powershell
+$env:MICRONAUT_ENVIRONMENTS="ec2"
+$env:DALE_ENVIRONMENT="<ambiente>"
+.\gradlew.bat run
 ```
 
 El servicio escucha en el puerto 8080, el de Micronaut, porque ningún archivo de `src/` lo cambia. Si el puerto está ocupado, se cambia con `MICRONAUT_SERVER_PORT`.
@@ -111,3 +121,5 @@ Para comprobar que respondió, pide `GET /health` al puerto del servicio: respon
 Las pruebas no necesitan nada de esto: su `bootstrap.yml` apaga Parameter Store. [bootstrap.yml (test) · 4-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/test/resources/bootstrap.yml#L4-L13)
 
 > **Importante.** Con `micronaut.jms.sqs.enabled` en `true`, el servicio en local escucha las colas reales del ambiente al que apunta y consume sus mensajes. [application.yml · 10-12](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L10-L12)
+
+> **Por validar.** Si el servicio arranca con las colas apagadas (`MICRONAUT_JMS_SQS_ENABLED=false`). El código no lo asegura: los listeners y el `SqsConfiguration` del proyecto piden `micronaut.jms.sqs.enabled` sin valor, y en Micronaut 3.6.0 eso solo exige que la propiedad exista, así que con `false` siguen activos. En cambio, la fábrica de conexiones `sqsJmsConnectionFactory` de micronaut-jms-sqs exige `true` y no se crea, y micronaut-jms la pide al registrar cada listener. Los productores `GenerateQRMSCPort` y `NotificationProducerPort` no tienen condición. Se resolvería arrancando en local con esa variable en `false`. [QrEnrollListener.java · 34-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/queue/QrEnrollListener.java#L34-L36), [GiveBackQrListener.java · 27-29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/queue/GiveBackQrListener.java#L27-L29), [SqsConfiguration.java · 23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/configuration/aws/queue/SqsConfiguration.java#L23), [GenerateQRMSCPort.java · 18-19](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/port/queue/GenerateQRMSCPort.java#L18-L19), [NotificationProducerPort.java · 18](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/port/queue/NotificationProducerPort.java#L18)
