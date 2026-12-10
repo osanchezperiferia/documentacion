@@ -22,6 +22,8 @@ GET /v1/qr/transaction/motive
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). Responde siempre HTTP 200 con una lista JSON.
 
+### Respuestas
+
 | HTTP | Cuerpo | Cuándo ocurre |
 |---|---|---|
 | 200 | Lista de motivos, cada uno con `label` y `value` | Siempre |
@@ -32,6 +34,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | `value` | Texto | `00` seguido de la posición del motivo en la lista, empezando en 1 |
 
 [MotiveQrService.java · 21-29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/MotiveQrService.java#L21-L29), [MotiveQrModel.java · 18-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/MotiveQrModel.java#L18-L22)
+
+### Ejemplos
 
 **Salida · lo que responde.** Los textos son de ejemplo: los reales están en la configuración de cada ambiente.
 
@@ -44,6 +48,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 ```
 
 ## Cómo funciona
+
+### Secuencia
 
 ```mermaid
 sequenceDiagram
@@ -64,6 +70,8 @@ sequenceDiagram
 2. El cliente envía el `GET`. El controlador lleva `@InboundTrace` y llama al handler, que llama al servicio. [MotiveQrController.java · 52-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/MotiveQrController.java#L52-L57), [MotiveQrHandler.java · 30-33](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/MotiveQrHandler.java#L30-L33)
 3. El servicio separa el texto por comas. Cada parte es un `label`, y su `value` es `00` más su posición. [MotiveQrService.java · 24-29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/MotiveQrService.java#L24-L29)
 4. Responde HTTP 200 con la lista, en el mismo orden de la propiedad.
+
+### Flujo
 
 ```mermaid
 flowchart TD

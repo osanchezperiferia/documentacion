@@ -10,9 +10,13 @@ Arma el correo que reporta un error de QR y lo deja en la cola de notificaciones
 
 ## Entrada
 
+### Cabeceras
+
 | Nombre | Dónde | Qué es | Ejemplo |
 |---|---|---|---|
 | `idtoken` | Cabecera | JWT del usuario, cifrado con AES. De él salen el usuario y el comercio para buscar la caché. Obligatoria: si falta, Micronaut responde HTTP 400 | `<jwt cifrado>` |
+
+### Body
 
 | Campo | Tipo | Obligatorio | Qué es |
 |---|---|---|---|
@@ -60,6 +64,8 @@ idtoken: <jwt cifrado>
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). Cuando deja las dos notificaciones en la cola responde HTTP 200 **sin cuerpo**.
 
+### Respuestas
+
 | HTTP | `statusCode` | Cuándo ocurre |
 |---|---|---|
 | 200 | — | Dejó las dos notificaciones en la cola |
@@ -69,6 +75,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | 500 | — | `idtoken` no es un JWT o le falta `cognito:username` o `custom:commerce`; el usuario no está en la caché; `emailUser` falta o no se descifra; o falla la cola |
 
 El `"03"` sale en dos casos distintos: el token que no se descifra y el `type` inválido. Se distinguen por `message`. [CipherExceptionHandler.java · 29-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/CipherExceptionHandler.java#L29-L39), [ArgumentValidator.java · 37-41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/validation/ArgumentValidator.java#L37-L41), [RequiredValueExceptionHandler.java · 29-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/RequiredValueExceptionHandler.java#L29-L39)
+
+### Ejemplos
 
 **Salida · lo que responde** con un `type` inválido: HTTP 412.
 
@@ -80,6 +88,8 @@ El `"03"` sale en dos casos distintos: el token que no se descifra y el `type` i
 ```
 
 ## Cómo funciona
+
+### Secuencia
 
 ```mermaid
 sequenceDiagram
@@ -110,6 +120,8 @@ sequenceDiagram
 7. Deja en la cola la segunda notificación, solo para el usuario. Si la cola falla en cualquiera de los dos envíos, la petición termina en HTTP 500, aunque el primero ya haya salido. [QrEmailErrorService.java · 62-68](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/QrEmailErrorService.java#L62-L68), [NotifyQrErrorProducerAdapter.java · 31-41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/email/NotifyQrErrorProducerAdapter.java#L31-L41)
 8. Responde HTTP 200 sin cuerpo: el método del controlador no devuelve nada. [QrErrorController.java · 65-67](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/QrErrorController.java#L65-L67)
 
+### Flujo
+
 ```mermaid
 flowchart TD
   accTitle: Decisiones al enviar el correo de un error de QR
@@ -131,6 +143,8 @@ flowchart TD
   J -->|No| R500B["HTTP 500"]
   J -->|Sí| R200["HTTP 200 sin cuerpo"]
 ```
+
+### Mensaje a la cola de notificaciones
 
 El usuario aparece en las dos notificaciones, así que, si quien lee la cola envía las dos, recibe el mismo correo dos veces.
 

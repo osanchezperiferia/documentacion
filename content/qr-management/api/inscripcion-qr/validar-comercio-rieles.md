@@ -12,6 +12,8 @@ Consulta en un servicio externo, que el código llama *Core Rieles*, la configur
 
 No lee cabeceras propias. Los datos llegan en el body y se reenvían como cabeceras a Core Rieles.
 
+### Body
+
 | Campo | Tipo | Obligatorio | Qué es |
 |---|---|---|---|
 | `documentType` | Texto | No | Tipo de documento. Se envía como `Document-Type` |
@@ -44,6 +46,8 @@ Content-Type: application/json
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). Siempre responde HTTP 200: el resultado va en el campo `code` del cuerpo, que no es un código HTTP de la respuesta sino un valor que arma el servicio.
 
+### Respuestas
+
 | HTTP | `code` | Cuándo ocurre |
 |---|---|---|
 | 200 | `200` | Core Rieles respondió 200 con `ServerStatusCode` `CG05` y una cámara vacía, `GOU` o `ENT`; o respondió 206 con `ServerStatusCode` `CG04`. En este último caso, `Camera` sale como `No camera` |
@@ -56,6 +60,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 `message` lleva la información adicional (`AdditionalInformation`) que devolvió Core Rieles, con sus nombres en mayúscula inicial: `EnrollmentId`, `MerchantID`, `MerchantId`, `X-Request-ID`, `Camera`, `TagAval`, `Channel`, `StatusDesc`, `OriginBank`, `NameEnterprise`, `DocumentType`, `DocumentNumber` y `KeyInfo`, una lista de llaves con `KeyType`, `KeyId`, `KeyStatus`, `KeyModDate`, `KeyCreateDate` y `KeyLockDate`. Los que no vengan no aparecen. [AdditionalInformationDto.java · 17-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/response/generalresponse/AdditionalInformationDto.java#L17-L57), [KeyInfoDto.java · 15-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/response/generalresponse/KeyInfoDto.java#L15-L34)
 
 > **Por validar.** Qué significan `CG04` y `CG05`, y las cámaras `GOU` y `ENT`. El código solo los compara; lo sabría el equipo dueño de Core Rieles o de QR Management.
+
+### Ejemplos
 
 **Salida · lo que responde** cuando el comercio puede seguir. Los valores son de ejemplo:
 
@@ -96,6 +102,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 
 ## Cómo funciona
 
+### Secuencia
+
 ```mermaid
 sequenceDiagram
   accTitle: Validación de un comercio en Core Rieles
@@ -124,6 +132,8 @@ sequenceDiagram
 5. Con otro código, o con un error HTTP, responde `code` 302 y `Already registered in other entity`. [ValidateMerchantConsumerHttp.java · 57-63](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/ValidateMerchantConsumerHttp.java#L57-L63), [ValidateMerchantConsumerHttp.java · 132-136](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/ValidateMerchantConsumerHttp.java#L132-L136)
 6. Si la respuesta no es JSON o la llamada falla, responde `code` 500. [ValidateMerchantConsumerHttp.java · 65-71](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/ValidateMerchantConsumerHttp.java#L65-L71), [ValidateMerchantConsumerHttp.java · 138-142](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/ValidateMerchantConsumerHttp.java#L138-L142)
 
+### Flujo
+
 ```mermaid
 flowchart TD
   accTitle: Decisiones al validar un comercio en Core Rieles
@@ -148,6 +158,8 @@ flowchart TD
 ```
 
 Todos los resultados salen con HTTP 200. Si a la respuesta de 200 o 206 le falta la parte de estado, también sale `code` 500.
+
+### Llamada a Core Rieles
 
 Lo que recibe Core Rieles:
 

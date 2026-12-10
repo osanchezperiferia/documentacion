@@ -10,11 +10,13 @@ Devuelve en qué paso va la inscripción del QR de un comercio. Solo lee la tabl
 
 ## Entrada
 
+No lleva parámetros ni body.
+
+### Cabeceras
+
 | Nombre | Dónde | Qué es | Ejemplo |
 |---|---|---|---|
 | `idcommerce` | Cabecera | Identificador del comercio, el mismo `idCommerce` de sus filas de inscripción | `MER-001` |
-
-No lleva parámetros ni body.
 
 **Entrada · lo que recibe**
 
@@ -26,6 +28,8 @@ idcommerce: MER-001
 ## Salida
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
+
+### Respuestas
 
 | HTTP | `statusCode` | Cuándo ocurre |
 |---|---|---|
@@ -59,6 +63,8 @@ En el `05`, `description` y `statusCode` dependen de cómo terminó la llamada a
 En todos los casos, si el mensaje contiene `queryCommerce-> Mensaje->` y `AdditionalStatus`, se guarda solo el texto entre los dos. [QRRegistrationErrorMessageTraceFactory.java · 20-29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/QRRegistrationErrorMessageTraceFactory.java#L20-L29)
 
 `updateDate` es un número: el momento en que se escribió la fila, en milisegundos desde 1970.
+
+### Ejemplos
 
 **Salida · lo que responde** cuando la inscripción terminó:
 
@@ -99,6 +105,8 @@ En todos los casos, si el mensaje contiene `queryCommerce-> Mensaje->` y `Additi
 
 ## Cómo funciona
 
+### Secuencia
+
 ```mermaid
 sequenceDiagram
   accTitle: Consulta del estado de inscripción del QR de un comercio
@@ -128,6 +136,8 @@ sequenceDiagram
 4. Lee todas las filas del comercio, de todas las páginas del resultado. [QrTraceRegisterDaoDynamodb.java · 49-50](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/dynamodb/QrTraceRegisterDaoDynamodb.java#L49-L50)
 5. Se queda con la fila de `status` más alto y responde sus cuatro campos. [QrTraceRegisterDaoDynamodb.java · 51-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/dynamodb/QrTraceRegisterDaoDynamodb.java#L51-L57)
 6. Sin filas, el servicio responde solo `description` con `CAN NOT FIND QR REGISTRATION`. [RetrieveRegisterQrStatusService.java · 44-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/RetrieveRegisterQrStatusService.java#L44-L48)
+
+### Flujo
 
 ```mermaid
 flowchart TD

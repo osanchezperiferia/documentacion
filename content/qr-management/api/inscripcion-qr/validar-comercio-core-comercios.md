@@ -14,6 +14,8 @@ La ruta lleva mayúsculas: `ValidateCommerce`.
 
 No lee cabeceras propias. Los datos llegan en el body y se reenvían como cabeceras a Core Comercios.
 
+### Body
+
 | Campo | Tipo | Obligatorio | Qué es |
 |---|---|---|---|
 | `documentType` | Texto | No | Tipo de documento. Se envía como `DocumentType` |
@@ -43,6 +45,8 @@ Content-Type: application/json
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). El resultado va en `MsgRsHdr.Status.StatusCode`. La respuesta solo sale con HTTP 500 cuando ese valor es 500; con cualquier otro, sale con HTTP 200. [ValidateQrController.java · 56-66](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/ValidateQrController.java#L56-L66)
 
+### Respuestas
+
 | HTTP | `StatusCode` | Cuándo ocurre |
 |---|---|---|
 | 200 | `320` | Core Comercios respondió 200 sin los códigos `NT44` ni `NT46`. `StatusDesc`: `Comercio validado correctamente` |
@@ -56,6 +60,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 En las respuestas 320, 323 y 300, `ServerStatusCode` lleva el mismo valor que `StatusCode`; en las demás no aparece. `EndDt` existe en el modelo, pero nunca se llena. [ValidateCommerceDto.java · 7-15](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/dto/validatecommerce/ValidateCommerceDto.java#L7-L15), [StatusDto.java · 7-18](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/dto/validatecommerce/StatusDto.java#L7-L18)
 
 > **Por validar.** Qué significan `NT44` y `NT46`. Por cómo los trata el código, serían *comercio no encontrado* y *comercio ya registrado*: así se llaman sus constantes. Lo confirmaría el equipo dueño de Core Comercios. [CommonConstant.java · 161-163](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L161-L163)
+
+### Ejemplos
 
 **Salida · lo que responde** cuando el comercio es válido:
 
@@ -100,6 +106,8 @@ En las respuestas 320, 323 y 300, `ServerStatusCode` lleva el mismo valor que `S
 
 ## Cómo funciona
 
+### Secuencia
+
 ```mermaid
 sequenceDiagram
   accTitle: Validación de un comercio en Core Comercios
@@ -131,6 +139,8 @@ sequenceDiagram
 6. Con otro código, o con un error HTTP, pone en `StatusCode` el código de Core Comercios. El controlador responde HTTP 500 solo si ese código es 500. [ValidateQrHttp.java · 82-88](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/ValidateQrHttp.java#L82-L88), [ValidateQrHttp.java · 140-159](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/ValidateQrHttp.java#L140-L159), [ValidateQrHttp.java · 197-203](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/ValidateQrHttp.java#L197-L203)
 7. Si la respuesta no es JSON, la llamada falla o no se puede leer el cuerpo de un error, responde `StatusCode` 500 y HTTP 500. [ValidateQrHttp.java · 89-95](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/ValidateQrHttp.java#L89-L95), [ValidateQrHttp.java · 161-172](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/ValidateQrHttp.java#L161-L172), [ValidateQrHttp.java · 204-207](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/ValidateQrHttp.java#L204-L207)
 
+### Flujo
+
 ```mermaid
 flowchart TD
   accTitle: Decisiones al validar un comercio en Core Comercios
@@ -155,6 +165,8 @@ flowchart TD
   Y -->|Sí| R500X["HTTP 500"]
   Y -->|No| R200X["HTTP 200"]
 ```
+
+### Llamada a Core Comercios
 
 Lo que recibe Core Comercios:
 

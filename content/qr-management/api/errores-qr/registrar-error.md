@@ -10,9 +10,13 @@ Guarda un error de QR en la tabla de soporte. El código y la descripción del e
 
 ## Entrada
 
+### Cabeceras
+
 | Nombre | Dónde | Qué es | Ejemplo |
 |---|---|---|---|
 | `idtoken` | Cabecera | JWT del usuario, cifrado con AES. De él sale el comercio (`custom:commerce`). Obligatoria: si falta, Micronaut responde HTTP 400 | `<jwt cifrado>` |
+
+### Body
 
 | Campo | Tipo | Obligatorio | Qué es |
 |---|---|---|---|
@@ -48,6 +52,8 @@ idtoken: <jwt cifrado>
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). Cuando guarda el error responde HTTP 200 **sin cuerpo**.
 
+### Respuestas
+
 | HTTP | `statusCode` | Cuándo ocurre |
 |---|---|---|
 | 200 | — | Guardó la fila |
@@ -56,6 +62,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | 500 | — | El token no trae `custom:commerce`, así que la fila queda sin clave y DynamoDB la rechaza. También si falla la escritura |
 
 El 400 no trae `"02"`, el código de `INVALID TOKEN`: el servicio crea la excepción con los dos valores cruzados, y en `statusCode` sale el mensaje. [DecodeTokenService.java · 24-27](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/DecodeTokenService.java#L24-L27), [TokenInvalidException.java · 19-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/exception/TokenInvalidException.java#L19-L23), [TokenInvalidExceptionHandler.java · 28-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/TokenInvalidExceptionHandler.java#L28-L38), [CommonState.java · 18](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/exception/CommonState.java#L18)
+
+### Ejemplos
 
 **Salida · lo que responde** cuando `idtoken` no es un JWT: HTTP 400.
 
@@ -67,6 +75,8 @@ El 400 no trae `"02"`, el código de `INVALID TOKEN`: el servicio crea la excepc
 ```
 
 ## Cómo funciona
+
+### Secuencia
 
 ```mermaid
 sequenceDiagram
@@ -93,6 +103,8 @@ sequenceDiagram
 5. Guarda la fila con `putItem`, que reemplaza cualquier fila con la misma clave. [QrErrorService.java · 28-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/QrErrorService.java#L28-L30), [QrErrorRepositoryDynamodb.java · 31-50](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/QrErrorRepositoryDynamodb.java#L31-L50)
 6. DynamoDB la guarda, o la rechaza: si el comercio quedó vacío, la clave no es válida y la petición termina en HTTP 500. Lo mismo si falla la escritura.
 7. Responde HTTP 200 sin cuerpo: el método del controlador no devuelve nada. [QrErrorController.java · 55-58](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/QrErrorController.java#L55-L58)
+
+### Flujo
 
 ```mermaid
 flowchart TD

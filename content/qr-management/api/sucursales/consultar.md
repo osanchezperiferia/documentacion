@@ -10,21 +10,27 @@ Devuelve todos los datos guardados de una sucursal, buscándola por su `merchant
 
 ## Entrada
 
+No lleva cabeceras propias ni body.
+
+### Parámetros
+
 | Nombre | Dónde | Qué es | Ejemplo |
 |---|---|---|---|
 | `merchantId` | Ruta | Identificador que el servicio de registro asignó a la sucursal al registrarla | `MERCH-001` |
 
-No lleva cabeceras propias ni body.
-
 ## Salida
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
+
+### Respuestas
 
 | HTTP | `statusCode` | Cuándo ocurre |
 |---|---|---|
 | 200 | `"200"` | La sucursal existe. `message`: `Ok` |
 | 200 | `"404"` | No hay ninguna sucursal con ese `merchantId`. `message`: `Branch profile not found` |
 | 500 | — | Falló la consulta a la tabla |
+
+### Ejemplos
 
 **Salida · lo que responde** cuando la encuentra:
 
@@ -65,6 +71,8 @@ Las fechas van en formato `yyyy-MM-dd'T'HH:mm:ss.SSS`, sin zona horaria: son la 
 
 ## Cómo funciona
 
+### Secuencia
+
 ```mermaid
 sequenceDiagram
   accTitle: Consulta de una sucursal por merchantId
@@ -89,6 +97,8 @@ sequenceDiagram
 3. Se queda con la primera fila; si hubiera varias con el mismo `merchantId`, ignora las demás. [BranchProfileDynamoRepository.java · 106-109](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L106-L109)
 4. Responde todos los campos de la fila con `statusCode` `"200"`. [BranchProfileResponseFactory.java · 11-33](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/BranchProfileResponseFactory.java#L11-L33)
 5. Sin filas, responde `statusCode` `"404"`. [BranchProfileResponseFactory.java · 35-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/BranchProfileResponseFactory.java#L35-L40)
+
+### Flujo
 
 ```mermaid
 flowchart TD

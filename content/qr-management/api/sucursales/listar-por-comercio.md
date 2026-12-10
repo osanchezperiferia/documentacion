@@ -10,15 +10,19 @@ Devuelve todas las sucursales de un comercio, con un resumen de cada una. Sirve 
 
 ## Entrada
 
+No lleva cabeceras propias ni body.
+
+### Parámetros
+
 | Nombre | Dónde | Qué es | Ejemplo |
 |---|---|---|---|
 | `commerceId` | Ruta | Comercio cuyas sucursales se quieren: el `commerceId` con el que se registraron | `MER-001` |
 
-No lleva cabeceras propias ni body.
-
 ## Salida
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
+
+### Respuestas
 
 | HTTP | `statusCode` | Cuándo ocurre |
 |---|---|---|
@@ -26,6 +30,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 500 | — | Falló la consulta a la tabla |
 
 > **Por validar.** Si aparecen en el listado las sucursales registradas sin `cityId` o sin `commerceId`. Los dos son las claves de `commerce-index`, en el código y en dev, y DynamoDB deja fuera de un índice las filas que no tienen sus claves. Tampoco acepta texto vacío en ellas: si llegan como `""` al registrar, el guardado fallaría con HTTP 500 cuando la sucursal ya quedó en el servicio de registro. Se resolvería registrando una sucursal de prueba sin `cityId`, que también quedaría creada en el servicio de registro.
+
+### Ejemplos
 
 **Salida · lo que responde**
 
@@ -46,6 +52,8 @@ El resumen no trae el `merchantId`, así que desde el listado no se puede [consu
 
 ## Cómo funciona
 
+### Secuencia
+
 ```mermaid
 sequenceDiagram
   accTitle: Listado de las sucursales de un comercio
@@ -65,6 +73,8 @@ sequenceDiagram
 2. El repositorio consulta el índice `commerce-index` con ese valor. [BranchProfileDynamoRepository.java · 57-68](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L57-L68)
 3. Recorre todas las páginas de resultados: la lista no se pagina ni se filtra por `status`, y sale en el orden del índice, por `cityId`. [BranchProfileDynamoRepository.java · 63-67](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L63-L67)
 4. Devuelve seis campos de cada fila. [BranchSummaryResponseFactory.java · 10-19](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/BranchSummaryResponseFactory.java#L10-L19)
+
+### Flujo
 
 ```mermaid
 flowchart TD

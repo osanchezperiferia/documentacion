@@ -10,6 +10,10 @@ Busca a una persona por su banco y su documento en el servicio de ATH. Si ATH de
 
 ## Entrada
 
+No recibe body.
+
+### Cabeceras
+
 Las cuatro cabeceras son obligatorias: si falta alguna, Micronaut responde HTTP 400 sin llegar al controlador. [UserAvalController.java · 36-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/UserAvalController.java#L36-L42)
 
 | Nombre | Dónde | Qué es | Ejemplo |
@@ -18,8 +22,6 @@ Las cuatro cabeceras son obligatorias: si falta alguna, Micronaut responde HTTP 
 | `identificationNumber` | Cabecera | Número de documento | `1000000001` |
 | `identificationType` | Cabecera | Tipo de documento | `CC` |
 | `kPub` | Cabecera | Llave pública con la que se cifran el correo y el teléfono de la respuesta, cifrada a su vez con AES | `<llave cifrada>` |
-
-No recibe body.
 
 **Entrada · lo que recibe**
 
@@ -34,6 +36,8 @@ kPub: <llave cifrada>
 ## Salida
 
 Este endpoint no usa los manejadores de error del servicio: el controlador atrapa todos los errores y responde con su propio formato, un objeto `status` con `code` y `message`. Así, un error interno sale como JSON, no como el texto de [Cómo responde la API](../index.md#cómo-responde-la-api). [UserAvalController.java · 43-75](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/UserAvalController.java#L43-L75)
+
+### Respuestas
 
 | HTTP | `status.code` | Cuándo ocurre |
 |---|---|---|
@@ -65,6 +69,8 @@ Sin conexión con Redis responde HTTP 500, no el 412 con `"01"` de los demás en
 
 `midleName` y `secondlastName` se llenan con un texto vacío cuando la persona no los tiene, y la API omite los textos vacíos.
 
+### Ejemplos
+
 **Salida · lo que responde** cuando encuentra los datos. Los valores son de ejemplo:
 
 ```json
@@ -91,6 +97,8 @@ Sin conexión con Redis responde HTTP 500, no el 412 con `"01"` de los demás en
 ```
 
 ## Cómo funciona
+
+### Secuencia
 
 ```mermaid
 sequenceDiagram
@@ -128,6 +136,8 @@ sequenceDiagram
 9. Si trae los datos completos, descifra `kPub` con AES y cifra con esa llave el correo y el teléfono. [UserAvalHandler.java · 126-161](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UserAvalHandler.java#L126-L161)
 10. Arma la respuesta con los datos y responde HTTP 200. [UserAvalHandler.java · 163-188](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UserAvalHandler.java#L163-L188), [UserAvalController.java · 54](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/UserAvalController.java#L54)
 
+### Flujo
+
 ```mermaid
 flowchart TD
   accTitle: Decisiones al consultar un usuario Aval
@@ -156,6 +166,8 @@ flowchart TD
   K -->|Sí| R02
   K -->|No| R412["HTTP 412 con el estado"]
 ```
+
+### Llamada a ATH
 
 Para dar los datos por completos, la respuesta de ATH debe traer el tipo, el número y la fecha de expedición del documento; el primer nombre y el primer apellido; el teléfono y el correo; y al menos una dirección, todas con ciudad. Si falta el bloque del teléfono o el de las direcciones, la validación falla con un error y la respuesta es HTTP 500 en lugar del estado `04`. [AthClientAvalQrConsumerHttp.java · 147-195](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AthClientAvalQrConsumerHttp.java#L147-L195)
 

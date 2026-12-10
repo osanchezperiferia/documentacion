@@ -10,13 +10,15 @@ Devuelve el estado de la última devolución de un comercio: la fila más recien
 
 ## Entrada
 
+No recibe body.
+
+### Cabeceras
+
 | Nombre | Dónde | Qué es | Ejemplo |
 |---|---|---|---|
 | `idCommerce` | Cabecera | Identificador del comercio, el mismo `idCommerce` de sus filas de devolución. Obligatoria: si falta, Micronaut responde HTTP 400 | `COM-001` |
 
 El nombre de la cabecera sale del parámetro del controlador, y Micronaut también la acepta como `id-commerce`. Como toda cabecera HTTP, no distingue mayúsculas de minúsculas. [QrReturnStatusController.java · 52-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/QrReturnStatusController.java#L52-L57)
-
-No recibe body.
 
 **Entrada · lo que recibe**
 
@@ -28,6 +30,8 @@ idCommerce: COM-001
 ## Salida
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). Responde HTTP 200 también cuando no encuentra nada, y lo dice en `description`.
+
+### Respuestas
 
 | HTTP | Cuerpo | Cuándo ocurre |
 |---|---|---|
@@ -48,6 +52,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | `clientTransactionId` | Texto | Está en la respuesta, pero el servicio lo escribe nulo o vacío, así que no aparece |
 
 > **Por validar.** Si `motive` es el `value` de la [lista de motivos](listar-motivos.md), como `001`. El código solo copia lo que llega en el mensaje de la cola. Se resolvería con el equipo del portal.
+
+### Ejemplos
 
 **Salida · lo que responde** cuando encuentra filas. Los valores son de ejemplo:
 
@@ -71,6 +77,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 
 ## Cómo funciona
 
+### Secuencia
+
 ```mermaid
 sequenceDiagram
   accTitle: Consulta del estado de devolución de un comercio
@@ -92,6 +100,8 @@ sequenceDiagram
 3. Toma solo la primera página que devuelve DynamoDB. Si no hay página o viene vacía, devuelve nulo. [QrReturnStatusDaoDynamodb.java · 46-58](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/dynamodb/QrReturnStatusDaoDynamodb.java#L46-L58)
 4. De esa página elige la fila con el `updateDate` más alto y la convierte en la respuesta. [QrReturnStatusDaoDynamodb.java · 60-75](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/dynamodb/QrReturnStatusDaoDynamodb.java#L60-L75)
 5. Si el DAO devolvió nulo, el servicio responde solo con `description`; si no, con la fila. [QrReturnStatusService.java · 32-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/QrReturnStatusService.java#L32-L40)
+
+### Flujo
 
 ```mermaid
 flowchart TD

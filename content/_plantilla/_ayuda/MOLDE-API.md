@@ -15,6 +15,7 @@ content/<id>/
 │   ├── contexto.md       Con quién se comunica (C4 nivel 1)
 │   ├── contenedores.md   Piezas del servicio (C4 nivel 2)
 │   ├── componentes.md    Organización del código (C4 nivel 3)
+│   ├── desviaciones.md   Desviaciones del estilo
 │   ├── datos.md          mapa de lo que guarda y lee
 │   └── integraciones.md  mapa de sistemas externos y colas
 ├── api/
@@ -63,20 +64,21 @@ Llena también la ficha (`repo`, `branch`, `commit`, `updated`, `status`): el co
 
 ## Arquitectura (`arquitectura/`)
 
-Seis páginas, en este orden, con estos títulos (los nombres de archivo no cambian). **Regla para todas**: el primer párrafo explica, sin jerga, qué muestra la página y por qué importa, para que lo entienda alguien funcional. La jerga técnica (C4, puertos, adaptadores) va después; en las tres páginas C4, como primera línea técnica: "Vista de contexto, C4 nivel 1.", "Vista de contenedores, C4 nivel 2." o "Vista de componentes, C4 nivel 3.".
+Siete páginas, en este orden, con estos títulos (los nombres de archivo no cambian). **Regla para todas**: el primer párrafo explica, sin jerga, qué muestra la página y por qué importa, para que lo entienda alguien funcional. **Regla de público**: lo que es para un público especializado, como las desviaciones del estilo, va en su propia página; la página general solo lo resume y enlaza a ella. La jerga técnica (C4, puertos, adaptadores) va después; en las tres páginas C4, como primera línea técnica: "Vista de contexto, C4 nivel 1.", "Vista de contenedores, C4 nivel 2." o "Vista de componentes, C4 nivel 3.".
 
 Las tres páginas C4 llevan un diagrama `flowchart` con `accTitle`, cuyas flechas llevan un número al inicio de su etiqueta (`"1. HTTP/JSON"`), y debajo su **Paso a paso del diagrama**: una línea por número, con su evidencia. Las seis reúnen lo que ya está en las páginas de endpoint y de proceso y enlazan a ellas; no repiten su detalle.
 
 | Página | Qué va | Qué no va |
 |---|---|---|
-| `index.md` · Visión general | `## Qué hace el servicio`: un párrafo sin jerga con lo que hace para el negocio. `## Ficha técnica`: tabla `Aspecto \| Valor \| Evidencia` con lenguaje, framework, construcción, servidor, base de datos, caché, mensajería, configuración, pruebas y calidad, tomada del archivo de build y de la configuración. `## Estilo de arquitectura`: el estilo que sigue según la estructura de paquetes, la tabla `Anillo \| Paquetes \| Qué contiene`, la regla de dependencias y `### Dónde no la cumple`, tabla `Desviación \| Por qué importa \| Evidencia` con cada violación comprobada en los `import` (si no hay ninguna, se dice). `## Páginas de esta sección`: tabla `Página \| Qué responde` | Desviaciones sin evidencia ni afirmaciones como "100 % hexagonal" |
+| `index.md` · Visión general | `## Qué hace el servicio`: un párrafo sin jerga con lo que hace para el negocio. `## Ficha técnica`: tabla `Aspecto \| Valor \| Evidencia` con lenguaje, framework, construcción, servidor, base de datos, caché, mensajería, configuración, pruebas y calidad, tomada del archivo de build y de la configuración. `## Estilo de arquitectura`: el estilo que sigue según la estructura de paquetes, la tabla `Anillo \| Paquetes \| Qué contiene`, la regla de dependencias y, al final, tres líneas: que el servicio sigue el estilo en su estructura, cuántas desviaciones hay por impacto (alto, medio y bajo) y un enlace a Desviaciones del estilo. `## Páginas de esta sección`: tabla `Página \| Qué responde` | Desviaciones sin evidencia ni afirmaciones como "100 % hexagonal" |
 | `contexto.md` · Con quién se comunica (C4, nivel 1) | `flowchart LR` con el servicio como una sola caja y, alrededor, como máximo 8 cajas: quién lo usa (el cliente de la API y quien deja mensajes en las colas, con su Por validar) y los sistemas con los que habla, agrupados por dueño o plataforma según los paquetes de los clientes, los nombres de las clases y las propiedades de sus URLs. Una flecha por relación, con su número y el tipo de comunicación. Lo que no se pueda confirmar del agrupamiento va en un Por validar. Debajo, tabla `Elemento \| Qué es \| Evidencia` solo con las cajas del diagrama | Cada llamada individual, las colas como cajas, librerías internas, tablas y caché: van en Integraciones, Datos y Piezas del servicio, que se enlazan |
 | `contenedores.md` · Piezas del servicio (C4, nivel 2) | `flowchart LR` con lo que corre (la API HTTP y los listeners), las tablas, la caché, las colas que lee y escribe y de dónde sale la configuración. Debajo, tabla `Elemento \| Tecnología \| Qué es \| Evidencia` | Valores de ambientes |
 | `componentes.md` · Organización del código (C4, nivel 3) | `## Estructura hexagonal`: `flowchart` con un `subgraph` por anillo (Entrada, Aplicación, Dominio, Infraestructura), flechas hacia donde van las dependencias (las que rompen la regla, punteadas), su paso a paso y un enlace a Estilo de arquitectura. `## Cómo recorre una petición el código`: `flowchart TD` con las capas: filtro, controlador, listener, handler, factory, servicio de dominio, puerto, adaptador, externos y manejador de excepciones. Al final, la tabla `Capa \| Anillo \| Carpeta \| Qué hace` | Las clases de cada endpoint: van en su tabla Elementos |
+| `desviaciones.md` · Desviaciones del estilo | Primer párrafo sin jerga: qué es una desviación del estilo y por qué importa. Después, un resumen de las más importantes, cómo se comprobaron (qué `import` se buscaron y dónde) y la tabla `Desviación \| Impacto \| Por qué importa \| Evidencia` con cada violación comprobada en los `import` (si no hay ninguna, se dice) | Desviaciones sin evidencia ni afirmaciones como "100 % hexagonal" |
 | `datos.md` · Datos | Tabla `Almacén \| Tipo \| Qué guarda \| Escriben \| Leen \| Detalle`, con cada tabla y cada uso de la caché. Escriben y Leen enlazan a endpoints y procesos; Detalle, a su sección **Dónde se guarda** | Claves, índices ni atributos |
 | `integraciones.md` · Integraciones | Tabla `Sistema \| Para qué \| Protocolo \| Configuración (propiedad) \| Lo usan`, separada en servicios HTTP, colas y otros. La propiedad va con su evidencia, y Lo usan enlaza a endpoints y procesos | Lo que se envía a cada sistema: va en la página que lo usa |
 
-En `manifest.json`, `arquitectura` (su `index.md`) va primero dentro de la sección, y la fila Arquitectura del inicio del proyecto enlaza a `arquitectura/index.md`.
+En `manifest.json`, `arquitectura` (su `index.md`) va primero dentro de la sección, `arquitectura/desviaciones` va justo después de `arquitectura/componentes`, y la fila Arquitectura del inicio del proyecto enlaza a `arquitectura/index.md`.
 
 Todo sistema externo, tabla y cola que aparece en una tabla Elementos de un endpoint o de un proceso tiene que estar en Datos o en Integraciones.
 
@@ -106,6 +108,13 @@ Título, línea inicial y la ruta en código: `` `POST /v1/...` ``. Después, cu
 | Salida | Enlace a Cómo responde la API, tabla `HTTP \| statusCode \| Cuándo ocurre` y ejemplos de respuesta | Las reglas comunes de la Introducción |
 | Cómo funciona | Diagrama de secuencia con su paso a paso, diagrama de flujo con las decisiones y lo que se envía a servicios externos | Explicaciones de clases o del framework |
 | Elementos | Tabla `Elemento \| Qué es \| Evidencia` con cada pieza del código que interviene | Piezas que no tocan este endpoint |
+
+Dentro de las secciones van estos `###`, en este orden y solo los que tengan contenido: nunca un `###` vacío ni con "No aplica".
+
+- **Entrada**: `### Cabeceras`, `### Parámetros` y `### Body` (su tabla, sus avisos y el ejemplo `**Entrada · lo que recibe**`). Si no lleva cabeceras, parámetros o body, una línea que lo diga, sin subtítulo, justo debajo de `## Entrada`.
+- **Salida**: la línea "Sigue las reglas de Cómo responde la API" y luego `### Respuestas` (la tabla de casos y lo que la explica) y `### Ejemplos` (los JSON etiquetados `**Salida · lo que responde**`).
+- **Cómo funciona**: `### Secuencia` (el diagrama de secuencia y su **Paso a paso del diagrama**), `### Flujo` (el diagrama de flujo), un `### Llamada a <sistema externo>` por cada servicio externo al que llama (sus tablas y su JSON `**Estructura · ...**`) y un `### Mensaje a la cola de <nombre>` por cada cola en la que deja un mensaje (sus tablas y su JSON). Un tema propio del endpoint, como el bloqueo por intentos, va en su propio `###` después de Flujo.
+- **Elementos**: solo la tabla, sin `###`.
 
 ## Procesos asíncronos (`procesos/`)
 

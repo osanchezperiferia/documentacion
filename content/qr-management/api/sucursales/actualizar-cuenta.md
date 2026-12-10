@@ -10,13 +10,15 @@ Cambia la cuenta bancaria de una sucursal guardada (tipo, número y banco), busc
 
 ## Entrada
 
+No lleva cabeceras propias.
+
+### Parámetros
+
 | Nombre | Dónde | Qué es | Ejemplo |
 |---|---|---|---|
 | `merchantId` | Ruta | Identificador que el servicio de registro asignó a la sucursal al registrarla | `MERCH-001` |
 
-No lleva cabeceras propias.
-
-Body:
+### Body
 
 | Campo | Tipo | Obligatorio | Qué es |
 |---|---|---|---|
@@ -40,6 +42,8 @@ Los tres se guardan tal como llegan, sin validar, y siempre se sobrescriben. Un 
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
+### Respuestas
+
 | HTTP | `statusCode` | Cuándo ocurre |
 |---|---|---|
 | 200 | `"200"` | La cuenta se actualizó, solo en la tabla |
@@ -48,6 +52,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 500 | — | Falló la búsqueda o el guardado en la tabla |
 
 > **Por validar.** Si basta con cambiar la cuenta en la tabla para que los pagos lleguen a la cuenta nueva, ya que el servicio de registro no recibe el cambio. Se resolvería con el equipo de ese servicio.
+
+### Ejemplos
 
 **Salida · lo que responde**
 
@@ -67,6 +73,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 ```
 
 ## Cómo funciona
+
+### Secuencia
 
 ```mermaid
 sequenceDiagram
@@ -94,6 +102,8 @@ sequenceDiagram
 4. Le cambia `accountType`, `accountNumber`, `bankId` y `updatedAt` (fecha actual) y actualiza la fila con todos sus atributos: los que tienen valor se escriben y los nulos se borran. [BranchProfileDynamoRepository.java · 84-100](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L84-L100)
 5. Responde `statusCode` `"200"`. [UpdateBranchAccountByMerchantIdHandler.java · 34-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchAccountByMerchantIdHandler.java#L34-L36)
 6. Sin filas, el handler lanza un error que se responde como HTTP 400. [BranchProfileExceptionHandler.java · 20-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/BranchProfileExceptionHandler.java#L20-L30)
+
+### Flujo
 
 ```mermaid
 flowchart TD

@@ -12,7 +12,7 @@ Registra una sucursal en el servicio de registro de sucursales y, si este le asi
 
 No lleva cabeceras propias ni parámetros de ruta o de consulta.
 
-Body:
+### Body
 
 | Campo | Tipo | Obligatorio | Qué es |
 |---|---|---|---|
@@ -71,6 +71,8 @@ El servicio no valida el contenido de ningún campo: los envía y los guarda tal
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
+### Respuestas
+
 | HTTP | `statusCode` | Cuándo ocurre |
 |---|---|---|
 | 200 | `"201"` | El servicio de registro respondió 201 con un `MerchantID`. Sin `message`. La sucursal se guarda |
@@ -87,6 +89,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 500 | — | Falló el guardado en la tabla. La sucursal queda solo en el servicio de registro, y la respuesta no trae su `merchantId`. Reintentar la registra otra vez |
 
 Cómo leer el resultado: la sucursal quedó guardada solo si la respuesta trae `branchInfo.merchantId`; `statusCode` `"201"` sin ese campo no la guardó. Los `statusCode` `"400"` y `"500"` pueden venir del servicio de registro o de un fallo de QR Management; solo el `message` los distingue.
+
+### Ejemplos
 
 **Salida · lo que responde** cuando se guarda:
 
@@ -115,6 +119,8 @@ Cómo leer el resultado: la sucursal quedó guardada solo si la respuesta trae `
 ```
 
 ## Cómo funciona
+
+### Secuencia
 
 ```mermaid
 sequenceDiagram
@@ -157,6 +163,8 @@ sequenceDiagram
 8. Si el guardado falla, responde HTTP 500 y no deshace el registro en el servicio externo. La respuesta no trae el `merchantId` asignado, y el servicio no revisa duplicados: reintentar registra la sucursal otra vez en el servicio de registro. [RegisterBranchHandler.java · 38-44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterBranchHandler.java#L38-L44)
 9. En cualquier otro caso responde el resultado de la llamada, sin guardar. [RegisterBranchHandler.java · 40-44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterBranchHandler.java#L40-L44)
 
+### Flujo
+
 ```mermaid
 flowchart TD
   accTitle: Decisiones al registrar una sucursal
@@ -184,6 +192,8 @@ flowchart TD
   L -->|No| E500B["HTTP 500, queda solo en el servicio de registro"]
   L -->|Sí| R201["statusCode 201, guardada"]
 ```
+
+### Llamada al servicio de registro de sucursales
 
 Lo que recibe el servicio de registro:
 

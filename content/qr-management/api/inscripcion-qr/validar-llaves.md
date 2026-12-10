@@ -12,6 +12,8 @@ Pide a un servicio externo de llaves el `MerchantID` de un comercio y trata de g
 
 No lee cabeceras propias. Los datos llegan en el body, y casi todos solo se reenvían como cabeceras al servicio de llaves.
 
+### Body
+
 | Campo | Tipo | Obligatorio | Qué es |
 |---|---|---|---|
 | `identificationNumber` | Texto | No | Número de documento. Se envía como `DocumentNumber` |
@@ -45,11 +47,15 @@ Content-Type: application/json
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). La respuesta no tiene `statusCode`: el resultado va en el texto de `statusKey`.
 
+### Respuestas
+
 | HTTP | `statusKey` | Cuándo ocurre |
 |---|---|---|
 | 200 | `Key generated in core and saved correctly` | El servicio de llaves devolvió un `MerchantID` con valor. Responde lo mismo aunque no haya encontrado fila donde guardarlo (ver el aviso siguiente) |
 | 200 | `Failure to consume keys in Core` | El servicio de llaves no devolvió `MerchantID`, o la llamada falló: error HTTP, respuesta que no es JSON, tiempo agotado o cualquier otro fallo |
 | 500 | — | Falló la consulta o la escritura en la tabla de inscripciones |
+
+### Ejemplos
 
 **Salida · lo que responde** cuando obtuvo la llave:
 
@@ -67,15 +73,9 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 }
 ```
 
-### Qué fila actualiza
-
-Con el `MerchantID` en la mano, busca en `registry-index` las filas del comercio cuyo atributo `statusCode` sea `"04"` y que no tengan `description` o la tengan vacía. Si encuentra alguna, guarda el `MerchantID` en `description` de la primera; si no, no guarda nada y responde igual. [QrTraceRegisterRepositoryDynamodb.java · 47-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/QrTraceRegisterRepositoryDynamodb.java#L47-L76)
-
-El `"04"` es la constante del código de estado *QR registrado*, pero se compara con el atributo `statusCode`, no con `status`. Este servicio nunca escribe `"04"` en `statusCode`: lo deja vacío o, en el paso `05`, pone un código HTTP. Por eso, con las filas que escribe QR Management, la búsqueda no encuentra nada y el `MerchantID` no se guarda. [CommonConstant.java · 178](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L178), [RegisterQrHandler.java · 174-181](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L174-L181), [CommonConstant.java · 232-233](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L232-L233)
-
-> **Por validar.** Si otro sistema escribe en la tabla de inscripciones filas con `statusCode` `"04"`. Si ninguno lo hace, este endpoint nunca guarda la llave, aunque responda que sí. Se resolvería con el equipo dueño de QR Management o buscando esas filas en dev.
-
 ## Cómo funciona
+
+### Secuencia
 
 ```mermaid
 sequenceDiagram
@@ -111,6 +111,8 @@ sequenceDiagram
 7. Si la encontró, le pone el `MerchantID` en `description` y la reescribe. [QrTraceRegisterRepositoryDynamodb.java · 72-75](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/QrTraceRegisterRepositoryDynamodb.java#L72-L75)
 8. Haya guardado o no, responde `Key generated in core and saved correctly`. [StatusKeysHandler.java · 35-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/StatusKeysHandler.java#L35-L36)
 
+### Flujo
+
 ```mermaid
 flowchart TD
   accTitle: Decisiones al validar las llaves de un comercio
@@ -129,6 +131,8 @@ flowchart TD
   I -->|No| E500B["HTTP 500"]
   I -->|Sí| ROK["HTTP 200, saved correctly"]
 ```
+
+### Llamada al servicio de llaves
 
 Lo que recibe el servicio de llaves:
 
@@ -151,6 +155,14 @@ De su respuesta, el servicio solo usa `MerchantID`. El modelo también lee `Mess
 > **Por validar.** El nombre real del servicio de llaves. El código solo da su URL (propiedad `qr.consumer.key.api`) y los textos de respuesta lo llaman *Core*. También falta saber qué sistema llama a este endpoint y en qué momento de la inscripción. Lo sabría el equipo dueño de QR Management.
 
 Deja en el log las cabeceras que envía al servicio de llaves, con la `X-API-Key`, y su respuesta. [RequestKeysConsumerHttp.java · 37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RequestKeysConsumerHttp.java#L37), [RequestKeysConsumerHttp.java · 67](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RequestKeysConsumerHttp.java#L67)
+
+### Qué fila actualiza
+
+Con el `MerchantID` en la mano, busca en `registry-index` las filas del comercio cuyo atributo `statusCode` sea `"04"` y que no tengan `description` o la tengan vacía. Si encuentra alguna, guarda el `MerchantID` en `description` de la primera; si no, no guarda nada y responde igual. [QrTraceRegisterRepositoryDynamodb.java · 47-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/QrTraceRegisterRepositoryDynamodb.java#L47-L76)
+
+El `"04"` es la constante del código de estado *QR registrado*, pero se compara con el atributo `statusCode`, no con `status`. Este servicio nunca escribe `"04"` en `statusCode`: lo deja vacío o, en el paso `05`, pone un código HTTP. Por eso, con las filas que escribe QR Management, la búsqueda no encuentra nada y el `MerchantID` no se guarda. [CommonConstant.java · 178](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L178), [RegisterQrHandler.java · 174-181](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L174-L181), [CommonConstant.java · 232-233](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L232-L233)
+
+> **Por validar.** Si otro sistema escribe en la tabla de inscripciones filas con `statusCode` `"04"`. Si ninguno lo hace, este endpoint nunca guarda la llave, aunque responda que sí. Se resolvería con el equipo dueño de QR Management o buscando esas filas en dev.
 
 ## Elementos
 

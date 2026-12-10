@@ -10,9 +10,13 @@ Arma el correo con el comprobante de una devolución y lo deja en la cola de not
 
 ## Entrada
 
+### Cabeceras
+
 | Nombre | Dónde | Qué es | Ejemplo |
 |---|---|---|---|
 | `idtoken` | Cabecera | JWT del usuario, cifrado con AES. De él salen el usuario y el comercio para buscar la caché. Obligatoria: si falta, Micronaut responde HTTP 400 | `<jwt cifrado>` |
+
+### Body
 
 | Campo | Tipo | Obligatorio | Qué es |
 |---|---|---|---|
@@ -56,6 +60,8 @@ idtoken: <jwt cifrado>
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). Cuando todo sale bien responde HTTP 200 **sin cuerpo**. Ese 200 dice que la notificación se intentó dejar en la cola, no que se envió: si falla el envío a la cola, el error solo queda en el log.
 
+### Respuestas
+
 | HTTP | `statusCode` | Cuándo ocurre |
 |---|---|---|
 | 200 | — | Armó la notificación. También si no pudo dejarla en la cola |
@@ -65,6 +71,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | 500 | — | `idtoken` no es un JWT, le falta `cognito:username` o `custom:commerce`, el usuario no está en la caché o falta `email` |
 
 [GiveBackTxEmailHandler.java · 66-99](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/GiveBackTxEmailHandler.java#L66-L99), [EnqueueNotificationService.java · 33-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/EnqueueNotificationService.java#L33-L42), [NotificationModel.java · 64-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/NotificationModel.java#L64-L72), [RequiredValueExceptionHandler.java · 29-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/RequiredValueExceptionHandler.java#L29-L39)
+
+### Ejemplos
 
 **Salida · lo que responde** sin conexión con la caché: HTTP 412.
 
@@ -76,6 +84,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 ```
 
 ## Cómo funciona
+
+### Secuencia
 
 ```mermaid
 sequenceDiagram
@@ -106,6 +116,8 @@ sequenceDiagram
 7. Si la cola falla, el servicio escribe el error en el log y sigue. [EnqueueNotificationService.java · 37-41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/EnqueueNotificationService.java#L37-L41)
 8. Responde HTTP 200 sin cuerpo: el método del controlador no devuelve nada. [GiveBackTxController.java · 65](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/GiveBackTxController.java#L65)
 
+### Flujo
+
 ```mermaid
 flowchart TD
   accTitle: Decisiones al enviar el correo de una devolución
@@ -127,6 +139,8 @@ flowchart TD
   LOG --> R200["HTTP 200 sin cuerpo"]
   I -->|Sí| R200
 ```
+
+### Mensaje a la cola de notificaciones
 
 El correo va a la dirección del body, sin compararla con la del usuario de la caché, y ese `email` también va en el campo `email` del mensaje. Los parámetros `#dale-phone` y `#dale-email` llevan los textos fijos `dalePhone` y `daleEmailWe`, no un teléfono ni un correo. [NotificationFactory.java · 50-53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/NotificationFactory.java#L50-L53), [NotificationFactory.java · 79](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/NotificationFactory.java#L79)
 

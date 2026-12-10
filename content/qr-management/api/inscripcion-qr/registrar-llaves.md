@@ -10,11 +10,15 @@ Busca la cuenta bancaria del comercio en un servicio de cuentas y le pide a un s
 
 ## Entrada
 
+### Cabeceras
+
 | Nombre | Dónde | Qué es | Ejemplo |
 |---|---|---|---|
 | `userAgent` | Cabecera, obligatoria | Navegador o cliente. Se envía como `User-Agent` al servicio de llaves | `Mozilla/5.0` |
 
 Sin la cabecera `userAgent`, Micronaut responde HTTP 400 sin llegar al controlador. [ValidateQrController.java · 80-85](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/ValidateQrController.java#L80-L85)
+
+### Body
 
 | Campo | Tipo | Obligatorio | Qué es |
 |---|---|---|---|
@@ -44,6 +48,8 @@ userAgent: Mozilla/5.0
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). El código HTTP de la respuesta es el mismo que va en `statusCode`. [ValidateQrController.java · 85-87](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/ValidateQrController.java#L85-L87)
 
+### Respuestas
+
 | HTTP | `statusCode` | Cuándo ocurre |
 |---|---|---|
 | 200 | `"200"` | El servicio de llaves respondió 200. `message`: `Ok` |
@@ -59,6 +65,8 @@ Un 201 del servicio de llaves no cuenta como éxito: la respuesta sale con HTTP 
 Si el servicio de cuentas responde un error HTTP (400 o mayor), no se detiene: sigue con una cuenta vacía y le pide la llave al servicio de llaves sin número, tipo ni banco de cuenta. [AccountCommerceConsumerHttp.java · 46-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AccountCommerceConsumerHttp.java#L46-L48), [AccountCommerceConsumerHttp.java · 76-81](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AccountCommerceConsumerHttp.java#L76-L81)
 
 > **Por validar.** Si ese comportamiento es el esperado. Por el código, un error del servicio de cuentas no se trata como *cuenta no encontrada*, a diferencia de un tiempo agotado. Lo sabría el equipo dueño de QR Management.
+
+### Ejemplos
 
 **Salida · lo que responde** cuando registró la llave:
 
@@ -88,6 +96,8 @@ Si el servicio de cuentas responde un error HTTP (400 o mayor), no se detiene: s
 ```
 
 ## Cómo funciona
+
+### Secuencia
 
 ```mermaid
 sequenceDiagram
@@ -119,6 +129,8 @@ sequenceDiagram
 6. Toma solo el código HTTP de la respuesta, sin leer su cuerpo. Si la llamada falla sin respuesta, usa 500. [GenerateKeysConsumerHttp.java · 63-74](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/GenerateKeysConsumerHttp.java#L63-L74)
 7. Responde ese código como HTTP y como `statusCode`, con `Ok` si fue 200 y con el mensaje de error si no. [RegisterAccountKeysHandler.java · 52-54](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterAccountKeysHandler.java#L52-L54), [ValidateQrController.java · 87](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/ValidateQrController.java#L87)
 
+### Flujo
+
 ```mermaid
 flowchart TD
   accTitle: Decisiones al registrar las llaves de la cuenta
@@ -140,6 +152,8 @@ flowchart TD
   H -->|"Sin respuesta"| R500["HTTP 500, Error registering account keys"]
   H -->|Otro| ROTRO["Ese HTTP, Error registering account keys"]
 ```
+
+### Llamada al servicio de llaves
 
 Lo que recibe el servicio de llaves:
 

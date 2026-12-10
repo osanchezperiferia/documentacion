@@ -6,7 +6,7 @@ summary: Cómo está ordenado el código de QR Management en anillos hexagonales
 
 Esta página muestra cómo está ordenado por dentro el código de QR Management: qué parte recibe el trabajo, qué parte tiene las reglas del negocio y qué parte habla con los demás sistemas. Sirve para saber dónde buscar o dónde poner un cambio sin mezclar esas partes.
 
-Vista de componentes, C4 nivel 3. El estilo de arquitectura y dónde no se cumple están en [Estilo de arquitectura](index.md#estilo-de-arquitectura).
+Vista de componentes, C4 nivel 3. El estilo de arquitectura está en [Estilo de arquitectura](index.md#estilo-de-arquitectura), y dónde no se cumple, en [Desviaciones del estilo](desviaciones.md).
 
 ## Estructura hexagonal
 
@@ -54,8 +54,8 @@ flowchart TB
 6. El servicio de dominio pide lo externo a través de un puerto, una interfaz del dominio. [RegisterBranchConsumer.java · 7-10](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/port/consumer/RegisterBranchConsumer.java#L7-L10)
 7. El servicio de dominio trabaja con los modelos del dominio. [RegisterBranchService.java · 3-5](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/RegisterBranchService.java#L3-L5), [RegisterBranchService.java · 18-20](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/RegisterBranchService.java#L18-L20)
 8. Un adaptador de infraestructura implementa el puerto: la dependencia apunta hacia el dominio. [RegisterBranchConsumerHttp.java · 33](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L33), [BranchProfileDynamoRepository.java · 21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L21)
-9. Algunos servicios y puertos del dominio importan clases de infraestructura, como las filas de DynamoDB. [QrTraceRegisterService.java · 13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/QrTraceRegisterService.java#L13). Todas están en [Dónde no la cumple](index.md#dónde-no-la-cumple).
-10. Seis factories leen propiedades de clases de infraestructura. [RegisterBranchHeadersFactory.java · 6](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/RegisterBranchHeadersFactory.java#L6). Ver [Dónde no la cumple](index.md#dónde-no-la-cumple).
+9. Algunos servicios y puertos del dominio importan clases de infraestructura, como las filas de DynamoDB. [QrTraceRegisterService.java · 13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/QrTraceRegisterService.java#L13). Todas están en [Desviaciones del estilo](desviaciones.md).
+10. Seis factories leen propiedades de clases de infraestructura. [RegisterBranchHeadersFactory.java · 6](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/RegisterBranchHeadersFactory.java#L6). Ver [Desviaciones del estilo](desviaciones.md).
 
 ## Cómo recorre una petición el código
 
@@ -117,6 +117,6 @@ flowchart TD
 | Servicio de dominio | Dominio | `domain/service` | Lógica de negocio, como validar la entrada. No todos los casos de uso pasan por esta capa |
 | Puerto | Dominio | `domain/port` | Interfaz con la que el código habla con lo externo, sin depender de cómo se implementa |
 | Adaptador | Infraestructura | `infraestructure/adapter` | Implementa los puertos: los clientes HTTP de servicios externos, el acceso a las tablas de DynamoDB y a Redis, el descifrado de tokens y el envío de notificaciones a la cola de SQS |
-| Manejador de excepciones | Aplicación (traduce a HTTP: ver [Dónde no la cumple](index.md#dónde-no-la-cumple)) | `application/handler/exception` | Convierte un error en la respuesta HTTP que recibe el cliente. Hay uno por tipo de error, y cada página de endpoint dice en su Salida qué respuestas producen |
+| Manejador de excepciones | Aplicación (traduce a HTTP: ver [Desviaciones del estilo](desviaciones.md)) | `application/handler/exception` | Convierte un error en la respuesta HTTP que recibe el cliente. Hay uno por tipo de error, y cada página de endpoint dice en su Salida qué respuestas producen |
 
 El detalle de cada endpoint por capa está en la tabla Elementos de su página.

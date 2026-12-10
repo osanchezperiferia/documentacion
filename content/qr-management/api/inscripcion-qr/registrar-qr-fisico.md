@@ -10,6 +10,8 @@ Registra el QR físico de un comercio en un servicio externo. Saca el comercio, 
 
 ## Entrada
 
+### Cabeceras
+
 Las cuatro cabeceras son obligatorias: si falta alguna, Micronaut responde HTTP 400 sin llegar al controlador. [RegisterQrPhysicalController.java · 56-65](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/RegisterQrPhysicalController.java#L56-L65)
 
 | Nombre | Dónde | Qué es | Ejemplo |
@@ -18,6 +20,8 @@ Las cuatro cabeceras son obligatorias: si falta alguna, Micronaut responde HTTP 
 | `accounttoken` | Cabecera | JWT con la cuenta del comercio. De él sale el banco | `<jwt>` |
 | `idtoken` | Cabecera | JWT del usuario, cifrado con AES. De él salen el comercio, el documento y el usuario | `<jwt cifrado>` |
 | `sessionid` | Cabecera | Sesión del usuario. Se pasa al modelo de la fila, pero la tabla no la guarda | `SES-001` |
+
+### Body
 
 | Campo | Tipo | Obligatorio | Qué es |
 |---|---|---|---|
@@ -53,6 +57,8 @@ sessionid: SES-001
 
 Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). El resultado va en `codeResponse`, que no es el código HTTP de la respuesta. Ojo: el éxito es `"340"`, y `"201"` significa que la llamada falló.
 
+### Respuestas
+
 | HTTP | `codeResponse` / `statusCode` | Cuándo ocurre |
 |---|---|---|
 | 200 | `codeResponse` `"340"` | El servicio externo respondió 200. `description`: el `Reason` que devolvió |
@@ -63,6 +69,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | 500 | — | Un token no se pudo leer, le falta un dato, o el comercio no está en la caché. También si falla la escritura de la fila después de registrar el QR |
 
 [AthRegisterQrPhysicalConsumerHttp.java · 71-106](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AthRegisterQrPhysicalConsumerHttp.java#L71-L106), [CommonConstant.java · 54](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L54), [CommonConstant.java · 164](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L164), [CipherExceptionHandler.java · 29-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/CipherExceptionHandler.java#L29-L39), [RedisExceptionHandler.java · 29-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/RedisExceptionHandler.java#L29-L38), [CommonState.java · 17-19](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/exception/CommonState.java#L17-L19)
+
+### Ejemplos
 
 **Salida · lo que responde** cuando registró el QR. La descripción es de ejemplo:
 
@@ -92,6 +100,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 ```
 
 ## Cómo funciona
+
+### Secuencia
 
 ```mermaid
 sequenceDiagram
@@ -125,6 +135,8 @@ sequenceDiagram
 7. Solo con `"340"`, escribe una fila nueva en la tabla de inscripciones con el código `19`, `stateQrPhysical` `"true"` y el comercio del token. [RegisterQrPhysicalHandler.java · 122-146](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrPhysicalHandler.java#L122-L146), [RegisterQrPhysicalHandler.java · 154-164](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrPhysicalHandler.java#L154-L164)
 8. Responde HTTP 200 con `codeResponse` y `description`. [RegisterQrPhysicalHandler.java · 148-151](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrPhysicalHandler.java#L148-L151)
 
+### Flujo
+
 ```mermaid
 flowchart TD
   accTitle: Decisiones al registrar el QR físico
@@ -151,6 +163,8 @@ flowchart TD
 Al escribir la fila también lee del token el tipo de documento, el `nickname` y el `sub`. Si falta alguno, la petición termina en HTTP 500 aunque el QR ya quedó registrado en el servicio externo, y no queda la fila `19`. [RegisterQrPhysicalHandler.java · 123-140](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrPhysicalHandler.java#L123-L140)
 
 El banco se traduce así: `BBOG` → `0001`, `BPOP` → `0002`, `BOCC` → `0023`, `BAVV` → `0052` y `DALE` → `0097`. Cualquier otro valor deja el banco vacío. [CommonOperation.java · 50-65](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/validation/CommonOperation.java#L50-L65), [CommonConstant.java · 211-220](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L211-L220)
+
+### Llamada al servicio de QR físico
 
 Lo que recibe el servicio de QR físico:
 
