@@ -20,9 +20,12 @@ content/<id>/
 │   └── <grupo>/
 │       ├── index.md      página del grupo
 │       └── <endpoint>.md una página por endpoint
-└── procesos/
-    ├── index.md          procesos asíncronos
-    └── <proceso>.md      una página por proceso
+├── procesos/
+│   ├── index.md          procesos asíncronos
+│   └── <proceso>.md      una página por proceso
+└── operacion/
+    ├── index.md          Operación
+    └── configuracion.md  Configuración
 ```
 
 ## API o proceso asíncrono
@@ -52,7 +55,7 @@ Llena también la ficha (`repo`, `branch`, `commit`, `updated`, `status`): el co
 
 - **Qué es el servicio**: un párrafo con lo que hace.
 - **Qué cubre la documentación**: qué partes están documentadas y de qué rama y commit salen.
-- **Tabla de secciones**: `Sección | Contenido`, con un enlace a cada una, en este orden: Arquitectura, API y Procesos asíncronos.
+- **Tabla de secciones**: `Sección | Contenido`, con un enlace a cada una, en este orden: Arquitectura, API, Procesos asíncronos y Operación.
 
 ## Arquitectura (`arquitectura/`)
 
@@ -112,6 +115,21 @@ Título, línea inicial y la ruta en código: `` `POST /v1/...` ``. Después, cu
   - **Dónde se guarda el estado**: tablas, claves e índices.
   - **Elementos**: tabla `Elemento | Qué es | Evidencia` con listener, handler, servicios, clientes externos, tablas y colas a las que publica.
   - Al final, una línea que enlaza al endpoint que consulta el estado.
+
+## Operación (`operacion/`)
+
+Cómo se configura, se despliega, se prueba y se protege el servicio, y qué riesgos tiene. En `manifest.json` va al final, después de `procesos`, con `"sections": { "operacion": { "title": "Operación" } }`, y el inicio del proyecto tiene su fila enlazada a `operacion/index.md`.
+
+- **`index.md`** (title "Operación"): una o dos líneas sin jerga con lo que cubre la sección y tabla `Página | Qué responde`, con una fila por página que exista.
+- **`configuracion.md`** (title "Configuración"): el primer párrafo explica, sin jerga, qué es la configuración y por qué importa. Luego estos `##`, en este orden:
+  - **Cómo se carga**: qué archivos lee el servicio al arrancar, cuándo se activa cada uno y cómo trae los parámetros externos (por ejemplo, Parameter Store). Dos `###`: **Secuencia**, diagrama de secuencia con `autonumber` y `accTitle` del arranque (servicio, archivos del repositorio, variables de entorno, almacén de parámetros, servicio listo) y su **Paso a paso del diagrama**; y **Flujo**, `flowchart TD` con `accTitle` de qué valor gana cuando una propiedad está en más de un lugar. El orden de precedencia sale del código o de la versión del framework que usa el repositorio; si no se puede comprobar, va un Por validar.
+  - **Archivos de configuración**: tabla `Archivo | Cuándo se usa | Qué configura | Evidencia` con cada archivo de configuración del repositorio, incluidos los de logs y los de pruebas.
+  - **Variables de entorno**: tabla `Variable | Para qué sirve | Dónde se define | Evidencia`, solo con nombres.
+  - **Propiedades**: tablas `Propiedad | Para qué sirve | Origen | Evidencia`, con un `###` por tema: Servidor y aplicación, AWS, Clientes HTTP, Seguridad y cifrado, Servicios externos y Otras. Origen dice si sale de un archivo del repositorio, del almacén de parámetros o de una variable de entorno. Si ningún código lee una propiedad, se dice en Para qué sirve. Servicios externos es una sola línea que enlaza a Integraciones, y las tablas y la caché enlazan a Datos: no se repiten.
+  - **Correr en local**: lo que el código exige para arrancar fuera de un ambiente (entorno o perfil, variables, accesos) y el comando para iniciar, tomado del README, del archivo de build o de los scripts. Lo que el repositorio no explica va en un Por validar.
+  - **Inconsistencias**: tabla `Inconsistencia | Por qué importa | Evidencia`, solo de configuración y comprobables en el código. Las de despliegue van en su propia página.
+  - **Elementos**: tabla `Elemento | Qué es | Evidencia` con las clases que cargan la configuración.
+- **Regla de valores**: nunca se copian valores de ambientes, URLs, ARN, cuentas, claves ni secretos. De cada parámetro van su nombre, para qué sirve y de dónde sale. Un valor por defecto del repositorio solo se muestra si no es una URL, un secreto ni algo propio de un ambiente (por ejemplo, un tiempo de espera o un puerto).
 
 ## Reglas de estilo
 

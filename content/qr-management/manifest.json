@@ -45,7 +45,9 @@
     "api/usuario-aval/consultar-usuario": { "order": 30 },
     "procesos": { "order": 31 },
     "procesos/inscripcion-qr": { "order": 32 },
-    "procesos/devolucion-qr": { "order": 33 }
+    "procesos/devolucion-qr": { "order": 33 },
+    "operacion": { "order": 34 },
+    "operacion/configuracion": { "order": 35 }
   },
   "sections": {
     "api": {
@@ -71,6 +73,9 @@
     },
     "procesos": {
       "title": "Procesos asíncronos"
+    },
+    "operacion": {
+      "title": "Operación"
     }
   }
 }
