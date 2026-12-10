@@ -59,8 +59,6 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 
 `message` lleva la información adicional (`AdditionalInformation`) que devolvió Core Rieles, con sus nombres en mayúscula inicial: `EnrollmentId`, `MerchantID`, `MerchantId`, `X-Request-ID`, `Camera`, `TagAval`, `Channel`, `StatusDesc`, `OriginBank`, `NameEnterprise`, `DocumentType`, `DocumentNumber` y `KeyInfo`, una lista de llaves con `KeyType`, `KeyId`, `KeyStatus`, `KeyModDate`, `KeyCreateDate` y `KeyLockDate`. Los que no vengan no aparecen. [AdditionalInformationDto.java · 17-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/response/generalresponse/AdditionalInformationDto.java#L17-L57), [KeyInfoDto.java · 15-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/response/generalresponse/KeyInfoDto.java#L15-L34)
 
-> **Por validar.** Qué significan `CG04` y `CG05`, y las cámaras `GOU` y `ENT`. El código solo los compara; lo sabría el equipo dueño de Core Rieles o de QR Management.
-
 ### Ejemplos
 
 **Salida · lo que responde** cuando el comercio puede seguir. Los valores son de ejemplo:
@@ -161,6 +159,9 @@ Todos los resultados salen con HTTP 200. Si a la respuesta de 200 o 206 le falta
 
 ### Llamada a Core Rieles
 
+- **Método y URL:** `GET` a la URL de la propiedad `qr.merchant.configUrl`, sin ruta ni parámetros agregados y sin body. [QrRielesParamStore.java · 11-12](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/parameter/QrRielesParamStore.java#L11-L12), [ValidateMerchantConsumerHttp.java · 75-82](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/ValidateMerchantConsumerHttp.java#L75-L82)
+- **Qué lee de la respuesta:** el código HTTP y, de `MsgRsHdr.Status.AdditionalStatus`, `ServerStatusCode` y `AdditionalInformation`, con `Camera`. Con esos datos decide el `code` según la tabla de [Respuestas](#respuestas). [ValidateMerchantConsumerHttp.java · 84-123](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/ValidateMerchantConsumerHttp.java#L84-L123)
+
 Lo que recibe Core Rieles:
 
 | Cabecera | Origen |
@@ -183,8 +184,6 @@ Lo que recibe Core Rieles:
 | `X-Directory-Sync` | Body: `directorySync` |
 
 [ValidateQrHeadersFactory.java · 47-80](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/ValidateQrHeadersFactory.java#L47-L80)
-
-> **Por validar.** Qué es Core Rieles. El código solo da su URL, en la propiedad `qr.merchant.configUrl`, y lo nombra en sus mensajes de log. Lo sabría el equipo dueño de QR Management.
 
 ## Elementos
 

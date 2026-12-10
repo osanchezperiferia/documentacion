@@ -29,8 +29,6 @@ Guarda un error de QR en la tabla de soporte. El código y la descripción del e
 
 El código no valida ningún campo: los copia tal cual a la fila. [QRErrorData.java · 15-26](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/data/QRErrorData.java#L15-L26), [QRErrorFactory.java · 20-31](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/QRErrorFactory.java#L20-L31)
 
-> **Por validar.** Qué valores usa el portal en `activityType` y `errorCode`. El código no los restringe. Se resolvería con el equipo del portal.
-
 **Entrada · lo que recibe**
 
 ```

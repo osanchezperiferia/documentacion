@@ -64,8 +64,6 @@ Un 201 del servicio de llaves no cuenta como éxito: la respuesta sale con HTTP 
 
 Si el servicio de cuentas responde un error HTTP (400 o mayor), no se detiene: sigue con una cuenta vacía y le pide la llave al servicio de llaves sin número, tipo ni banco de cuenta. [AccountCommerceConsumerHttp.java · 46-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AccountCommerceConsumerHttp.java#L46-L48), [AccountCommerceConsumerHttp.java · 76-81](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AccountCommerceConsumerHttp.java#L76-L81)
 
-> **Por validar.** Si ese comportamiento es el esperado. Por el código, un error del servicio de cuentas no se trata como *cuenta no encontrada*, a diferencia de un tiempo agotado. Lo sabría el equipo dueño de QR Management.
-
 ### Ejemplos
 
 **Salida · lo que responde** cuando registró la llave:
@@ -153,7 +151,16 @@ flowchart TD
   H -->|Otro| ROTRO["Ese HTTP, Error registering account keys"]
 ```
 
+### Llamada al servicio de cuentas
+
+- **Método y URL:** `GET` a la URL de la propiedad `api.account.commerce`, sin ruta ni parámetros agregados y sin body. [QrRielesParamStore.java · 47-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/parameter/QrRielesParamStore.java#L47-L48), [AccountCommerceConsumerHttp.java · 58-63](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AccountCommerceConsumerHttp.java#L58-L63)
+- **Cabeceras:** una sola, `ID`, con el `commerceId` del body. [RegisterAccountKeysHandler.java · 38-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterAccountKeysHandler.java#L38-L40)
+- **Qué lee de la respuesta:** el JSON con `accountType`, `accountNumber` y `accountBank`, que van al body de la llamada al servicio de llaves. Con un error HTTP usa una cuenta vacía y sigue; con cualquier otro fallo no hay cuenta y responde HTTP 412. [AccountBody.java · 10-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/AccountBody.java#L10-L13), [AccountCommerceConsumerHttp.java · 69-81](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AccountCommerceConsumerHttp.java#L69-L81), [RegisterAccountKeysHandler.java · 42-44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterAccountKeysHandler.java#L42-L44)
+
 ### Llamada al servicio de llaves
+
+- **Método y URL:** `POST` a la URL de la propiedad `qr.resgister.keys`, sin ruta ni parámetros agregados. [QrRielesParamStore.java · 50-51](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/parameter/QrRielesParamStore.java#L50-L51), [GenerateKeysConsumerHttp.java · 52-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/GenerateKeysConsumerHttp.java#L52-L57)
+- **Qué lee de la respuesta:** solo el código HTTP, sin leer el cuerpo; sin respuesta usa 500. Ese código es el de la respuesta del endpoint. [GenerateKeysConsumerHttp.java · 63-74](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/GenerateKeysConsumerHttp.java#L63-L74), [RegisterAccountKeysHandler.java · 51-54](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterAccountKeysHandler.java#L51-L54)
 
 Lo que recibe el servicio de llaves:
 
@@ -181,8 +188,6 @@ Lo que recibe el servicio de llaves:
 ```
 
 `accountNumber`, `accountType` y `bankId` salen de la cuenta que devolvió el servicio de cuentas (`bankId` es su `accountBank`); `emailContact`, del body. [GenerateKeyRequestBody.java · 12-17](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/GenerateKeyRequestBody.java#L12-L17), [RegisterAccountKeysHandler.java · 57-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterAccountKeysHandler.java#L57-L64)
-
-> **Por validar.** Qué son el servicio de cuentas y el servicio de llaves. El código solo da sus URL, en las propiedades `api.account.commerce` y `qr.resgister.keys`. Lo sabría el equipo dueño de QR Management.
 
 ## Elementos
 

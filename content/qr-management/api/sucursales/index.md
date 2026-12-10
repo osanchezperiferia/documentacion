@@ -12,8 +12,6 @@ Una sucursal es una sede de un comercio, con nombre, dirección, ciudad, cuenta 
 
 Toda sucursal se guarda con estado `ACTIVE`. Ningún endpoint cambia ese estado ni borra sucursales. [BranchProfileBodyFactory.java · 34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/BranchProfileBodyFactory.java#L34)
 
-> **Por validar.** El nombre real del servicio de registro de sucursales. El código solo da su URL (propiedad `qr.branch.register.api`) y lee su respuesta con el modelo `RielesGeneralResponse`; lo sabría el equipo dueño de QR Management.
-
 ## Endpoints
 
 Los cinco están bajo `/v1/qr/branch-office`.
@@ -25,8 +23,6 @@ Los cinco están bajo `/v1/qr/branch-office`.
 | GET | `/v1/qr/branch-office/commerce/{commerceId}` | Lista las sucursales de un comercio, con un resumen de cada una | [Listar sucursales de un comercio](listar-por-comercio.md) |
 | POST | `/v1/qr/branch-office/{merchantId}/name` | Cambia el nombre de una sucursal | [Actualizar nombre de sucursal](actualizar-nombre.md) |
 | POST | `/v1/qr/branch-office/{merchantId}/account` | Cambia la cuenta bancaria de una sucursal | [Actualizar cuenta de sucursal](actualizar-cuenta.md) |
-
-Qué sistema llama a estos endpoints está por validar en [Con quién se comunica](../../arquitectura/contexto.md#diagrama).
 
 ## Dónde se guarda
 

@@ -4,7 +4,7 @@ summary: Arma dos notificaciones sobre un error de QR, una a soporte y al usuari
 ---
 # Enviar correo de error de QR
 
-Arma el correo que reporta un error de QR y lo deja en la cola de notificaciones de SQS, **dos veces**: una para soporte y el usuario, y otra solo para el usuario. El correo no lo envía QR Management: lo envía quien lea esa cola. El correo y el teléfono del usuario llegan cifrados con RSA en el body; el documento sale de la caché, con la llave que se arma desde el token `idtoken`.
+Arma el correo que reporta un error de QR y lo deja en la cola de notificaciones de SQS, **dos veces**: una para soporte y el usuario, y otra solo para el usuario. QR Management no envía el correo: solo deja los mensajes en la cola. El correo y el teléfono del usuario llegan cifrados con RSA en el body; el documento sale de la caché, con la llave que se arma desde el token `idtoken`.
 
 `POST /v1/qr/error/email`
 
@@ -40,7 +40,7 @@ Cada `type` se traduce a un texto para el parámetro `type` del correo:
 
 [QrEmailTypeEnum.java · 13-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/enums/QrEmailTypeEnum.java#L13-L34)
 
-> **Por validar.** Si el portal envía `ERROR_TYPE` fuera de pruebas (su texto es `Error Mapeo en Test`) y con qué llave pública cifra `emailUser` y `phoneUser`. El servicio los descifra con la llave privada de `cipher.rsa.private-key`, que lee `RSADecryptionService` de la librería de cifrado. Lo sabría el equipo del portal.
+El servicio descifra `emailUser` y `phoneUser` con la llave privada de `cipher.rsa.private-key`, que lee `RSADecryptionService` de la librería de cifrado.
 
 **Entrada · lo que recibe**
 
@@ -146,7 +146,10 @@ flowchart TD
 
 ### Mensaje a la cola de notificaciones
 
-El usuario aparece en las dos notificaciones, así que, si quien lee la cola envía las dos, recibe el mismo correo dos veces.
+- **Cola:** la de la propiedad `aws.sqs.notification-queue`, que `application.yml` fija en `dale-link-sqs-notification`. [JmsNotificationProducer.java · 27](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/email/JmsNotificationProducer.java#L27), [application.yml · 29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L29)
+- **Para qué:** pedir el envío de un correo con la plantilla y los parámetros del mensaje.
+
+El usuario va como destinatario en los dos mensajes.
 
 Los parámetros del correo:
 

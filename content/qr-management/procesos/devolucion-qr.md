@@ -8,6 +8,8 @@ Una devolución es el reverso de un pago con QR que hace el comercio. El servici
 
 ## Entrada
 
+La cola es la de la propiedad `aws.sqs.qr-devolution-queue`, que `application.yml` fija en `dale-portal-sqs-cancellations-qr`. [application.yml · 28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L28)
+
 El listener recibe cada mensaje de la cola como un `QRGiveBackData` y pasa por alto los campos que no conoce. [GiveBackQrListener.java · 38-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/queue/GiveBackQrListener.java#L38-L42), [QRGiveBackData.java · 19-54](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/data/QRGiveBackData.java#L19-L54)
 
 | Campo | Tipo | Qué es |
@@ -70,8 +72,6 @@ El listener recibe cada mensaje de la cola como un `QRGiveBackData` y pasa por a
   "payerLastName": "Doe"
 }
 ```
-
-> **Por validar.** Quién deja el mensaje en la cola. El código del servicio no lo dice. Lo sabría el equipo dueño de QR Management.
 
 ## Cómo funciona
 
@@ -136,6 +136,158 @@ flowchart TD
 
 Cualquier otro fallo después de obtener la cuenta, como armar el body o las cabeceras antes del `02`, también termina en un `04` sin descripción. [GiveBackQrHandler.java · 193-248](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/GiveBackQrHandler.java#L193-L248)
 
+### Llamada al servicio de selección de cuenta
+
+Pide la cuenta de pago del comercio después del `01`.
+
+- **Método y URL:** `GET` a la URL de la propiedad `qr.account-selection.consumers.api`, con el parámetro de consulta `product=QR` que agrega el código. [AccountSelectionConsumerHttp.java · 57-58](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/portal/AccountSelectionConsumerHttp.java#L57-L58), [AccountSelectionConsumerHttp.java · 67-82](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/portal/AccountSelectionConsumerHttp.java#L67-L82), [AccountSelectionConsumerHttp.java · 123-125](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/portal/AccountSelectionConsumerHttp.java#L123-L125)
+
+| Cabecera | Origen |
+|---|---|
+| `Application` | Configuración: `qr.account-selection.consumers.application` |
+| `idtoken` | Mensaje: `idtoken` |
+| `Authorization` | Mensaje: `Bearer ` seguido de `accessToken` |
+
+[SelectAccountRequestFactory.java · 19-25](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/SelectAccountRequestFactory.java#L19-L25), [AccountSelectionConsumerHttp.java · 73-75](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/portal/AccountSelectionConsumerHttp.java#L73-L75)
+
+No lleva cuerpo.
+
+**Qué lee de la respuesta:** con 401 o con un código distinto de 200, falla; también si el cuerpo contiene `4004`. Si no, toma `data.token`, un JWT que decodifica con la clave de `qr.account-selection.jwt-hash`, y saca `accountNumber`, `accountType` y `accountBank`. Un fallo aquí detiene la devolución en `01`. [AccountSelectionConsumerHttp.java · 84-121](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/portal/AccountSelectionConsumerHttp.java#L84-L121), [AccountSelectionConsumerHttp.java · 127-135](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/portal/AccountSelectionConsumerHttp.java#L127-L135), [AccountSelectionResponse.java · 20-33](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/response/AccountSelectionResponse.java#L20-L33), [PaymentAccountResponseDto.java · 18-21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/payment/account/PaymentAccountResponseDto.java#L18-L21)
+
+### Llamada al servicio de devoluciones
+
+Envía la devolución después del `02`. La clase lleva ATH en su nombre (`AthGiveBackQrConsumerHttp`) y usa el cliente con certificado de la librería interna de ATH.
+
+- **Método y URL:** `PUT` a la URL de la propiedad `qr.give-back.consumers.api`, sin ruta ni parámetros agregados. El cliente HTTP con certificado lo da la librería de ATH con la propiedad `qr.dale-runway`. [AthGiveBackQrConsumerHttp.java · 44-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AthGiveBackQrConsumerHttp.java#L44-L48), [AthGiveBackQrConsumerHttp.java · 63-77](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AthGiveBackQrConsumerHttp.java#L63-L77), [AthGiveBackQrConsumerHttp.java · 106-120](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AthGiveBackQrConsumerHttp.java#L106-L120), [AthTokenManager.java · 44-50](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/lib/token/AthTokenManager.java#L44-L50)
+
+| Cabecera | Origen |
+|---|---|
+| `Content-Type` | Fijo: `application/json` |
+| `X-RqUID` | Generado: la hora actual en milisegundos desde 1970 |
+| `X-Channel` | Fijo: `GOU` |
+| `X-CompanyId` | Cuenta de pago: `accountBank` traducido a código (`BBOG` `0001`, `BPOP` `0002`, `BOCC` `0023`, `BAVV` `0052`, `DALE` `0097`). Otro valor hace fallar la devolución |
+| `X-GovIssueIdentType` | Mensaje: `payerDocumentType` |
+| `X-IdentSerialNum` | Mensaje: `payerDocumentId` |
+| `X-IPAddr` | Caché del usuario: `ipAddress` |
+| `X-SessKey` | Fijo: `0` |
+| `X-Language` | Fijo: `es_CO` |
+| `X-Version` | Fijo: `1.0.0` |
+| `X-FirstName` | Mensaje: `payerFirstName` |
+| `X-LastName` | Mensaje: `payerLastName` |
+| `X-KeyAcctId` | Fijo: `0` |
+| `X-CustLoginId` | Caché del usuario: `userId` desde la tercera letra |
+| `X-CustIdentType` | Caché del comercio: tipo de documento, en mayúsculas |
+| `X-CustIdentNum` | Caché del comercio: número de documento |
+| `X-Name` | Fijo: `GOU` |
+| `X-IBM-Client-Id` | Configuración: `qr.registration.client-id` |
+| `X-LegalName` | Mensaje: `purchaseDescription` |
+| `X-API-Key` | Configuración: `qr.apikeycore` |
+| `X-NextDt` | Generado: fecha actual, `yyyy-MM-dd'T'HH:mm:ss.SSSSSS` |
+| `Authorization` | Generado: el tipo y el token que da la librería de ATH con la propiedad `qr.dale-runway` |
+
+[QRGiveBackRequestHeadersFactory.java · 36-98](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/QRGiveBackRequestHeadersFactory.java#L36-L98), [BankType.java · 11-32](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/enums/BankType.java#L11-L32), [CommonConstant.java · 118-139](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L118-L139), [CommonConstant.java · 234-237](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L234-L237), [AthTokenManager.java · 28-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/lib/token/AthTokenManager.java#L28-L36)
+
+| Campo | Origen |
+|---|---|
+| `FormInformationDetail` | `PayeeType` fijo `1`; `MsgPayeeInst`, `MsgPayeeProg` y `PayeeDetail` (`purchaseDescription`) del mensaje |
+| `ActualizeStatus.UpdateStatus` | Fijo: `true` |
+| `DepAcctIdFrom.DepAcctId` | Cuenta de pago: `AcctId`, `AcctType` y `BankInfo.BankId` (el código del banco), con `BankInfo.BranchId` fijo `1`. Sin número o sin tipo de cuenta, la devolución falla |
+| `CurAmt` | Mensaje: `Amt` es `amount` y `CurCode`, `curCode` |
+| `FiduciaryInfo` | Mensaje: `TerminalId`, `ClientTransactionId` y `CodOperation` |
+| `PersonInfo.ContactInfo` | Mensaje: `PhoneNum.Phone`, `phoneClient` como número, con `PhoneType` vacío; `EmailAddr`, `emailClient` |
+| `Memo` | Fijo: `DEVOLUCION QR COMERCIOS` |
+
+[QRGiveBackRequestBodyFactory.java · 37-90](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/QRGiveBackRequestBodyFactory.java#L37-L90), [GiveBackRequestBody.java · 17-25](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/request/giveback/GiveBackRequestBody.java#L17-L25), [CommonConstant.java · 225](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L225)
+
+**Estructura · lo que envía.** Lo convierte a JSON con Gson, que omite los campos nulos. Los valores son de ejemplo:
+
+```json
+{
+  "FormInformationDetail": {
+    "PayeeType": 1,
+    "MsgPayeeInst": "Payee instruction",
+    "MsgPayeeProg": "Payee program",
+    "PayeeDetail": "Purchase description"
+  },
+  "ActualizeStatus": {
+    "UpdateStatus": true
+  },
+  "DepAcctIdFrom": {
+    "DepAcctId": {
+      "AcctId": "123456789",
+      "AcctType": "CAHO",
+      "BankInfo": {
+        "BankId": "0023",
+        "BranchId": "1"
+      }
+    }
+  },
+  "CurAmt": {
+    "Amt": 50000,
+    "CurCode": "COP"
+  },
+  "FiduciaryInfo": {
+    "TerminalId": "Terminal1",
+    "ClientTransactionId": "Transaction1",
+    "CodOperation": "OpCode"
+  },
+  "PersonInfo": {
+    "ContactInfo": {
+      "EmailAddr": "cliente@ejemplo.com",
+      "PhoneNum": {
+        "PhoneType": "",
+        "Phone": 3000000000
+      }
+    }
+  },
+  "Memo": "DEVOLUCION QR COMERCIOS"
+}
+```
+
+**Qué lee de la respuesta:** el código HTTP. Con 202, la devolución quedó hecha y escribe `03`. Con otro código, lee `MsgRsHdr.Status.StatusCode` y usa ese JSON como mensaje de error del `04`. Si la llamada falla por red o el JSON no se lee, el mensaje es `RESPONSE_EXTERNAL_SERVICE_QR_RETURN_ERROR`. [AthGiveBackQrConsumerHttp.java · 69-90](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AthGiveBackQrConsumerHttp.java#L69-L90), [RetrieveTxDto.java · 7-12](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/dto/retrievetx/RetrieveTxDto.java#L7-L12), [CommonConstant.java · 55](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L55), [GiveBackQrHandler.java · 215-242](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/GiveBackQrHandler.java#L215-L242)
+
+### Publicación en AppSync
+
+Después del `01`, el `02` y el primer `03` o `04`, publica el estado con la mutación `setTransactionReversingStatus`.
+
+- **Método y URL:** `POST` a la URL de la propiedad `aws.appsync.subscription.host` más la de `aws.appsync.uri-graphql`, que `application.yml` fija en `/graphql`. [QrSubMutationParamStore.java · 21-28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/parameter/QrSubMutationParamStore.java#L21-L28), [application.yml · 30-31](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L30-L31), [SubQrGiveBackStatusConsumerHttp.java · 55-62](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/appsync/SubQrGiveBackStatusConsumerHttp.java#L55-L62)
+
+| Cabecera | Origen |
+|---|---|
+| `x-api-key` | Configuración: `aws.appsync.subscription.api-key` |
+
+El código no pone otra cabecera: el cuerpo va como texto, sin `Content-Type` propio.
+
+| Campo | Origen |
+|---|---|
+| `operationName` | Fijo: `setTransactionReversingStatus` |
+| `query` | La mutación, armada con el nombre y el tipo de entrada `InputTransactionReversingStatus` |
+| `variables.id` | Mensaje: `idMachine` |
+| `variables.sub` | Mensaje: `sub` |
+| `variables.input.transactionReversingStatus` | El código de estado del paso |
+| `variables.input.errorDetailRevQR` | Vacío, salvo en el `04`, que lleva el mensaje de error |
+
+[GiveBackQrHandler.java · 166-176](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/GiveBackQrHandler.java#L166-L176), [GiveBackQrHandler.java · 262-270](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/GiveBackQrHandler.java#L262-L270), [SubQrGiveBackStatusConsumerHttp.java · 76-112](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/appsync/SubQrGiveBackStatusConsumerHttp.java#L76-L112), [CommonConstant.java · 196-199](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L196-L199)
+
+**Estructura · lo que envía.** Lo convierte a JSON con Gson, que omite los campos nulos:
+
+```json
+{
+  "operationName": "setTransactionReversingStatus",
+  "query": "mutation setTransactionReversingStatus($id: ID!, $sub: String!, $input: InputTransactionReversingStatus!) {setTransactionReversingStatus    (id: $id, sub: $sub, input: $input) {        id sub        states {            auth {                isValidUser status transactionReversingStatus errorDetailRevQR            }        }    }}",
+  "variables": {
+    "id": "<id de sesión>",
+    "sub": "<sub del usuario>",
+    "input": {
+      "transactionReversingStatus": "02",
+      "errorDetailRevQR": ""
+    }
+  }
+}
+```
+
+**Qué lee de la respuesta:** nada; cierra la respuesta sin leerla. Si falla publicar el `01`, la devolución se detiene en `01`; si falla después, lo atrapa el bloque que escribe el `04` sin descripción. [SubQrGiveBackStatusConsumerHttp.java · 63-74](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/appsync/SubQrGiveBackStatusConsumerHttp.java#L63-L74), [GiveBackQrHandler.java · 243-248](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/GiveBackQrHandler.java#L243-L248)
+
 ## Códigos de estado
 
 | `status` | Qué significa | Evidencia |
@@ -160,7 +312,7 @@ Cada paso escribe una fila nueva en una tabla de DynamoDB, sin cambiar las anter
 
 El servicio escribe `clientTransactionId` siempre nulo o vacío: lo crea nulo y lo pone vacío antes del `03`. [GiveBackQrHandler.java · 161](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/GiveBackQrHandler.java#L161), [GiveBackQrHandler.java · 234](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/GiveBackQrHandler.java#L234)
 
-> **Por validar.** Que `transaction-index` proyecte todos los atributos que lee la consulta. La consulta lee las filas del índice, no de la tabla, y sin ellos la respuesta saldría incompleta. Lo sabría el equipo dueño de QR Management, o se ve en la definición del índice en DynamoDB de dev.
+> **Por validar.** Que `transaction-index` proyecte todos los atributos que lee la consulta.
 
 ## Elementos
 
@@ -170,6 +322,9 @@ El servicio escribe `clientTransactionId` siempre nulo o vacío: lo crea nulo y 
 | Handler | Ejecuta la devolución paso a paso y escribe el código de cada paso | [GiveBackQrHandler.java · 153-249](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/GiveBackQrHandler.java#L153-L249) |
 | Cachés y cuenta de pago | Lee la caché del usuario y la del comercio, y busca la cuenta de pago | [GiveBackQrHandler.java · 178-192](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/GiveBackQrHandler.java#L178-L192) |
 | Servicio externo de devoluciones | Recibe la devolución después del `02` | [GiveBackQrHandler.java · 206-217](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/GiveBackQrHandler.java#L206-L217) |
+| Cliente del servicio de selección de cuenta | Pide la cuenta de pago. Ver [Llamada al servicio de selección de cuenta](#llamada-al-servicio-de-selección-de-cuenta) | [AccountSelectionConsumerHttp.java · 67-135](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/portal/AccountSelectionConsumerHttp.java#L67-L135) |
+| Cliente del servicio de devoluciones | Envía la devolución con el certificado de la librería de ATH. Ver [Llamada al servicio de devoluciones](#llamada-al-servicio-de-devoluciones) | [AthGiveBackQrConsumerHttp.java · 69-120](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AthGiveBackQrConsumerHttp.java#L69-L120) |
+| Cliente de AppSync | Publica el estado de cada paso. Ver [Publicación en AppSync](#publicación-en-appsync) | [SubQrGiveBackStatusConsumerHttp.java · 45-112](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/appsync/SubQrGiveBackStatusConsumerHttp.java#L45-L112) |
 | Servicio de trazas | Escribe cada fila nueva en la tabla de devoluciones | [QrTraceGiveBackService.java · 32-45](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/QrTraceGiveBackService.java#L32-L45) |
 | Tabla de devoluciones | Tabla de DynamoDB con una fila por paso. Ver [Dónde se guarda el estado](#dónde-se-guarda-el-estado) | [QrTraceGiveBackDynamodbTable.java · 24](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/QrTraceGiveBackDynamodbTable.java#L24) |
 | Suscripción de estado | Publica el estado después de cada código | [GiveBackQrHandler.java · 262-270](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/GiveBackQrHandler.java#L262-L270) |

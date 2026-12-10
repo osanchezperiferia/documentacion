@@ -96,7 +96,7 @@ Lo que el servicio necesita al arrancar en un equipo de desarrollo. Cómo se car
 - **Región de AWS**: define `AWS_REGION` o tenla en el perfil de AWS (`~/.aws/config`). El cliente de Parameter Store es de AWS SDK v2 (`SsmAsyncClient`) y toma la región de la cadena que arma micronaut-aws-sdk-v2 3.7.0: primero la propiedad `aws.region` de Micronaut y después la cadena estándar del SDK (`AWS_REGION` o la propiedad de sistema `aws.region`, el perfil de `~/.aws/config` y, en AWS, los metadatos de la máquina). Comprobado en `AWSParameterStoreConfigClient` (micronaut-aws-parameter-store 3.7.0), en `CredentialsAndRegionFactory` (micronaut-aws-sdk-v2 3.7.0) y en la [guía de micronaut-aws 3.7.0](https://micronaut-projects.github.io/micronaut-aws/3.7.0/guide/#awsRegionSelection).
 - **Redis no hace falta para arrancar.** Sí tienen que existir `aws.redis.primary-endpoint` y `aws.redis.port`, que llegan de Parameter Store. Ver [Requisitos](#requisitos). [RedisParameter.java · 21-25](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/configuration/aws/parameter/RedisParameter.java#L21-L25)
 
-> **Por validar.** Cómo se llega a Redis desde un equipo local (VPN, túnel u otro acceso de red). Lo sabría el equipo de red o el dueño de QR Management.
+> **Por validar.** Cómo se llega a Redis desde un equipo local (VPN, túnel u otro acceso de red).
 
 Las variables están explicadas en [Archivos y variables](../configuracion/archivos-y-variables.md#variables-de-entorno).
 

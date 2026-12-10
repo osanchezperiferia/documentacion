@@ -4,7 +4,7 @@ summary: Arma la notificación del comprobante de una devolución con los datos 
 ---
 # Enviar correo de devolución
 
-Arma el correo con el comprobante de una devolución y lo deja en la cola de notificaciones de SQS. El correo no lo envía QR Management: lo envía quien lea esa cola. Los datos del pago llegan en el body; los del usuario salen de la caché, con la llave que se arma desde el token `idtoken`.
+Arma el correo con el comprobante de una devolución y lo deja en la cola de notificaciones de SQS. QR Management no envía el correo: solo deja el mensaje en la cola. Los datos del pago llegan en el body; los del usuario salen de la caché, con la llave que se arma desde el token `idtoken`.
 
 `POST /v1/qr/revtx/email`
 
@@ -32,8 +32,6 @@ Arma el correo con el comprobante de una devolución y lo deja en la cola de not
 | `paymentReversed` | Texto | No | Va a `#paymentReversed` |
 
 Todos los campos son texto y el código no valida ninguno: los copia tal cual a los parámetros del correo. [QRGiveBackEmailData.java · 14-28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/data/QRGiveBackEmailData.java#L14-L28), [NotificationFactory.java · 49-62](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/NotificationFactory.java#L49-L62)
-
-> **Por validar.** Qué representan `paymentOk`, `paymentFail` y `paymentReversed`, y qué valores espera la plantilla del correo. El código solo los copia. Se resolvería con el equipo dueño de la plantilla.
 
 **Entrada · lo que recibe**
 
@@ -142,9 +140,10 @@ flowchart TD
 
 ### Mensaje a la cola de notificaciones
 
-El correo va a la dirección del body, sin compararla con la del usuario de la caché, y ese `email` también va en el campo `email` del mensaje. Los parámetros `#dale-phone` y `#dale-email` llevan los textos fijos `dalePhone` y `daleEmailWe`, no un teléfono ni un correo. [NotificationFactory.java · 50-53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/NotificationFactory.java#L50-L53), [NotificationFactory.java · 79](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/NotificationFactory.java#L79)
+- **Cola:** la de la propiedad `aws.sqs.notification-queue`, que `application.yml` fija en `dale-link-sqs-notification`. [NotificationProducerPort.java · 21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/port/queue/NotificationProducerPort.java#L21), [application.yml · 29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L29)
+- **Para qué:** pedir el envío de un correo con la plantilla y los parámetros del mensaje.
 
-> **Por validar.** Si quien lee la cola cambia `dalePhone` y `daleEmailWe` por los datos de contacto reales, y qué servicio es ese. El código solo da el nombre de la cola, en la propiedad `aws.sqs.notification-queue`. Se resolvería con el equipo dueño de las notificaciones.
+El correo va a la dirección del body, sin compararla con la del usuario de la caché, y ese `email` también va en el campo `email` del mensaje. Los parámetros `#dale-phone` y `#dale-email` llevan los textos fijos `dalePhone` y `daleEmailWe`, no un teléfono ni un correo. [NotificationFactory.java · 50-53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/NotificationFactory.java#L50-L53), [NotificationFactory.java · 79](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/NotificationFactory.java#L79)
 
 Lo que recibe la cola de notificaciones:
 

@@ -171,7 +171,7 @@ flowchart TD
 
 Para dar los datos por completos, la respuesta de ATH debe traer el tipo, el número y la fecha de expedición del documento; el primer nombre y el primer apellido; el teléfono y el correo; y al menos una dirección, todas con ciudad. Si falta el bloque del teléfono o el de las direcciones, la validación falla con un error y la respuesta es HTTP 500 en lugar del estado `04`. [AthClientAvalQrConsumerHttp.java · 147-195](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AthClientAvalQrConsumerHttp.java#L147-L195)
 
-> **Por validar.** Si una respuesta exitosa de ATH trae también `MsgRsHdr.Status`. Si lo trae, el servicio la trata como un estado: no devuelve los datos y cuenta un intento. Lo sabría el equipo dueño de la integración con ATH, o se ve en una respuesta real de ATH en dev. [UserAvalHandler.java · 98-120](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UserAvalHandler.java#L98-L120)
+Si una respuesta de ATH trae `MsgRsHdr.Status` con `StatusCode`, el servicio la trata como un estado: no devuelve los datos y cuenta un intento. [UserAvalHandler.java · 98-120](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UserAvalHandler.java#L98-L120)
 
 Lo que recibe el servicio de ATH:
 

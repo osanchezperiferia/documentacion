@@ -12,15 +12,11 @@ Un usuario Aval es una persona que se busca por su banco y su documento en un se
 
 El banco va en la cabecera `companyId`, que el código describe como código del banco. [UserAvalController.java · 37-41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/UserAvalController.java#L37-L41)
 
-> **Por validar.** Qué servicio de ATH es y para qué usa el portal estos datos. El código solo da su URL, en la propiedad `qr.get.client.ath.api`, y sus mensajes lo llaman "servicio ATH". Se resolvería con el equipo dueño de QR Management.
-
 ## Endpoints
 
 | Método | Ruta | Qué hace | Ver |
 |---|---|---|---|
 | GET | `/v1/qr/useraval` | Busca a la persona en ATH y devuelve sus datos, o el motivo por el que no | [Consultar usuario Aval](consultar-usuario.md) |
-
-Qué sistema llama a este endpoint está por validar en [Con quién se comunica](../../arquitectura/contexto.md#diagrama).
 
 ## Dónde se guarda
 

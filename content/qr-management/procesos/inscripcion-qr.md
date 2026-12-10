@@ -8,6 +8,10 @@ Inscribir el QR es dar de alta el QR de cobro de un comercio. El servicio lo hac
 
 ## Entrada
 
+La cola es la de la propiedad `aws.sqs.qr-enroll-queue`, que `application.yml` fija en `dale-portal-sqs-registrations-qr`. [application.yml · 27](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L27)
+
+La cola es la de la propiedad `aws.sqs.qr-enroll-queue`, que `application.yml` fija en `dale-portal-sqs-registrations-qr`. [application.yml · 27](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L27)
+
 El listener recibe cada mensaje de la cola como un `QRData` y pasa por alto los campos que no conoce. [QrEnrollListener.java · 42-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/queue/QrEnrollListener.java#L42-L48), [QRData.java · 21-58](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/data/QRData.java#L21-L58)
 
 | Campo | Tipo | Qué es |
@@ -45,8 +49,6 @@ Solo `documentNumber` llega cifrado. El servicio lo descifra con RSA mediante la
   "addressReference": "T22"
 }
 ```
-
-> **Por validar.** Quién deja el mensaje en la cola. El código del servicio no lo dice. Lo sabría el equipo dueño de QR Management.
 
 ## Cómo funciona
 
@@ -137,6 +139,288 @@ Si algo falla entre dos pasos que no tienen código propio, como leer la caché 
 
 Después de cada código, el servicio también publica el estado por una suscripción. [RegisterQrHandler.java · 293-300](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L293-L300)
 
+### Llamada al servicio de productos
+
+Si el mensaje trae `accessToken`, registra el producto QR del comercio antes del `00`.
+
+- **Método y URL:** `POST` a la URL de la propiedad `qr.product-registration.consumers.api`, sin ruta ni parámetros agregados. [ProductManagementRegisterProductConsumerHttp.java · 40-41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/portal/ProductManagementRegisterProductConsumerHttp.java#L40-L41), [ProductManagementRegisterProductConsumerHttp.java · 97-110](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/portal/ProductManagementRegisterProductConsumerHttp.java#L97-L110)
+
+| Cabecera | Origen |
+|---|---|
+| `Authorization` | Mensaje: `Bearer ` seguido de `accessToken` |
+| `RequestId` | Generado: UUID nuevo |
+| `Application` | Configuración: `qr.product-registration.consumers.application` |
+| `idtoken` | Mensaje: `idtoken` |
+| `Content-Type` | Fijo: `application/json` |
+
+[ProductManagementRequestHeadersFactory.java · 24-37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/ProductManagementRequestHeadersFactory.java#L24-L37), [CommonConstant.java · 226-231](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L226-L231)
+
+| Campo | Origen |
+|---|---|
+| `data.product` | Fijo: `QR` |
+| `data.state` | Fijo: `Solicitado` |
+
+**Estructura · lo que envía**
+
+```json
+{
+  "data": {
+    "product": "QR",
+    "state": "Solicitado"
+  }
+}
+```
+
+[ProductManagementRequestBodyFactory.java · 18-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/ProductManagementRequestBodyFactory.java#L18-L22), [RegisterProductRequestBody.java · 14-19](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/request/register/RegisterProductRequestBody.java#L14-L19)
+
+**Qué lee de la respuesta:** solo el código HTTP. Si no es 201, devuelve el cuerpo como texto; si la llamada falla por red o el JSON no se puede armar, devuelve texto vacío. El handler no usa ese resultado: la inscripción sigue igual. [ProductManagementRegisterProductConsumerHttp.java · 49-84](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/portal/ProductManagementRegisterProductConsumerHttp.java#L49-L84), [RegisterQrHandler.java · 91-100](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L91-L100)
+
+### Llamada al servicio de cuenta de pago
+
+Busca la cuenta de pago del comercio entre el `00` y el `01`.
+
+- **Método y URL:** `GET` a la URL de la propiedad `api.pasarela.host`, con el parámetro de consulta `product=QR` que agrega el código. [GeneralParamStore.java · 11-12](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/parameter/GeneralParamStore.java#L11-L12), [PaymentAccountConsumerHttp.java · 64-73](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/payment/account/PaymentAccountConsumerHttp.java#L64-L73)
+
+| Cabecera | Origen |
+|---|---|
+| `Application` | Fijo: `MF_PASARELA_PBG` |
+| `idToken` | Mensaje: `idtoken` |
+
+[AccountRequestHeadersFactory.java · 15-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/AccountRequestHeadersFactory.java#L15-L23), [CommonConstant.java · 206](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L206)
+
+No lleva cuerpo.
+
+**Qué lee de la respuesta:** `data.token`, un JWT que decodifica con la clave de `jwt.key.sha512` para sacar `accountNumber`, `accountType` y `accountBank`. `accountBank` se traduce a código de banco (`BBOG` a `0001`, `BPOP` a `0002`, `BOCC` a `0023`, `BAVV` a `0052`, `DALE` a `0097`; otro valor, vacío). Un error HTTP, un JSON que no se lee o un token que no se decodifica terminan en `02`. [PaymentAccountConsumerHttp.java · 37-62](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/payment/account/PaymentAccountConsumerHttp.java#L37-L62), [PaymentAccountResponse.java · 21-32](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/response/PaymentAccountResponse.java#L21-L32), [PaymentAccountService.java · 27-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/PaymentAccountService.java#L27-L42), [PaymentAccountInfoModel.java · 22-26](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/PaymentAccountInfoModel.java#L22-L26), [CommonOperation.java · 33-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/validation/CommonOperation.java#L33-L48)
+
+### Llamada al servicio de registro del QR
+
+Registra el QR después del `03`.
+
+- **Método y URL:** `POST` a la URL de la propiedad `qr.registration.consumers.api`, sin ruta ni parámetros agregados. [QrRielesParamStore.java · 14-15](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/parameter/QrRielesParamStore.java#L14-L15), [RegisterQrConsumerHttp.java · 75-81](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RegisterQrConsumerHttp.java#L75-L81)
+
+| Cabecera | Origen |
+|---|---|
+| `X-camera-reference` | Configuración: `qr.generation.camara-reference` |
+| `ID` | Caché del comercio: número de documento |
+| `Date` | Generado: fecha actual, `yyyy-MM-dd'T'HH:mm:ss.SSS` |
+| `Client-IP` | Caché del usuario: `ipAddress` |
+| `X-CompanyId` | Cuenta de pago: el código del banco |
+| `X-Request-ID` | Generado: UUID nuevo |
+| `ORIGIN` | Fijo: `www.avalpaycenter.com` |
+| `X-Channel` | Fijo: `AVALPAY` |
+| `X-API-Key` | Configuración: `qr.apikeycore` |
+| `User-Agent` | Caché del usuario: `userAgent` |
+| `Content-Type` | Fijo: `application/json` |
+| `X-Apigw-Api-Id` | Configuración: `qr.generation.requestHeaders.apigw-api-id` |
+
+[QRRegistrationRequestHeadersFactory.java · 43-81](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/QRRegistrationRequestHeadersFactory.java#L43-L81), [CommonConstant.java · 117-167](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L117-L167)
+
+| Campo | Origen |
+|---|---|
+| `RequestDateTime` | Generado: fecha actual, `yyyy-MM-dd'T'HH:mm:ss.SSS` |
+| `NameEnterprise` | Caché del comercio: razón social |
+| `DocumentType` | Caché del comercio: tipo de documento; `NI` va como `NIT` y los demás, en mayúsculas |
+| `DocumentNumber` | Caché del comercio: número de documento |
+| `EnterpriseType` | `PJ` si el tipo es `NI` o `NIT`; `PN` si es `CC`; si no, sin valor |
+| `LegalRepresentative` | Caché del usuario: nombre y apellido, tipo y número de documento, correo y celular |
+| `EnterpriseContact.PostalAddress` | `Address`: la del mensaje o, si no llega, la de la caché del comercio; `TownName`: `city` del mensaje; `DaneCode` fijo `11001` y `Country` fijo `CO` |
+| `Commerce` | `NameCommerce`: razón social; `BankId`: código del banco; `MDR` fijo `0`; `FaceSale` y `NotFaceSale` fijos `true` |
+| `Commerce.PostalAddress` | La dirección partida en el primer dígito: `Address` es lo de antes y `AddressNumber`, el resto; `PostalCode`: `cityCode`; `address_neighborhood`: `neighborhood`; `address_complement`: `addressReference`; `DaneCode` fijo `11001` y `Country` fijo `CO` |
+| `Partner` | Cuenta de pago: `AcctId`, `AcctType` y `BankInfo.BankId` |
+
+[QRGenerateRequestBodyFactory.java · 26-89](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/QRGenerateRequestBodyFactory.java#L26-L89), [GenerateRequestBody.java · 15-176](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/request/generate/registration/GenerateRequestBody.java#L15-L176), [NewAddressFactory.java · 10-19](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/NewAddressFactory.java#L10-L19)
+
+**Estructura · lo que envía.** Micronaut lo convierte a JSON con su configuración, que omite los campos nulos y vacíos. Los valores son de ejemplo:
+
+```json
+{
+  "RequestDateTime": "2026-12-10T10:15:30.123",
+  "NameEnterprise": "Comercio Ejemplo",
+  "DocumentType": "CC",
+  "DocumentNumber": "1000000001",
+  "EnterpriseType": "PN",
+  "LegalRepresentative": {
+    "Name": "Ana Prueba",
+    "DocumentNumber": "1000000001",
+    "DocumentType": "CC",
+    "Email": "comercio@ejemplo.com",
+    "MobileNumber": "3000000000"
+  },
+  "EnterpriseContact": {
+    "PostalAddress": {
+      "Country": "CO",
+      "DaneCode": "11001",
+      "Address": "Calle Falsa 123",
+      "TownName": "Ciudad Ejemplo"
+    }
+  },
+  "Commerce": {
+    "NameCommerce": "Comercio Ejemplo",
+    "BankId": "0023",
+    "MDR": "0",
+    "FaceSale": true,
+    "NotFaceSale": true,
+    "PostalAddress": {
+      "Address": "Calle Falsa ",
+      "AddressNumber": "123",
+      "DaneCode": "11001",
+      "Country": "CO",
+      "PostalCode": "001",
+      "address_neighborhood": "Barrio Central",
+      "address_complement": "T22"
+    }
+  },
+  "Partner": {
+    "AcctId": "123456789",
+    "AcctType": "CAHO",
+    "BankInfo": {
+      "BankId": "0023"
+    }
+  }
+}
+```
+
+**Qué lee de la respuesta:** el código HTTP y `MsgRsHdr.Status.AdditionalStatus`. Con 201, toma `AdditionalInformation.MerchantID` como la llave del `04`; si falta o está en blanco, lo trata como error 206. Con otro código, toma `StatusDesc` como mensaje del `05`. Un error HTTP, un JSON que no se lee o un tiempo agotado también dan `05`. [RegisterQrConsumerHttp.java · 84-131](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RegisterQrConsumerHttp.java#L84-L131), [RielesGeneralResponse.java · 15-18](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/response/generalresponse/RielesGeneralResponse.java#L15-L18), [AdditionalInformationDto.java · 22-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/response/generalresponse/AdditionalInformationDto.java#L22-L23)
+
+### Mensaje a la cola de generación del QR
+
+Después del `04`, deja en esta cola los datos de la inscripción con la llave del QR, para la generación del QR, como dice el nombre del puerto (`GenerateQRMSCPort`).
+
+- **Cola:** propiedad `aws.sqs.generate-qr-msc-queue`. Si no está definida, el código usa `dale-portal-sqs-generations-qr`; `application.yml` no la define. [GenerateQRMSCPort.java · 18-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/port/queue/GenerateQRMSCPort.java#L18-L23), [application.yml · 25-29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L25-L29)
+
+| Campo | Origen |
+|---|---|
+| `idCommerce` | Mensaje: `idCommerce` |
+| `status` | Fijo: `04`, el último código escrito |
+| `stateQrPhysical` | Fijo: `"false"` |
+| `updateDate` | Generado: el momento del `04`, en milisegundos desde 1970 |
+| `merchantId` | Respuesta del registro del QR: la llave |
+| `bankId` | Cuenta de pago: el código del banco |
+| `documentType` | Caché del usuario: las dos primeras letras de `userId`, en mayúsculas |
+| `documentNumber` | Caché del usuario: `userId` desde la tercera letra |
+| `ipAddress` | Caché del usuario: `ipAddress` |
+| `idMachine` | Caché del usuario: `sessionId` |
+| `sub` | Caché del usuario: `sub` |
+| `userAgent` | Caché del usuario: `userAgent` |
+| `accessToken` | Mensaje: `accessToken` |
+| `idToken` | Mensaje: `idtoken` |
+
+[RegisterQrHandler.java · 102-117](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L102-L117), [RegisterQrHandler.java · 159](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L159), [RegisterQrHandler.java · 192-197](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L192-L197), [RegisterQrHandler.java · 283-291](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L283-L291), [RegisterQrHandler.java · 316-324](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L316-L324), [QrTraceGenerateModel.java · 24-37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/QrTraceGenerateModel.java#L24-L37), [UserInformationCacheModel.java · 45-51](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/cache/UserInformationCacheModel.java#L45-L51)
+
+**Estructura · lo que envía.** Micronaut lo convierte a JSON con su configuración, que omite los campos nulos y vacíos. Los valores son de ejemplo:
+
+```json
+{
+  "documentType": "CC",
+  "documentNumber": "1000000001",
+  "idCommerce": "001",
+  "ipAddress": "10.0.0.1",
+  "idMachine": "SES-001",
+  "sub": "<sub del usuario>",
+  "status": "04",
+  "stateQrPhysical": "false",
+  "updateDate": 1765361730000,
+  "accessToken": "<token de acceso>",
+  "idToken": "<token de identidad>",
+  "bankId": "0023",
+  "userAgent": "Mozilla/5.0",
+  "merchantId": "MERCH-001"
+}
+```
+
+El mensaje lleva los dos tokens del usuario tal como llegaron en la cola de inscripción.
+
+### Mensaje a la cola de notificaciones
+
+Después del `06`, deja el correo de bienvenida en la cola de notificaciones.
+
+- **Cola:** propiedad `aws.sqs.notification-queue`, que `application.yml` fija en `dale-link-sqs-notification`. [NotificationProducerPort.java · 18-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/port/queue/NotificationProducerPort.java#L18-L23), [application.yml · 29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L29)
+
+| Campo | Origen |
+|---|---|
+| `notificationType` | Fijo: `EMAIL` |
+| `recipients` | Caché del usuario: `email` |
+| `parameters` | Vacío |
+| `template` | Configuración: `qr.email.repayment.template-name`, la misma plantilla del comprobante de devolución |
+| `externalTemplateCode` | Configuración: `qr.email.repayment.template-code` |
+| `subject` | Fijo: `SUBJECT` |
+| `resend` | Fijo: `false` |
+| `typeDocument` | Caché del usuario: las dos primeras letras de `userId`, en mayúsculas |
+| `numberDocument` | Caché del usuario: `userId` desde la tercera letra |
+| `numberPhone` | Caché del usuario: `phoneNumber` sin el prefijo `+57` |
+| `email` | Caché del usuario: `email` |
+| `typeNotif` | Fijo: `refRegistroGou` |
+| `sessionId` | Caché del usuario: `sessionId` |
+| `sub` | Caché del usuario: `sub` |
+
+[NotificationFactory.java · 86-110](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/NotificationFactory.java#L86-L110), [NotificationModel.java · 24-41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/NotificationModel.java#L24-L41), [EmailParameters.java · 33-37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/configuration/aws/parameter/EmailParameters.java#L33-L37)
+
+**Estructura · lo que envía.** Micronaut lo convierte a JSON con su configuración, que omite los campos nulos y vacíos. Los valores son de ejemplo:
+
+```json
+{
+  "notificationType": "EMAIL",
+  "recipients": ["comercio@ejemplo.com"],
+  "template": "<qr.email.repayment.template-name>",
+  "externalTemplateCode": "<qr.email.repayment.template-code>",
+  "subject": "SUBJECT",
+  "resend": false,
+  "typeDocument": "CC",
+  "numberDocument": "1000000001",
+  "numberPhone": "3000000000",
+  "email": "comercio@ejemplo.com",
+  "typeNotif": "refRegistroGou",
+  "sessionId": "SES-001",
+  "sub": "<sub del usuario>"
+}
+```
+
+### Publicación en AppSync
+
+Después de cada código, publica el estado con la mutación `setQrActivationStatus`.
+
+- **Método y URL:** `POST` a la URL de la propiedad `aws.appsync.subscription.host` más la de `aws.appsync.uri-graphql`, que `application.yml` fija en `/graphql`. [QrSubMutationParamStore.java · 21-28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/parameter/QrSubMutationParamStore.java#L21-L28), [application.yml · 30-31](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L30-L31), [SubQrGenerateStatusConsumerHttp.java · 55-62](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/appsync/SubQrGenerateStatusConsumerHttp.java#L55-L62)
+
+| Cabecera | Origen |
+|---|---|
+| `x-api-key` | Configuración: `aws.appsync.subscription.api-key` |
+
+El código no pone otra cabecera: el cuerpo va como texto, sin `Content-Type` propio. [SubQrGenerateStatusConsumerHttp.java · 59-62](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/appsync/SubQrGenerateStatusConsumerHttp.java#L59-L62)
+
+| Campo | Origen |
+|---|---|
+| `operationName` | Fijo: `setQrActivationStatus` |
+| `query` | La mutación, armada con el nombre y el tipo de entrada `InputQrActivation` |
+| `variables.id` | Caché del usuario: `sessionId` |
+| `variables.sub` | Caché del usuario: `sub` |
+| `variables.input.qrStatusActivation` | El código de estado del paso |
+| `variables.input.errorDetailActQR` | Vacío, salvo en el `05`, que lleva el mensaje de error |
+
+[RegisterQrHandler.java · 122-132](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L122-L132), [RegisterQrHandler.java · 293-301](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L293-L301), [SubQrGenerateStatusConsumerHttp.java · 77-113](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/appsync/SubQrGenerateStatusConsumerHttp.java#L77-L113), [CommonConstant.java · 192-193](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L192-L193)
+
+**Estructura · lo que envía.** Lo convierte a JSON con Gson, que omite los campos nulos. La consulta va en una sola línea; aquí se parte para leerla:
+
+```json
+{
+  "operationName": "setQrActivationStatus",
+  "query": "mutation setQrActivationStatus($id: ID!, $sub: String!, $input: InputQrActivation!) {setQrActivationStatus    (id: $id, sub: $sub, input: $input) {        id sub        states {            auth {                status isValidUser qrStatusActivation errorDetailActQR            }        }    }}",
+  "variables": {
+    "id": "SES-001",
+    "sub": "<sub del usuario>",
+    "input": {
+      "qrStatusActivation": "03",
+      "errorDetailActQR": ""
+    }
+  }
+}
+```
+
+**Qué lee de la respuesta:** nada; cierra la respuesta sin leerla. Si la llamada falla, lanza un error. Dentro de la búsqueda de la cuenta lo atrapa el mismo bloque que escribe `02`, y después del `06`, el que escribe `07`; en los demás pasos detiene la inscripción en el último código escrito. [SubQrGenerateStatusConsumerHttp.java · 64-75](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/appsync/SubQrGenerateStatusConsumerHttp.java#L64-L75), [RegisterQrHandler.java · 268-278](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L268-L278)
+
+### Registro en el log de eventos de error
+
+Si falla la búsqueda de la cuenta de pago o el registro del QR, y el perfil del comercio en la caché tiene el tipo de carga `MASSIVE`, registra el error con la librería interna `dale-portal-lib-error-event-logs`. Envía el tipo y el número de documento, el asesor y el banco del perfil del comercio, el mensaje de error, el módulo fijo `QR_VINCULATION` y la fecha, con la ruta de la propiedad `commons.path-error-event-logs`. Lo que hace la librería con el evento está en [Integraciones](../arquitectura/integraciones.md#otros). Un fallo al registrarlo solo va al log. [RegisterQrHandler.java · 303-314](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L303-L314), [ErrorEventLogService.java · 32-53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/ErrorEventLogService.java#L32-L53), [ErrorEventLogManager.java · 27-69](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/lib/erroreventlog/ErrorEventLogManager.java#L27-L69)
+
 ## Códigos de estado
 
 | `status` | Qué significa | Evidencia |
@@ -164,7 +448,7 @@ Cada paso escribe una fila nueva en una tabla de DynamoDB, sin cambiar las anter
 | Índice `registry-index` | Clave: `idCommerce`, con `updateDate` como clave de orden. Lo usa la consulta del estado | [QrTraceRegisterDynamodbTable.java · 47-62](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/QrTraceRegisterDynamodbTable.java#L47-L62) |
 | Atributos | `status`; `updateDate`, el momento de la escritura en milisegundos desde 1970; `description` y `statusCode`, que solo se llenan en algunos pasos; y `stateQrPhysical`, `"false"` en la inscripción y `"true"` en el QR físico | [QrTraceRegisterDynamodbTable.java · 34-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/QrTraceRegisterDynamodbTable.java#L34-L40), [RegisterQrHandler.java · 111](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L111), [RegisterQrPhysicalHandler.java · 160](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrPhysicalHandler.java#L160) |
 
-> **Por validar.** Que `registry-index` proyecte `status`, `description` y `statusCode`. La consulta lee las filas del índice, no de la tabla, y sin esos atributos la respuesta saldría incompleta. Validar llaves también reescribe la fila que leyó del índice, y borraría los atributos que el índice no trajera. Lo sabría el equipo dueño de QR Management, o se ve en la definición del índice en DynamoDB de dev.
+> **Por validar.** Que `registry-index` proyecte `status`, `description` y `statusCode`, que la consulta lee del índice.
 
 ## Elementos
 
@@ -175,6 +459,11 @@ Cada paso escribe una fila nueva en una tabla de DynamoDB, sin cambiar las anter
 | Caché del usuario y registro del producto | Antes del `00`, descifra los datos, lee la caché del usuario y, si llega un token de acceso, registra el producto | [RegisterQrHandler.java · 82-100](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L82-L100) |
 | Búsqueda de la cuenta de pago | Da el `01` o el `02` | [RegisterQrHandler.java · 206-247](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L206-L247) |
 | Cliente del servicio externo de registro | Registra el QR y convierte cualquier fallo de la llamada en una respuesta de error | [RegisterQrConsumerHttp.java · 52-71](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RegisterQrConsumerHttp.java#L52-L71) |
+| Cliente del servicio de productos | Registra el producto QR si llega `accessToken`. Ver [Llamada al servicio de productos](#llamada-al-servicio-de-productos) | [ProductManagementRegisterProductConsumerHttp.java · 49-84](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/portal/ProductManagementRegisterProductConsumerHttp.java#L49-L84) |
+| Cliente del servicio de cuenta de pago | Pide la cuenta de pago. Ver [Llamada al servicio de cuenta de pago](#llamada-al-servicio-de-cuenta-de-pago) | [PaymentAccountConsumerHttp.java · 37-73](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/payment/account/PaymentAccountConsumerHttp.java#L37-L73) |
+| Productor de la cola de generación del QR | Deja el mensaje de generación en la cola. Ver [Mensaje a la cola de generación del QR](#mensaje-a-la-cola-de-generación-del-qr) | [GenerateQRMSCPort.java · 18-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/port/queue/GenerateQRMSCPort.java#L18-L23) |
+| Productor de la cola de notificaciones | Deja el correo de bienvenida en la cola. Ver [Mensaje a la cola de notificaciones](#mensaje-a-la-cola-de-notificaciones) | [NotificationProducerPort.java · 18-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/port/queue/NotificationProducerPort.java#L18-L23) |
+| Cliente de AppSync | Publica el estado de cada paso. Ver [Publicación en AppSync](#publicación-en-appsync) | [SubQrGenerateStatusConsumerHttp.java · 45-113](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/appsync/SubQrGenerateStatusConsumerHttp.java#L45-L113) |
 | Servicio de trazas | Escribe cada fila nueva en la tabla de inscripciones | [QrTraceRegisterService.java · 31-46](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/QrTraceRegisterService.java#L31-L46) |
 | Tabla de inscripciones | Tabla de DynamoDB con una fila por paso. Ver [Dónde se guarda el estado](#dónde-se-guarda-el-estado) | [QrTraceRegisterDynamodbTable.java · 25](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/QrTraceRegisterDynamodbTable.java#L25) |
 | Cola de generación del QR | Recibe la generación del QR después del `04` | [RegisterQrHandler.java · 253-259](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L253-L259) |

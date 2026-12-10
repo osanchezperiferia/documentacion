@@ -29,7 +29,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 200 | — (la respuesta es una lista) | La consulta funcionó. Sin sucursales, la lista llega vacía (`[]`) |
 | 500 | — | Falló la consulta a la tabla |
 
-> **Por validar.** Si aparecen en el listado las sucursales registradas sin `cityId` o sin `commerceId`. Los dos son las claves de `commerce-index`, en el código y en dev, y DynamoDB deja fuera de un índice las filas que no tienen sus claves. Tampoco acepta texto vacío en ellas: si llegan como `""` al registrar, el guardado fallaría con HTTP 500 cuando la sucursal ya quedó en el servicio de registro. Se resolvería registrando una sucursal de prueba sin `cityId`, que también quedaría creada en el servicio de registro.
+Las sucursales registradas sin `cityId` o sin `commerceId` no aparecen en el listado: son las claves de `commerce-index`, y DynamoDB deja fuera de un índice secundario las filas que no tienen sus claves. Tampoco acepta texto vacío en ellas: si llegan como `""` al registrar, el guardado falla con HTTP 500 cuando la sucursal ya quedó en el servicio de registro. [BranchProfileTable.java · 55-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/BranchProfileTable.java#L55-L64)
 
 ### Ejemplos
 

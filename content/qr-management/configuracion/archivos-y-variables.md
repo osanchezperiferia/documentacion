@@ -22,7 +22,7 @@ La configuración del servicio está repartida en unos pocos archivos del reposi
 
 En `logback.xml`, los paquetes del servicio escriben en nivel `debug`, el cliente HTTP de Micronaut también en `debug`, y el resto en `info` o `error`. [logback.xml · 16-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/logback.xml#L16-L38)
 
-> **Por validar.** Qué genera `bin/main/application.yml` y si algo lo usa. Llegó en el primer commit del repositorio (`bf64fc33`), junto con todos los archivos, y `.gitignore` no ignora `bin/`. Lo sabría el equipo dueño de QR Management.
+El build no usa `bin/main/application.yml`: `build.gradle` no lo nombra ni cambia los `sourceSets`, así que Gradle solo toma los recursos de `src/main/resources`. [build.gradle · 1-140](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/build.gradle#L1-L140)
 
 ## Variables de entorno
 

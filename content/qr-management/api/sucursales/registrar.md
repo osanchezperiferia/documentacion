@@ -38,10 +38,6 @@ No lleva cabeceras propias ni parámetros de ruta o de consulta.
 
 El servicio no valida el contenido de ningún campo: los envía y los guarda tal como llegan. Los obligatorios lo son porque, si faltan, la petición falla antes de llamar al servicio de registro: `address`, con HTTP 500, y los seis que van en cabeceras, con `statusCode` `"500"` (ver [Salida](#salida)). [RegisterBranchHeadersFactory.java · 31-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/RegisterBranchHeadersFactory.java#L31-L39), [RegisterBranchConsumerHttp.java · 58-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L58-L72)
 
-> **Por validar.** Qué valores acepta el servicio de registro en `documentType`, `accountType` (las pruebas usan `CAHO` y `SAVINGS`), `bankId` y `cityId`. Se resolvería con el equipo de ese servicio.
-
-> **Por validar.** Si el `merchantId` del body es el del comercio: en las pruebas coincide con `commerceId`. Se resolvería con quien llama al endpoint.
-
 **Entrada · lo que recibe**
 
 ```json
@@ -100,14 +96,14 @@ Cómo leer el resultado: la sucursal quedó guardada solo si la respuesta trae `
   "branchInfo": {
     "enrollmentId": "1234",
     "merchantId": "MERCH-001",
-    "xRequestId": "e4eaaaf2-0000-4000-8000-000000000001"
+    "xrequestId": "e4eaaaf2-0000-4000-8000-000000000001"
   }
 }
 ```
 
 `branchInfo` trae el `EnrollmentId`, el `MerchantID` y el `X-Request-ID` que devolvió el servicio de registro. Su campo `status` nunca se llena.
 
-> **Por validar.** Si el campo llega como `xRequestId`, `xrequestId` o `XRequestId`, por cómo está escrita la clase. Se resuelve con una llamada real que reciba 201, con permiso del equipo dueño de QR Management, porque crea un registro en el servicio externo.
+El campo sale como `xrequestId`. `BranchInfoDto` no lleva `@JsonProperty` y Lombok genera el getter `getXRequestId()`. Con Micronaut 3.6, el módulo de introspección conserva el nombre que Jackson saca de ese getter cuando no coincide con el de la introspección (`xRequestId`), y Jackson pasa a minúsculas las mayúsculas iniciales de `XRequestId`. `application.yml` no cambia la configuración de Jackson. [BranchInfoDto.java · 9-20](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/dto/BranchInfoDto.java#L9-L20), [gradle.properties · 11](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/gradle.properties#L11)
 
 **Salida · lo que responde** en los demás casos con HTTP 200, sin `branchInfo` (salvo el de `MerchantID` vacío):
 
@@ -194,6 +190,9 @@ flowchart TD
 ```
 
 ### Llamada al servicio de registro de sucursales
+
+- **Método y URL:** `POST` a la URL de la propiedad `qr.branch.register.api`, sin ruta ni parámetros agregados. [QrRielesParamStore.java · 38-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/parameter/QrRielesParamStore.java#L38-L39), [RegisterBranchConsumerHttp.java · 66-73](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L66-L73)
+- **Qué lee de la respuesta:** con HTTP 201, `MsgRsHdr.Status.AdditionalStatus.AdditionalInformation`, del que toma `MerchantID` y el resto de los datos de la sucursal. Con otro código, `MsgRsHdr.Status.AdditionalStatus.StatusDesc` como mensaje. [RegisterBranchConsumerHttp.java · 75-100](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L75-L100), [RegisterBranchConsumerHttp.java · 101-123](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L101-L123)
 
 Lo que recibe el servicio de registro:
 

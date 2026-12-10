@@ -51,8 +51,6 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | `description` | Texto | Descripción del error. Solo la tiene el primer `04`, que nunca es el más reciente (ver [Cómo funciona](#cómo-funciona)) |
 | `clientTransactionId` | Texto | Está en la respuesta, pero el servicio lo escribe nulo o vacío, así que no aparece |
 
-> **Por validar.** Si `motive` es el `value` de la [lista de motivos](listar-motivos.md), como `001`. El código solo copia lo que llega en el mensaje de la cola. Se resolvería con el equipo del portal.
-
 ### Ejemplos
 
 **Salida · lo que responde** cuando encuentra filas. Los valores son de ejemplo:

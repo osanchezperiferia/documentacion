@@ -134,6 +134,8 @@ flowchart TD
 
 ### Llamada al servicio de llaves
 
+- **Método y URL:** `GET` a la URL de la propiedad `qr.consumer.key.api`, sin ruta ni parámetros agregados y sin body. [QrRielesParamStore.java · 17-18](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/parameter/QrRielesParamStore.java#L17-L18), [RequestKeysConsumerHttp.java · 53-58](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RequestKeysConsumerHttp.java#L53-L58)
+
 Lo que recibe el servicio de llaves:
 
 | Cabecera | Origen |
@@ -152,8 +154,6 @@ Lo que recibe el servicio de llaves:
 
 De su respuesta, el servicio solo usa `MerchantID`. El modelo también lee `MessageInformation`, `X-Request-ID` y `Status`, pero ninguno cambia el resultado. [RequestKeysResponseDto.java · 16-28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/dto/validatekeys/RequestKeysResponseDto.java#L16-L28)
 
-> **Por validar.** El nombre real del servicio de llaves. El código solo da su URL (propiedad `qr.consumer.key.api`) y los textos de respuesta lo llaman *Core*. También falta saber qué sistema llama a este endpoint y en qué momento de la inscripción. Lo sabría el equipo dueño de QR Management.
-
 Deja en el log las cabeceras que envía al servicio de llaves, con la `X-API-Key`, y su respuesta. [RequestKeysConsumerHttp.java · 37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RequestKeysConsumerHttp.java#L37), [RequestKeysConsumerHttp.java · 67](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RequestKeysConsumerHttp.java#L67)
 
 ### Qué fila actualiza
@@ -162,7 +162,7 @@ Con el `MerchantID` en la mano, busca en `registry-index` las filas del comercio
 
 El `"04"` es la constante del código de estado *QR registrado*, pero se compara con el atributo `statusCode`, no con `status`. Este servicio nunca escribe `"04"` en `statusCode`: lo deja vacío o, en el paso `05`, pone un código HTTP. Por eso, con las filas que escribe QR Management, la búsqueda no encuentra nada y el `MerchantID` no se guarda. [CommonConstant.java · 178](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L178), [RegisterQrHandler.java · 174-181](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L174-L181), [CommonConstant.java · 232-233](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L232-L233)
 
-> **Por validar.** Si otro sistema escribe en la tabla de inscripciones filas con `statusCode` `"04"`. Si ninguno lo hace, este endpoint nunca guarda la llave, aunque responda que sí. Se resolvería con el equipo dueño de QR Management o buscando esas filas en dev.
+Ningún camino del código escribe `"04"` en `statusCode`: la inscripción lo deja vacío salvo en el `05`, donde pone un código HTTP de tres dígitos; el QR físico lo deja vacío, y esta misma actualización solo cambia `description`. Por eso este endpoint nunca guarda el `MerchantID`, aunque responda que sí. [QrTraceRegisterService.java · 31-46](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/QrTraceRegisterService.java#L31-L46), [RegisterQrHandler.java · 174-181](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L174-L181), [RegisterQrPhysicalHandler.java · 141-145](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrPhysicalHandler.java#L141-L145), [QrTraceRegisterRepositoryDynamodb.java · 72-74](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/QrTraceRegisterRepositoryDynamodb.java#L72-L74)
 
 ## Elementos
 

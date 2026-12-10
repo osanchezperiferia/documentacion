@@ -92,7 +92,7 @@ Dos cosas que salen de ese recorrido:
 - **El código depende del orden.** Si se cambia el orden de la propiedad o se quita un motivo, los motivos que siguen cambian de `value`.
 - **No recorta espacios.** Si la propiedad tiene un espacio después de la coma, el `label` empieza con ese espacio. [MotiveQrService.java · 25](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/MotiveQrService.java#L25)
 
-> **Por validar.** Qué motivos tiene configurados dev en `reverse-causal`, y si hay más de nueve: desde el décimo, el `value` pasa a tener cuatro dígitos (`0010`). Lo sabría quien tenga acceso a Parameter Store de dev, o el equipo dueño de QR Management.
+Con más de nueve motivos, desde el décimo el `value` pasa a tener cuatro dígitos (`0010`), porque el código antepone `00` a la posición. [MotiveQrService.java · 26-28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/MotiveQrService.java#L26-L28)
 
 ## Elementos
 

@@ -1,6 +1,6 @@
 ---
 title: Datos
-summary: Todo lo que QR Management guarda o lee en DynamoDB y en Redis, y quién lo escribe y lo lee.
+summary: Todo lo que QR Management guarda o lee en DynamoDB y en Redis, y qué endpoints y procesos lo escriben o lo leen.
 ---
 # Datos
 
@@ -19,8 +19,6 @@ Todo lo que QR Management guarda o lee: sus cuatro tablas de DynamoDB y sus tres
 | Bloqueo por intentos | Redis | Un contador de consultas fallidas y una marca de bloqueo por documento, que vencen en una hora | [Consultar usuario Aval](../api/usuario-aval/consultar-usuario.md) | [Consultar usuario Aval](../api/usuario-aval/consultar-usuario.md) | [Dónde se guarda](../api/usuario-aval/index.md#dónde-se-guarda) |
 
 Las dos cachés solo se leen: el código las consulta con `get` y nunca escribe en ellas. [UserProfileRedisDao.java · 39-58](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/redis/UserProfileRedisDao.java#L39-L58), [CommerceProfileRedisDao.java · 40-66](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/redis/CommerceProfileRedisDao.java#L40-L66)
-
-> **Por validar.** Qué sistema escribe las cachés de usuarios y de comercios en Redis. El código del servicio no lo dice. Lo sabría el equipo dueño de QR Management.
 
 Las cuatro tablas se configuran distinto: la de sucursales toma su nombre de la propiedad `qr.branch.dynamodb.name`, y las otras tres lo tienen fijo en el código. [QrRielesParamStore.java · 41-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/parameter/QrRielesParamStore.java#L41-L42), [RedisParameter.java · 21-25](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/configuration/aws/parameter/RedisParameter.java#L21-L25)
 

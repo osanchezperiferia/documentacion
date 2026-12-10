@@ -51,7 +51,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 400 | — | La petición llegó sin body |
 | 500 | — | Falló la búsqueda o el guardado en la tabla |
 
-> **Por validar.** Si basta con cambiar la cuenta en la tabla para que los pagos lleguen a la cuenta nueva, ya que el servicio de registro no recibe el cambio. Se resolvería con el equipo de ese servicio.
+El cambio solo se guarda en la tabla de sucursales: el servicio no se lo envía al servicio de registro de sucursales. [UpdateBranchAccountByMerchantIdHandler.java · 21-37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchAccountByMerchantIdHandler.java#L21-L37)
 
 ### Ejemplos
 

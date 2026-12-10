@@ -166,6 +166,9 @@ El banco se traduce así: `BBOG` → `0001`, `BPOP` → `0002`, `BOCC` → `0023
 
 ### Llamada al servicio de QR físico
 
+- **Método y URL:** `POST` a la URL de la propiedad `qr.registration.contacts.api`, sin ruta ni parámetros agregados. [QrRielesParamStore.java · 20-21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/parameter/QrRielesParamStore.java#L20-L21), [AthRegisterQrPhysicalConsumerHttp.java · 108-114](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AthRegisterQrPhysicalConsumerHttp.java#L108-L114)
+- **Qué lee de la respuesta:** con HTTP 200, `Reason`, que va en `message` con `codeResponse` `"340"`. Con otro código, `MessageInformation.MsgCode` y `MessageInformation.MsgDescription`. [AthRegisterQrPhysicalConsumerHttp.java · 71-98](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AthRegisterQrPhysicalConsumerHttp.java#L71-L98)
+
 Lo que recibe el servicio de QR físico:
 
 | Cabecera | Origen |
@@ -201,8 +204,6 @@ Lo que recibe el servicio de QR físico:
 ```
 
 El documento sale del perfil del comercio en la caché; el tipo `NI` se envía como `NIT` y los demás, en mayúsculas. La dirección sale del body. [QRPhysicalGenerateRequestBodyFactory.java · 21-37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/QRPhysicalGenerateRequestBodyFactory.java#L21-L37)
-
-> **Por validar.** Qué es el servicio de QR físico. El código solo da su URL, en la propiedad `qr.registration.contacts.api`. Tampoco dice qué significa `340`. Lo sabría el equipo dueño de QR Management.
 
 Deja en el log el perfil completo del comercio que lee de la caché, y las cabeceras, con la `X-API-Key`, y el body que envía, con su respuesta. [CommerceProfileCacheService.java · 42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/CommerceProfileCacheService.java#L42), [AthRegisterQrPhysicalConsumerHttp.java · 52-53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AthRegisterQrPhysicalConsumerHttp.java#L52-L53), [AthRegisterQrPhysicalConsumerHttp.java · 75](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AthRegisterQrPhysicalConsumerHttp.java#L75)
 
