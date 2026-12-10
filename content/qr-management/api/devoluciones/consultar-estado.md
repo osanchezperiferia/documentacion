@@ -39,7 +39,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 
 | Campo | Tipo | Qué es |
 |---|---|---|
-| `status` | Texto | Código de estado: `01` empezó, `02` enviada al servicio externo, `03` hecha y `04` falló. Ver [Códigos de estado](index.md#códigos-de-estado) |
+| `status` | Texto | Código de estado: `01` empezó, `02` enviada al servicio externo, `03` hecha y `04` falló. Ver [Códigos de estado](../../procesos/devolucion-qr.md#códigos-de-estado) |
 | `updateDate` | Número | Momento en que se escribió la fila, en milisegundos desde 1970 |
 | `idCommerce` | Texto | El comercio consultado |
 | `value` | Número decimal | Valor de la devolución, tal como llegó en el mensaje de la cola |
@@ -121,5 +121,5 @@ Tres cosas que salen de ese recorrido:
 | Handler | Pasa el `idCommerce` al servicio | [QrReturnStatusHandler.java · 29-32](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/QrReturnStatusHandler.java#L29-L32) |
 | Servicio de dominio | Devuelve la fila o la respuesta de no encontrado | [QrReturnStatusService.java · 32-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/QrReturnStatusService.java#L32-L40) |
 | DAO | Consulta `transaction-index` y elige la fila más reciente de la primera página | [QrReturnStatusDaoDynamodb.java · 37-95](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/dynamodb/QrReturnStatusDaoDynamodb.java#L37-L95) |
-| Tabla de devoluciones | Ver [Dónde se guarda el estado](index.md#dónde-se-guarda-el-estado) | [QrTraceGiveBackDynamodbTable.java · 24](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/QrTraceGiveBackDynamodbTable.java#L24) |
+| Tabla de devoluciones | Ver [Dónde se guarda el estado](../../procesos/devolucion-qr.md#dónde-se-guarda-el-estado) | [QrTraceGiveBackDynamodbTable.java · 24](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/QrTraceGiveBackDynamodbTable.java#L24) |
 | Respuesta | Los siete campos de la fila | [QrReturnStatusDto.java · 14-24](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/dto/QrReturnStatusDto.java#L14-L24) |

@@ -6,7 +6,7 @@ summary: Qué es una sucursal, los 5 endpoints que la gestionan y dónde se guar
 
 Qué es una sucursal para QR Management, qué endpoints la gestionan y dónde queda guardada.
 
-## Qué es una sucursal
+## Qué es
 
 Una sucursal es una sede de un comercio, con nombre, dirección, ciudad, cuenta bancaria y administrador propios. Pertenece a un comercio por su `commerceId`, y con ese valor se listan las sucursales del comercio. Para consultarla o actualizarla se usa su `merchantId`, que no genera QR Management: lo asigna el servicio de registro de sucursales al registrarla.
 
@@ -28,7 +28,7 @@ Los cinco están bajo `/v1/qr/branch-office`.
 
 > **Por validar.** Qué sistema llama a estos endpoints; el código del servicio no lo dice. Pista, no confirmada: la documentación del portal menciona una pantalla de cambio de cuenta de una sucursal en el micro de enrollment. Se resolvería con el equipo del portal.
 
-## Dónde se guardan
+## Dónde se guarda
 
 Cada sucursal es una fila de una tabla de DynamoDB. La consulta, el listado y las actualizaciones solo leen y escriben esa tabla; no llaman al servicio de registro.
 

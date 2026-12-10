@@ -6,8 +6,10 @@ summary: Qué es el servicio de gestión de QR y qué cubre esta documentación.
 
 QR Management es el microservicio que gestiona el QR de cobro de los comercios del portal: inscripción del QR, validación del comercio y sus llaves, sucursales, devoluciones y errores de QR que reporta el comercio. También procesa mensajes de colas SQS.
 
-Esta documentación cubre, por ahora, la API del servicio. Todo sale del código de `develop` en el commit de la ficha.
+Esta documentación cubre la arquitectura del código, la API y los procesos asíncronos. Todo sale del código de `develop` en el commit de la ficha.
 
 | Sección | Contenido |
 |---|---|
+| [Arquitectura](arquitectura/capas.md) | Cómo está ordenado el código por capas y en qué orden las recorre una petición. |
 | [API](api/index.md) | Cómo responde la API y sus grupos de endpoints. Sus cinco grupos: sucursales, inscripción del QR, devoluciones, errores de QR y usuario Aval. |
+| [Procesos asíncronos](procesos/index.md) | Lo que hace el servicio al leer colas de SQS: la inscripción y la devolución del QR. |

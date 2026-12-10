@@ -6,7 +6,7 @@ summary: Qué es un error de QR para QR Management, los dos endpoints que lo rep
 
 Qué es un error de QR para QR Management, qué endpoints lo reportan y dónde queda guardado.
 
-## Qué es un error de QR
+## Qué es
 
 Un error de QR es un problema que reporta quien llama al servicio, por ejemplo al activar el QR o en una devolución, que son dos de los tipos que acepta el correo. [QrEmailTypeEnum.java · 13-16](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/enums/QrEmailTypeEnum.java#L13-L16) El servicio no detecta estos errores: los recibe de quien llama, con el código y la descripción que este le envía.
 

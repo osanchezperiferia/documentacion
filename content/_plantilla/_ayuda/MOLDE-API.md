@@ -8,12 +8,23 @@ Cómo documentar la API de un microservicio. El ejemplo real es `content/qr-mana
 content/<id>/
 ├── manifest.json
 ├── index.md              inicio del proyecto
-└── api/
-    ├── index.md          Introducción
-    └── <grupo>/
-        ├── index.md      página del grupo
-        └── <endpoint>.md una página por endpoint
+├── arquitectura/
+│   └── capas.md          capas del código
+├── api/
+│   ├── index.md          Introducción
+│   └── <grupo>/
+│       ├── index.md      página del grupo
+│       └── <endpoint>.md una página por endpoint
+└── procesos/
+    ├── index.md          procesos asíncronos
+    └── <proceso>.md      una página por proceso
 ```
+
+## API o proceso asíncrono
+
+- Si un endpoint **deja** un mensaje en una cola (por ejemplo, un correo en la cola de notificaciones), es un efecto del endpoint y va en su página.
+- Si el servicio **escucha** una cola y reacciona, es un proceso asíncrono y va en `procesos/`. Ninguna página de `api/` describe el recorrido de un mensaje de cola.
+- La arquitectura del código (capas, carpetas, por dónde pasa una petición) va en `arquitectura/`, no en la API.
 
 En `manifest.json`, `sections` da el rótulo de cada carpeta y `pages` fija el orden de lectura:
 
@@ -36,19 +47,23 @@ Llena también la ficha (`repo`, `branch`, `commit`, `updated`, `status`): el co
 
 - **Qué es el servicio**: un párrafo con lo que hace.
 - **Qué cubre la documentación**: qué partes están documentadas y de qué rama y commit salen.
-- **Tabla de secciones**: `Sección | Contenido`, con un enlace a cada una.
+- **Tabla de secciones**: `Sección | Contenido`, con un enlace a cada una, en este orden: Arquitectura, API y Procesos asíncronos.
 
 ## Introducción (`api/index.md`)
 
-- **Grupos de endpoints**: tabla `Grupo | Contenido | Endpoints | Ver`.
-- **Cómo responde la API**: las reglas comunes a todos los endpoints (códigos HTTP, errores, campos nulos). Las páginas de endpoint remiten aquí y no las repiten.
-- **Autenticación** y **Trazabilidad**: solo lo que hace el código.
+Corta. Solo lleva reglas generales: no enumera qué endpoints las cumplen, eso está en la Salida de cada endpoint.
+
+- **Grupos de endpoints**: tabla `Grupo | Contenido | Endpoints | Ver` y una línea que enlaza a Procesos asíncronos.
+- **Cómo responde la API**: las reglas comunes, una línea cada una; tabla `Caso | HTTP | Cuerpo` con los errores del framework y de los manejadores globales, y un solo ejemplo. Las páginas de endpoint remiten aquí y no las repiten.
+- **Autenticación y autorización** y **Trazabilidad**: uno o dos párrafos cortos con lo que hace el código.
 
 ## Página de grupo (`api/<grupo>/index.md`)
 
-- **Qué es**: el recurso que gestiona el grupo y sus identificadores.
+Siempre con estos `##`, en este orden:
+
+- **Qué es**: el recurso que gestiona el grupo y sus identificadores. Si lo hace un proceso asíncrono, dos o tres líneas y un enlace al proceso.
 - **Endpoints**: tabla `Método | Ruta | Qué hace | Ver`.
-- **Dónde se guardan**: tablas, claves e índices, en tabla `Elemento | Qué es | Evidencia`.
+- **Dónde se guarda**: solo si el grupo guarda datos. Tablas, claves e índices en tabla `Elemento | Qué es | Evidencia`, o una línea que enlaza a donde ya está explicado (el proceso o un endpoint).
 
 ## Página de endpoint
 
@@ -60,6 +75,16 @@ Título, línea inicial y la ruta en código: `` `POST /v1/...` ``. Después, cu
 | Salida | Enlace a Cómo responde la API, tabla `HTTP \| statusCode \| Cuándo ocurre` y ejemplos de respuesta | Las reglas comunes de la Introducción |
 | Cómo funciona | Diagrama de secuencia con su paso a paso; si hay muchas ramas, un diagrama de decisiones; lo que se envía a servicios externos | Explicaciones de clases o del framework |
 | Elementos | Tabla `Elemento \| Qué es \| Evidencia` con cada pieza del código que interviene | Piezas que no tocan este endpoint |
+
+## Procesos asíncronos (`procesos/`)
+
+- **`index.md`**: una línea de qué son y tabla `Proceso | Cola (propiedad) | Estado | Ver`, con todos los listeners. Uno inactivo no tiene página: solo una línea con su evidencia.
+- **Página de proceso**: una o dos líneas con qué hace y qué cola lo dispara, y luego estos `##`:
+  - **Cómo avanza**: diagrama con su paso a paso.
+  - **Códigos de estado**: tabla `status | Qué significa | Evidencia`.
+  - **Dónde se guarda el estado**: tablas, claves e índices.
+  - **Elementos**: tabla `Elemento | Qué es | Evidencia` con listener, handler, servicios, clientes externos, tablas y colas a las que publica.
+  - Al final, una línea que enlaza al endpoint que consulta el estado.
 
 ## Reglas de estilo
 
