@@ -22,7 +22,8 @@
     "api/sucursales/actualizar-nombre": { "order": 7 },
     "api/sucursales/actualizar-cuenta": { "order": 8 },
     "api/inscripcion-qr": { "order": 9 },
-    "api/inscripcion-qr/consultar-estado": { "order": 10 }
+    "api/inscripcion-qr/consultar-estado": { "order": 10 },
+    "api/inscripcion-qr/validar-llaves": { "order": 11 }
   },
   "sections": {
     "api": { "title": "API" },

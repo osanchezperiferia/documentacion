@@ -11,9 +11,9 @@ La API de QR Management es REST y trabaja con JSON. Esta página reúne lo comú
 | Grupo | Contenido | Endpoints | Ver |
 |---|---|---|---|
 | Sucursales | Registrar, consultar, listar y actualizar las sucursales de un comercio | 5 | [Sucursales](sucursales/index.md) |
-| Inscripción del QR | Consultar en qué paso va la inscripción del QR de un comercio | 1 | [Inscripción del QR](inscripcion-qr/index.md) |
+| Inscripción del QR | Consultar en qué paso va la inscripción del QR de un comercio y validar sus llaves | 2 | [Inscripción del QR](inscripcion-qr/index.md) |
 
-Faltan otras 11 rutas, repartidas en 8 controladores. Micronaut publica además `GET /health`, que el repositorio activa en su configuración. [application.yml · 7-9](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L7-L9)
+Faltan otras 10 rutas, repartidas en 8 controladores. Micronaut publica además `GET /health`, que el repositorio activa en su configuración. [application.yml · 7-9](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L7-L9)
 
 El servicio también escucha colas de SQS, con tres listeners en `infraestructure/adapter/queue`. Ese trabajo no pasa por la API y no se documenta en esta sección.
 
@@ -38,7 +38,7 @@ Estas reglas valen para todos los endpoints documentados, y sus páginas no las 
 
 - **HTTP 200 no siempre es éxito:** algunos endpoints responden HTTP 200 aunque la operación falle o no encuentre el dato, y lo dicen en el cuerpo, en `statusCode` y `message` o en `description`. Otros sí responden un código HTTP de error, como el 400 de las actualizaciones de sucursal o el 412 de la consulta del estado de inscripción. La tabla de Salida de cada endpoint dice qué responde en cada caso.
 - **Error interno:** HTTP 500 con el texto plano `Error, please wait a few minutes before you try again.` El cuerpo no es JSON, aunque la cabecera `Content-Type` diga `application/json`. Lo arma el manejador general de excepciones. [GeneralExceptionHandler.java · 26-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/GeneralExceptionHandler.java#L26-L35)
-- **Petición sin body:** en Registrar y en las dos actualizaciones, Micronaut responde HTTP 400 con `Required Body [requestDto] not specified`, sin que la petición llegue al controlador.
+- **Petición sin body:** en los endpoints que reciben body, Micronaut responde HTTP 400 con `Required Body [requestDto] not specified`, sin que la petición llegue al controlador.
 - **JSON mal formado:** HTTP 400. El mensaje empieza por `Invalid JSON` y dice qué encontró Micronaut y en qué línea y columna.
 - **Body que no es JSON:** si el `Content-Type` no es `application/json`, responde HTTP 415 con `Content Type [text/plain] not allowed. Allowed types: [application/json]`.
 - **Campos nulos o vacíos:** no aparecen en las respuestas, ni los nulos ni los de texto vacío (`""`). Es lo que hace Micronaut 3 por defecto, y el repositorio no lo cambia.
@@ -188,7 +188,7 @@ hola
 
 ## Autenticación y autorización
 
-Los endpoints documentados no autentican (no comprueban quién llama) ni autorizan (no comprueban si quien llama puede tocar ese dato). El servicio no usa un módulo de seguridad y su único filtro es el de traza. Quien llegue al servicio puede consultar, listar o modificar cualquier sucursal si conoce su `merchantId` o su `commerceId`, y consultar el estado de inscripción de cualquier comercio. La cabecera `idcommerce` de esa consulta solo dice de qué comercio se trata; el servicio no comprueba que pertenezca a quien llama.
+Los endpoints documentados no autentican (no comprueban quién llama) ni autorizan (no comprueban si quien llama puede tocar ese dato). El servicio no usa un módulo de seguridad y su único filtro es el de traza. Quien llegue al servicio puede consultar, listar o modificar cualquier sucursal si conoce su `merchantId` o su `commerceId`, consultar el estado de inscripción de cualquier comercio o pedir su llave con Validar llaves. La cabecera `idcommerce` de esa consulta solo dice de qué comercio se trata; el servicio no comprueba que pertenezca a quien llama.
 
 Otros endpoints del servicio sí reciben tokens en cabeceras, como `Authorization` o `idtoken`; lo que hacen con ellos irá en sus páginas. [RegisterQrPhysicalController.java · 57-63](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/RegisterQrPhysicalController.java#L57-L63)
 
@@ -209,6 +209,10 @@ El filtro de traza le da a cada petición un `traceId`, y tres anotaciones escri
 
 Las tres anotaciones vienen de la librería interna `dale-pasarela-application-log`, y AspectJ las teje en el código al compilar. [build.gradle · 37-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/build.gradle#L37-L40)
 
-Registrar deja en el log el body completo que recibe, las cabeceras y el body que envía al servicio de registro (incluida la `X-API-Key`) y la respuesta de ese servicio. Los demás endpoints documentados solo registran el identificador que reciben: el `merchantId`, el `commerceId` o el comercio de la cabecera `idcommerce`. [RegisterBranchConsumerHttp.java · 44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L44), [RegisterBranchConsumerHttp.java · 81](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L81)
+Registrar deja en el log el body completo que recibe, las cabeceras y el body que envía al servicio de registro (incluida la `X-API-Key`) y la respuesta de ese servicio. [RegisterBranchConsumerHttp.java · 44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L44), [RegisterBranchConsumerHttp.java · 81](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L81)
+
+Validar llaves deja en el log las cabeceras que envía al servicio de llaves, también con la `X-API-Key`, y el cuerpo de su respuesta. [RequestKeysConsumerHttp.java · 37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RequestKeysConsumerHttp.java#L37), [RequestKeysConsumerHttp.java · 67](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RequestKeysConsumerHttp.java#L67)
+
+Los demás endpoints documentados solo registran el identificador que reciben: el `merchantId`, el `commerceId` o el comercio de la cabecera `idcommerce`.
 
 El `traceId` no vuelve al cliente ni viaja al servicio de registro, que recibe un `X-Request-ID` nuevo. Para unir las dos trazas, busca la línea `Headers:` que tenga el mismo `traceId`: en ella está ese `X-Request-ID`.
