@@ -40,7 +40,7 @@ Cada `type` se traduce a un texto para el parámetro `type` del correo:
 
 [QrEmailTypeEnum.java · 13-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/enums/QrEmailTypeEnum.java#L13-L34)
 
-> **Por validar.** Si `ERROR_TYPE` se usa fuera de pruebas: su texto es `Error Mapeo en Test`. También con qué llave pública cifra el portal `emailUser` y `phoneUser`; el servicio los descifra con la librería interna de cifrado. Se resolvería con el equipo del portal.
+> **Por validar.** Si el portal envía `ERROR_TYPE` fuera de pruebas (su texto es `Error Mapeo en Test`) y con qué llave pública cifra `emailUser` y `phoneUser`. El servicio los descifra con la llave privada de `cipher.rsa.private-key`, que lee `RSADecryptionService` de la librería de cifrado. Lo sabría el equipo del portal.
 
 **Entrada · lo que recibe**
 

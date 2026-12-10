@@ -160,7 +160,7 @@ Cada paso escribe una fila nueva en una tabla de DynamoDB, sin cambiar las anter
 
 El servicio escribe `clientTransactionId` siempre nulo o vacío: lo crea nulo y lo pone vacío antes del `03`. [GiveBackQrHandler.java · 161](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/GiveBackQrHandler.java#L161), [GiveBackQrHandler.java · 234](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/GiveBackQrHandler.java#L234)
 
-> **Por validar.** Que `transaction-index` proyecte todos los atributos que lee la consulta. La consulta lee las filas del índice, no de la tabla, y sin ellos la respuesta saldría incompleta. Se resolvería revisando el índice en dev.
+> **Por validar.** Que `transaction-index` proyecte todos los atributos que lee la consulta. La consulta lee las filas del índice, no de la tabla, y sin ellos la respuesta saldría incompleta. Lo sabría el equipo dueño de QR Management, o se ve en la definición del índice en DynamoDB de dev.
 
 ## Elementos
 

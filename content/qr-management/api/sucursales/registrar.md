@@ -107,7 +107,7 @@ Cómo leer el resultado: la sucursal quedó guardada solo si la respuesta trae `
 
 `branchInfo` trae el `EnrollmentId`, el `MerchantID` y el `X-Request-ID` que devolvió el servicio de registro. Su campo `status` nunca se llena.
 
-> **Por validar.** Si el campo llega como `xRequestId`, `xrequestId` o `XRequestId`, por cómo está escrita la clase. Se resuelve con una llamada real que reciba 201.
+> **Por validar.** Si el campo llega como `xRequestId`, `xrequestId` o `XRequestId`, por cómo está escrita la clase. Se resuelve con una llamada real que reciba 201, con permiso del equipo dueño de QR Management, porque crea un registro en el servicio externo.
 
 **Salida · lo que responde** en los demás casos con HTTP 200, sin `branchInfo` (salvo el de `MerchantID` vacío):
 

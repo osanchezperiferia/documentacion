@@ -40,7 +40,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
 Si el comercio tiene varias filas, devuelve la de `status` más alto, comparado como texto, y no la más reciente. Por eso un intento nuevo que se detenga en `02` no tapa una inscripción anterior que llegó a `06`, y un QR físico (`19`) queda por encima de cualquier paso de la inscripción. El significado de cada código está en [Códigos de estado](../../procesos/inscripcion-qr.md#códigos-de-estado). [QrTraceRegisterDaoDynamodb.java · 51](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/dynamodb/QrTraceRegisterDaoDynamodb.java#L51)
 
-> **Por validar.** Qué `updateDate` devuelve cuando dos filas tienen el mismo `status`, por ejemplo dos inscripciones que llegaron a `06`. El código no desempata por fecha; por cómo lee las filas, sería la más antigua. Se resolvería consultando un comercio de dev que tenga dos inscripciones.
+> **Por validar.** Qué `updateDate` devuelve cuando dos filas tienen el mismo `status`, por ejemplo dos inscripciones que llegaron a `06`. El código no desempata por fecha; por cómo lee las filas, sería la más antigua. Se resolvería consultando en dev un comercio con dos inscripciones; lo puede hacer el equipo dueño de QR Management.
 
 `description` y `statusCode` solo traen valor en dos pasos; en los demás no aparecen en la respuesta.
 
