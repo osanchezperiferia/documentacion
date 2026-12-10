@@ -33,27 +33,29 @@ flowchart TB
     ADP["Adaptadores"]
   end
   CTL -->|"1. Usa"| HDL
-  LIS -->|"1. Usa"| HDL
-  HDL -->|"2. Usa"| FAC
-  HDL -->|"3. Usa"| SVC
-  HDL -->|"4. Usa"| PRT
-  SVC -->|"5. Usa"| PRT
-  SVC -->|"5. Usa"| MOD
-  ADP -->|"6. Implementa"| PRT
-  SVC -.->|"7. Desviación"| ADP
-  FAC -.->|"8. Desviación"| ADP
+  LIS -->|"2. Usa"| HDL
+  HDL -->|"3. Usa"| FAC
+  HDL -->|"4. Usa"| SVC
+  HDL -->|"5. Usa"| PRT
+  SVC -->|"6. Usa"| PRT
+  SVC -->|"7. Usa"| MOD
+  ADP -->|"8. Implementa"| PRT
+  SVC -.->|"9. Desviación"| ADP
+  FAC -.->|"10. Desviación"| ADP
 ```
 
 **Paso a paso del diagrama**
 
-1. Los controladores y los listeners solo reciben y le pasan el trabajo a un handler. [BranchController.java · 32-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L32-L36), [QrEnrollListener.java · 42-53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/queue/QrEnrollListener.java#L42-L53)
-2. El handler pide a las factories las cabeceras y los bodies. [RegisterBranchHandler.java · 32-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterBranchHandler.java#L32-L36)
-3. El handler llama a un servicio de dominio. [RegisterBranchService.java · 17-21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/RegisterBranchService.java#L17-L21)
-4. Algunos handlers llaman al puerto directamente, sin servicio de dominio. [UpdateBranchNameByMerchantIdHandler.java · 25-27](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchNameByMerchantIdHandler.java#L25-L27)
-5. El servicio de dominio trabaja con los modelos y pide lo externo a través de un puerto, una interfaz del dominio. [RegisterBranchConsumer.java · 7-10](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/port/consumer/RegisterBranchConsumer.java#L7-L10)
-6. Un adaptador de infraestructura implementa el puerto: la dependencia apunta hacia el dominio. [RegisterBranchConsumerHttp.java · 33](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L33), [BranchProfileDynamoRepository.java · 21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L21)
-7. Algunos servicios y puertos del dominio importan clases de infraestructura, como las filas de DynamoDB. [QrTraceRegisterService.java · 13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/QrTraceRegisterService.java#L13). Todas están en [Dónde no la cumple](index.md#dónde-no-la-cumple).
-8. Seis factories leen propiedades de clases de infraestructura. [RegisterBranchHeadersFactory.java · 6](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/RegisterBranchHeadersFactory.java#L6). Ver [Dónde no la cumple](index.md#dónde-no-la-cumple).
+1. Los controladores solo reciben la petición y le pasan el trabajo a un handler. [BranchController.java · 32-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/entry/points/controller/BranchController.java#L32-L36)
+2. Los listeners solo reciben el mensaje de la cola y le pasan el trabajo a un handler. [QrEnrollListener.java · 42-53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/queue/QrEnrollListener.java#L42-L53)
+3. El handler pide a las factories las cabeceras y los bodies. [RegisterBranchHandler.java · 32-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterBranchHandler.java#L32-L36)
+4. El handler llama a un servicio de dominio. [RegisterBranchService.java · 17-21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/RegisterBranchService.java#L17-L21)
+5. Algunos handlers llaman al puerto directamente, sin servicio de dominio. [UpdateBranchNameByMerchantIdHandler.java · 25-27](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/UpdateBranchNameByMerchantIdHandler.java#L25-L27)
+6. El servicio de dominio pide lo externo a través de un puerto, una interfaz del dominio. [RegisterBranchConsumer.java · 7-10](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/port/consumer/RegisterBranchConsumer.java#L7-L10)
+7. El servicio de dominio trabaja con los modelos del dominio. [RegisterBranchService.java · 3-5](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/RegisterBranchService.java#L3-L5), [RegisterBranchService.java · 18-20](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/RegisterBranchService.java#L18-L20)
+8. Un adaptador de infraestructura implementa el puerto: la dependencia apunta hacia el dominio. [RegisterBranchConsumerHttp.java · 33](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L33), [BranchProfileDynamoRepository.java · 21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/BranchProfileDynamoRepository.java#L21)
+9. Algunos servicios y puertos del dominio importan clases de infraestructura, como las filas de DynamoDB. [QrTraceRegisterService.java · 13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/QrTraceRegisterService.java#L13). Todas están en [Dónde no la cumple](index.md#dónde-no-la-cumple).
+10. Seis factories leen propiedades de clases de infraestructura. [RegisterBranchHeadersFactory.java · 6](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/RegisterBranchHeadersFactory.java#L6). Ver [Dónde no la cumple](index.md#dónde-no-la-cumple).
 
 ## Cómo recorre una petición el código
 
