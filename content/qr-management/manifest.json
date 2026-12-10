@@ -23,7 +23,11 @@
     "api/sucursales/actualizar-cuenta": { "order": 8 },
     "api/inscripcion-qr": { "order": 9 },
     "api/inscripcion-qr/consultar-estado": { "order": 10 },
-    "api/inscripcion-qr/validar-llaves": { "order": 11 }
+    "api/inscripcion-qr/validar-llaves": { "order": 11 },
+    "api/inscripcion-qr/validar-comercio-rieles": { "order": 12 },
+    "api/inscripcion-qr/validar-comercio-core-comercios": { "order": 13 },
+    "api/inscripcion-qr/registrar-llaves": { "order": 14 },
+    "api/inscripcion-qr/registrar-qr-fisico": { "order": 15 }
   },
   "sections": {
     "api": { "title": "API" },

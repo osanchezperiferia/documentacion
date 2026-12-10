@@ -1,16 +1,16 @@
 ---
 title: Inscripción del QR
-summary: Qué es la inscripción del QR de un comercio, sus códigos de estado, los endpoints documentados del grupo y dónde se guarda el estado.
+summary: Qué es la inscripción del QR de un comercio, sus códigos de estado, los endpoints del grupo y dónde se guarda el estado.
 ---
 # Inscripción del QR
 
-Qué es la inscripción del QR para QR Management, qué significan sus códigos de estado, qué endpoints del grupo están documentados y dónde se guarda el estado.
+Qué es la inscripción del QR para QR Management, qué significan sus códigos de estado, qué endpoints tiene el grupo y dónde se guarda el estado.
 
 ## Qué es la inscripción del QR
 
 Inscribir el QR es dar de alta el QR de cobro de un comercio. El servicio lo hace en varios pasos cuando recibe un mensaje de la cola de inscripción: busca la cuenta de pago del comercio, registra el QR en un servicio externo y deja en cola la generación del QR. [QrEnrollListener.java · 42-53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/queue/QrEnrollListener.java#L42-L53), [RegisterQrHandler.java · 78-204](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L78-L204)
 
-Cada paso deja una fila con un código de estado, y con esas filas se consulta en qué va la inscripción de un comercio. El comercio se identifica por su `idCommerce`. El registro de un QR físico, con `POST /v1/qr/physical`, también deja una fila con su propio código. [RegisterQrPhysicalHandler.java · 122-146](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrPhysicalHandler.java#L122-L146)
+Cada paso deja una fila con un código de estado, y con esas filas se consulta en qué va la inscripción de un comercio. El comercio se identifica por su `idCommerce`. El registro de un QR físico, con [`POST /v1/qr/physical`](registrar-qr-fisico.md), también deja una fila con su propio código. [RegisterQrPhysicalHandler.java · 122-146](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrPhysicalHandler.java#L122-L146)
 
 ### Cómo avanza la inscripción
 
@@ -74,8 +74,14 @@ Los códigos están definidos en [CommonConstant.java · 174-184](https://github
 |---|---|---|---|
 | GET | `/v1/qr` | Devuelve el estado de la inscripción del QR de un comercio | [Consultar estado de inscripción](consultar-estado.md) |
 | POST | `/v1/qr/validate-keys` | Pide al servicio de llaves el `MerchantID` del comercio y trata de guardarlo en su inscripción | [Validar llaves](validar-llaves.md) |
+| POST | `/v1/qr/validate-merchant` | Consulta en Core Rieles si el comercio puede inscribir su QR o ya está inscrito en otra entidad | [Validar comercio en Core Rieles](validar-comercio-rieles.md) |
+| POST | `/v1/qr/ValidateCommerce` | Consulta en Core Comercios si el comercio existe y si ya está registrado | [Validar comercio en Core Comercios](validar-comercio-core-comercios.md) |
+| POST | `/v1/qr/register-keys` | Busca la cuenta del comercio y pide registrar una llave para ella | [Registrar llaves de la cuenta](registrar-llaves.md) |
+| POST | `/v1/qr/physical` | Registra el QR físico del comercio y deja el código `19` | [Registrar QR físico](registrar-qr-fisico.md) |
 
-> **Por validar.** Qué sistema llama a la consulta del estado. Cada paso de la inscripción publica además su código por una suscripción (`setQrActivationStatus`), así que falta saber si el portal usa la consulta, la suscripción o las dos. Se resolvería con el equipo del portal. [RegisterQrHandler.java · 293-300](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L293-L300)
+Los seis están bajo `/v1/qr`. Solo la consulta del estado, Validar llaves y Registrar QR físico tocan la tabla de inscripciones; los demás solo llaman a servicios externos.
+
+> **Por validar.** Qué sistema llama a estos endpoints y en qué orden: el código no dice si la validación del comercio y el registro de llaves van antes de la inscripción por cola. Tampoco si el portal sigue el estado con la consulta, con la suscripción `setQrActivationStatus` que publica cada paso, o con las dos. Se resolvería con el equipo del portal. [RegisterQrHandler.java · 293-300](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L293-L300)
 
 ## Dónde se guarda el estado
 
