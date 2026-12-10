@@ -12,6 +12,46 @@ Inscribir el QR es dar de alta el QR de cobro de un comercio. El servicio lo hac
 
 Cada paso deja una fila con un código de estado, y con esas filas se consulta en qué va la inscripción de un comercio. El comercio se identifica por su `idCommerce`. El registro de un QR físico, con `POST /v1/qr/physical`, también deja una fila con su propio código. [RegisterQrPhysicalHandler.java · 122-146](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrPhysicalHandler.java#L122-L146)
 
+### Cómo avanza la inscripción
+
+```mermaid
+flowchart TD
+  accTitle: Pasos de la inscripción del QR y el código que deja cada uno
+  A["Llega un mensaje a la cola de inscripción"] --> P["Descifra los datos, lee la caché del usuario y registra el producto"]
+  P --> S00["00 · Empezó la inscripción"]
+  S00 --> B{"¿Encontró la cuenta de pago?"}
+  B -->|No| S02["02 · Se detiene"]
+  B -->|Sí| S01["01 · Cuenta encontrada"]
+  S01 --> S03["03 · Envía el registro al servicio externo"]
+  S03 --> C{"¿El servicio externo registró el QR?"}
+  C -->|No| S05["05 · Se detiene con el error"]
+  C -->|Sí| S04["04 · QR registrado"]
+  S04 --> D["Deja en cola la generación del QR"]
+  D --> E{"¿Lo logró?"}
+  E -->|No| S07["07 · Falló el envío"]
+  E -->|Sí| S06["06 · Generación en cola"]
+  S06 --> F["Publica el estado y deja en cola el correo de bienvenida"]
+  F --> G{"¿Lo logró?"}
+  G -->|No| S07
+  G -->|Sí| FIN["Inscripción completa, con 06 como último código"]
+```
+
+**Paso a paso del diagrama**
+
+1. Un mensaje de la cola de inscripción inicia el proceso. [QrEnrollListener.java · 42-53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/queue/QrEnrollListener.java#L42-L53)
+2. Antes de escribir cualquier fila, descifra los datos, lee la caché del usuario y, si llega un token de acceso, registra el producto. Si algo de esto falla, el comercio queda sin filas. [RegisterQrHandler.java · 82-100](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L82-L100)
+3. Escribe `00`. [RegisterQrHandler.java · 102-121](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L102-L121)
+4. Busca la cuenta de pago: escribe `01` si la encuentra y `02` si no, y en ese caso se detiene. [RegisterQrHandler.java · 206-247](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L206-L247)
+5. Escribe `03` y llama al servicio externo de registro del QR. [RegisterQrHandler.java · 161-172](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L161-L172)
+6. Si la respuesta no es un registro exitoso, escribe `05` con el error y se detiene. El cliente HTTP convierte cualquier fallo de la llamada en una respuesta de error, así que este paso también cubre tiempos agotados y respuestas sin JSON. [RegisterQrHandler.java · 174-190](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L174-L190), [RegisterQrConsumerHttp.java · 52-71](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RegisterQrConsumerHttp.java#L52-L71)
+7. Si registró el QR, escribe `04` con la llave que asignó el servicio externo. [RegisterQrHandler.java · 192-201](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L192-L201)
+8. Deja en cola la generación del QR y escribe `06`. Si no lo logra, escribe `07`. [RegisterQrHandler.java · 253-259](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L253-L259)
+9. Después del `06` publica el estado y deja en cola el correo de bienvenida. Si cualquiera de las dos cosas falla, también escribe `07`, así que el comercio queda con un `06` y un `07` aunque la generación del QR sí quedó en cola. [RegisterQrHandler.java · 260-278](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L260-L278)
+
+Si algo falla entre dos pasos que no tienen código propio, como leer la caché del comercio entre el `00` y el `01`, no se escribe fila nueva: la inscripción queda en el último código escrito. [RegisterQrHandler.java · 140-159](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L140-L159)
+
+Después de cada código, el servicio también publica el estado por una suscripción. [RegisterQrHandler.java · 293-300](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L293-L300)
+
 ### Códigos de estado
 
 | `status` | Qué significa | Evidencia |
@@ -23,7 +63,7 @@ Cada paso deja una fila con un código de estado, y con esas filas se consulta e
 | `04` | El servicio externo registró el QR | [RegisterQrHandler.java · 192-197](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L192-L197) |
 | `05` | El servicio externo respondió con error; la inscripción se detiene | [RegisterQrHandler.java · 174-189](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L174-L189) |
 | `06` | Dejó en cola la generación del QR. Es el último paso de una inscripción completa | [RegisterQrHandler.java · 253-259](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L253-L259) |
-| `07` | Falló el envío a la cola de generación | [RegisterQrHandler.java · 268-278](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L268-L278) |
+| `07` | Falló el envío a la cola de generación, o lo que sigue al `06`: publicar el estado o dejar en cola el correo de bienvenida | [RegisterQrHandler.java · 268-278](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L268-L278) |
 | `19` | Se registró un QR físico | [RegisterQrPhysicalHandler.java · 141-145](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrPhysicalHandler.java#L141-L145) |
 
 Los códigos están definidos en [CommonConstant.java · 174-184](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/constants/CommonConstant.java#L174-L184).

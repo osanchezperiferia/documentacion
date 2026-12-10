@@ -43,7 +43,20 @@ Si el comercio tiene varias filas, devuelve la de `status` más alto, comparado 
 | `status` | `description` | `statusCode` | Evidencia |
 |---|---|---|---|
 | `04` | La llave (`key`) que el servicio externo asignó al QR | — | [RegisterQrHandler.java · 192-197](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L192-L197) |
-| `05` | El mensaje de error del servicio externo. Si trae `queryCommerce-> Mensaje->` y `AdditionalStatus`, solo el texto entre los dos | El código HTTP que respondió el servicio externo, como texto | [RegisterQrHandler.java · 174-181](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L174-L181), [QRRegistrationErrorMessageTraceFactory.java · 20-29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/QRRegistrationErrorMessageTraceFactory.java#L20-L29) |
+| `05` | El mensaje de error, según la causa (ver la tabla siguiente) | Un código HTTP, como texto, según la causa | [RegisterQrHandler.java · 174-181](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/RegisterQrHandler.java#L174-L181) |
+
+En el `05`, `description` y `statusCode` dependen de cómo terminó la llamada al servicio externo:
+
+| Cómo terminó la llamada | `statusCode` | `description` | Evidencia |
+|---|---|---|---|
+| Respondió un código HTTP de 400 o mayor | Ese código | El mensaje del error HTTP que arma Micronaut, no el cuerpo de la respuesta | [RegisterQrConsumerHttp.java · 58-60](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RegisterQrConsumerHttp.java#L58-L60) |
+| Respondió otro código distinto de 201 | Ese código | El `StatusDesc` de la respuesta, o `Unknown error from provider` si no viene | [RegisterQrConsumerHttp.java · 91-105](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RegisterQrConsumerHttp.java#L91-L105) |
+| Respondió 201 sin `MerchantID`, o con `MerchantID` vacío | `"206"` | `Missing MerchantID in response` | [RegisterQrConsumerHttp.java · 108-124](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RegisterQrConsumerHttp.java#L108-L124) |
+| La respuesta no es JSON | `"400"` | El mensaje del error de lectura | [RegisterQrConsumerHttp.java · 62-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RegisterQrConsumerHttp.java#L62-L64) |
+| Se agotó el tiempo de lectura | `"408"` | El mensaje del error | [RegisterQrConsumerHttp.java · 66-70](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RegisterQrConsumerHttp.java#L66-L70) |
+| Cualquier otro fallo, como no poder conectar | `"500"` | El mensaje del error, o `unknown error` si no tiene | [RegisterQrConsumerHttp.java · 66-70](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RegisterQrConsumerHttp.java#L66-L70), [RegisterQrConsumerHttp.java · 134-141](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RegisterQrConsumerHttp.java#L134-L141) |
+
+En todos los casos, si el mensaje contiene `queryCommerce-> Mensaje->` y `AdditionalStatus`, se guarda solo el texto entre los dos. [QRRegistrationErrorMessageTraceFactory.java · 20-29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/factory/QRRegistrationErrorMessageTraceFactory.java#L20-L29)
 
 `updateDate` es un número: el momento en que se escribió la fila, en milisegundos desde 1970.
 
@@ -115,6 +128,23 @@ sequenceDiagram
 4. Lee todas las filas del comercio, de todas las páginas del resultado. [QrTraceRegisterDaoDynamodb.java · 49-50](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/dynamodb/QrTraceRegisterDaoDynamodb.java#L49-L50)
 5. Se queda con la fila de `status` más alto y responde sus cuatro campos. [QrTraceRegisterDaoDynamodb.java · 51-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/dynamodb/QrTraceRegisterDaoDynamodb.java#L51-L57)
 6. Sin filas, el servicio responde solo `description` con `CAN NOT FIND QR REGISTRATION`. [RetrieveRegisterQrStatusService.java · 44-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/RetrieveRegisterQrStatusService.java#L44-L48)
+
+```mermaid
+flowchart TD
+  accTitle: Decisiones al consultar el estado de inscripción
+  A["Llega la petición"] --> B{"¿Llegó idcommerce con valor?"}
+  B -->|No| R412["HTTP 412, statusCode 01"]
+  B -->|Sí| C["Busca el idCommerce en registry-index"]
+  C --> D{"¿Falló la consulta?"}
+  D -->|Sí| E500["HTTP 500"]
+  D -->|No| F{"¿Encontró filas?"}
+  F -->|No| RNF["HTTP 200, CAN NOT FIND QR REGISTRATION"]
+  F -->|Sí| G["Elige la fila de status más alto"]
+  G --> H{"¿Qué status tiene?"}
+  H -->|"04"| R04["HTTP 200 con status, updateDate y la llave en description"]
+  H -->|"05"| R05["HTTP 200 con status, updateDate, el error en description y statusCode"]
+  H -->|"Otro"| ROTRO["HTTP 200 con status y updateDate"]
+```
 
 ## Elementos
 
