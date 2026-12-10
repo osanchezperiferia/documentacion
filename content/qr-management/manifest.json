@@ -27,11 +27,23 @@
     "api/inscripcion-qr/validar-comercio-rieles": { "order": 12 },
     "api/inscripcion-qr/validar-comercio-core-comercios": { "order": 13 },
     "api/inscripcion-qr/registrar-llaves": { "order": 14 },
-    "api/inscripcion-qr/registrar-qr-fisico": { "order": 15 }
+    "api/inscripcion-qr/registrar-qr-fisico": { "order": 15 },
+    "api/devoluciones": { "order": 16 },
+    "api/devoluciones/listar-motivos": { "order": 17 },
+    "api/devoluciones/consultar-estado": { "order": 18 },
+    "api/devoluciones/enviar-correo": { "order": 19 },
+    "api/errores-qr": { "order": 20 },
+    "api/errores-qr/registrar-error": { "order": 21 },
+    "api/errores-qr/enviar-correo-error": { "order": 22 },
+    "api/usuario-aval": { "order": 23 },
+    "api/usuario-aval/consultar-usuario": { "order": 24 }
   },
   "sections": {
     "api": { "title": "API" },
     "api/sucursales": { "title": "Sucursales" },
-    "api/inscripcion-qr": { "title": "Inscripción del QR" }
+    "api/inscripcion-qr": { "title": "Inscripción del QR" },
+    "api/devoluciones": { "title": "Devoluciones" },
+    "api/errores-qr": { "title": "Errores de QR" },
+    "api/usuario-aval": { "title": "Usuario Aval" }
   }
 }
