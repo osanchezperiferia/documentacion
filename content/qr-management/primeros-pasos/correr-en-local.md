@@ -38,7 +38,7 @@ Hay que hacer este procedimiento porque esas librerías no están en Maven Centr
 
 **Estructura · cambio en build.gradle**
 
-```yaml
+```groovy
 repositories {
     mavenCentral()
     flatDir {
