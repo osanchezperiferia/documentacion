@@ -150,6 +150,8 @@ De su respuesta, el servicio solo usa `MerchantID`. El modelo también lee `Mess
 
 > **Por validar.** El nombre real del servicio de llaves. El código solo da su URL (propiedad `qr.consumer.key.api`) y los textos de respuesta lo llaman *Core*. También falta saber qué sistema llama a este endpoint y en qué momento de la inscripción. Lo sabría el equipo dueño de QR Management.
 
+Deja en el log las cabeceras que envía al servicio de llaves, con la `X-API-Key`, y su respuesta. [RequestKeysConsumerHttp.java · 37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RequestKeysConsumerHttp.java#L37), [RequestKeysConsumerHttp.java · 67](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/RequestKeysConsumerHttp.java#L67)
+
 ## Elementos
 
 | Elemento | Qué es | Evidencia |

@@ -190,6 +190,8 @@ El documento sale del perfil del comercio en la caché; el tipo `NI` se envía c
 
 > **Por validar.** Qué es el servicio de QR físico. El código solo da su URL, en la propiedad `qr.registration.contacts.api`. Tampoco dice qué significa `340`. Lo sabría el equipo dueño de QR Management.
 
+Deja en el log el perfil completo del comercio que lee de la caché, y las cabeceras, con la `X-API-Key`, y el body que envía, con su respuesta. [CommerceProfileCacheService.java · 42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/CommerceProfileCacheService.java#L42), [AthRegisterQrPhysicalConsumerHttp.java · 52-53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AthRegisterQrPhysicalConsumerHttp.java#L52-L53), [AthRegisterQrPhysicalConsumerHttp.java · 75](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/qr/AthRegisterQrPhysicalConsumerHttp.java#L75)
+
 ## Elementos
 
 | Elemento | Qué es | Evidencia |

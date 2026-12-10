@@ -234,6 +234,8 @@ Lo que recibe el servicio de registro:
 
 `Address` es la primera palabra de `address` y `AddressNumber`, el resto. `DaneCode` lleva `cityId`, no `daneCode`. `MDR`, `FaceSale`, `NotFaceSale` y `Country` son fijos. Los campos sin valor no se envían, por la misma regla de las [respuestas](../index.md#cómo-responde-la-api).
 
+Deja en el log el body que recibe, las cabeceras y el body que envía al servicio de registro, con la `X-API-Key`, y su respuesta. [RegisterBranchConsumerHttp.java · 44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L44), [RegisterBranchConsumerHttp.java · 81](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/consumer/branch/RegisterBranchConsumerHttp.java#L81)
+
 ## Elementos
 
 | Elemento | Qué es | Evidencia |
