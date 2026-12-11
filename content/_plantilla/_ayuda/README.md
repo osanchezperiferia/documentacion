@@ -45,7 +45,7 @@ Sin `title` se usa el primer encabezado `# `. Las páginas con `order` van prime
 ## Enlaces e imágenes
 
 - Enlaza otras páginas por la ruta relativa de su archivo `.md`; el ancla de un encabezado va tras `#`.
-- Imágenes (`png`, `jpg`, `jpeg`, `gif`, `webp`, `svg`, `avif`) y adjuntos (además `pdf`, `zip`, `csv`, `txt`, `docx`, `xlsx`, `pptx`) van junto a las páginas, con la extensión en minúsculas.
+- Imágenes (`png`, `jpg`, `jpeg`, `gif`, `webp`, `svg`, `avif`) y adjuntos (además `pdf`, `zip`, `csv`, `txt`, `json`, `docx`, `xlsx`, `pptx`) van junto a las páginas, con la extensión en minúsculas.
 - Un enlace roto, una imagen faltante, un ancla inexistente o un enlace a una página oculta hacen fallar el build.
 
 ## Avisos

@@ -13,7 +13,7 @@ export const RESERVED_IDS = /** @type {const} */ (['pendientes'])
 export const ASSET_EXTENSIONS =/** @type {const} */ (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'avif'])
 
 // Archivos que un enlace puede adjuntar.
-export const ATTACHMENT_EXTENSIONS = /** @type {const} */ ([...ASSET_EXTENSIONS, 'pdf', 'zip', 'csv', 'txt', 'docx', 'xlsx', 'pptx'])
+export const ATTACHMENT_EXTENSIONS = /** @type {const} */ ([...ASSET_EXTENSIONS, 'pdf', 'zip', 'csv', 'txt', 'json', 'docx', 'xlsx', 'pptx'])
 
 /**
  * @typedef {object} Manifest

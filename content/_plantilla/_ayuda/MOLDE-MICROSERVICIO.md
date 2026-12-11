@@ -30,6 +30,7 @@ content/<id>/
 │   └── integraciones.md  mapa de sistemas externos y colas
 ├── api/
 │   ├── index.md          Introducción
+│   ├── <id>.postman_collection.json  colección de Postman
 │   └── <grupo>/
 │       ├── index.md      página del grupo
 │       └── <endpoint>.md una página por endpoint
@@ -96,9 +97,22 @@ Todo sistema externo, tabla y cola que aparece en una tabla Elementos de un endp
 
 Corta. Solo lleva reglas generales: no enumera qué endpoints las cumplen, eso está en la Salida de cada endpoint.
 
-- **Grupos de endpoints**: tabla `Grupo | Contenido | Endpoints | Ver` y una línea que enlaza a Procesos asíncronos.
+- **Grupos de endpoints**: tabla `Grupo | Contenido | Endpoints | Ver`; debajo, el enlace `[Descargar colección de Postman](<id>.postman_collection.json)` y una línea que diga cómo importarla y que hay que cambiar `baseUrl` según el ambiente; después, una línea que enlaza a Procesos asíncronos.
 - **Cómo responde la API**: las reglas comunes, una línea cada una; tabla `Caso | HTTP | Cuerpo` con los errores del framework y de los manejadores globales, y un solo ejemplo. Las páginas de endpoint remiten aquí y no las repiten.
 - **Autenticación y autorización** y **Trazabilidad**: uno o dos párrafos cortos con lo que hace el código.
+
+## Colección de Postman (`api/<id>.postman_collection.json`)
+
+Cada servicio tiene su colección de Postman en `api/`, con el id del proyecto en el nombre. Se genera desde el código, no a mano, con estas reglas:
+
+- **Formato**: Postman Collection v2.1. `info` con el nombre del servicio y una descripción de una línea que dice de qué commit se generó: el `commit` del manifest.
+- **Variables**: una sola variable de colección, `baseUrl`, con `http://localhost:8080` (o el puerto del servicio). Ninguna otra variable, valor real, token ni secreto.
+- **Carpetas**: una por grupo de la API, con los mismos nombres y el mismo orden que en el visor, y una petición por endpoint de los controladores (`@Get`, `@Post`, `@Put`, `@Delete`), más `GET /health` si el servicio lo publica.
+- **Cada petición**: método y ruta exactos del controlador sobre `{{baseUrl}}`, con los parámetros de ruta como variables de Postman (`:merchantId`) y los de consulta; las cabeceras que lee el endpoint, activas las obligatorias y desactivadas las opcionales; `Content-Type: application/json` si lleva body, y el body de ejemplo con los mismos valores ficticios de su página.
+- **Descripción de cada petición**: una línea de qué hace y la ruta de su página en el visor, como `/qr-management/api/sucursales/registrar`.
+- **Comprobación**: el JSON es válido y sus peticiones coinciden una a una con las anotaciones de los controladores.
+
+La colección se regenera en el mismo commit en que cambia un endpoint: su ruta, su método, sus cabeceras, sus parámetros o su body.
 
 ## Página de grupo (`api/<grupo>/index.md`)
 

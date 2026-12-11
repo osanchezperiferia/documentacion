@@ -91,3 +91,25 @@ for (const [caso, markdown] of [
     }
   })
 }
+
+test('admite un adjunto .json, como la colección de Postman de la API', () => {
+  const root = enDisco({
+    'api/index.md': '# API\n\n[Descargar colección de Postman](demo.postman_collection.json)',
+    'api/demo.postman_collection.json': '{}',
+  })
+  try {
+    const [{ pages }] = loadContent(root)
+    assert.deepEqual(pages[0].attachments, [{ href: 'demo.postman_collection.json', path: 'api/demo.postman_collection.json' }])
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('rechaza un adjunto .json que no existe', () => {
+  const root = enDisco({ 'index.md': '# A\n\n[colección](falta.json)' })
+  try {
+    assert.throws(() => loadContent(root), /falta\.json/)
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
