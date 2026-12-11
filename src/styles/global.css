@@ -79,6 +79,66 @@
   color-scheme: light;
 }
 
+/* Paleta del PDF, la del visor del frontend (su tailwind.config.js): solo existe en el documento de impresión
+   (pages/PrintPage pone <html data-print>). Azules de marca, grises azulados, azul de Entrada, verde de Salida,
+   rosa de Estructura y amarillo de "Por validar"; tipografías Plus Jakarta Sans (texto) y Jost (títulos). */
+html[data-print] {
+  --pdf-font-text: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pdf-font-display: 'Jost', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --pdf-font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, Consolas, monospace;
+
+  --pdf-sky-50: #eef8fd;
+  --pdf-sky-100: #d6eefb;
+  --pdf-sky-400: #5dbaeb;
+  --pdf-sky-500: #2a9fdb;
+  --pdf-sky-600: #0b7dbb;
+  --pdf-sky-700: #0a6597;
+
+  --pdf-slate-50: #f7f7fc;
+  --pdf-slate-100: #eff0f6;
+  --pdf-slate-200: #d9dbe9;
+  --pdf-slate-300: #b4bbd0;
+  --pdf-slate-400: #8a91ad;
+  --pdf-slate-500: #6e7191;
+  --pdf-slate-600: #4e4b66;
+  --pdf-slate-700: #2f3a55;
+  --pdf-slate-800: #1a2840;
+  --pdf-slate-900: #0c1b2b;
+  --pdf-slate-950: #001635;
+
+  --pdf-indigo-50: #eef2f9;
+  --pdf-indigo-200: #b9c8e2;
+  --pdf-indigo-600: #334e80;
+  --pdf-indigo-700: #2a416b;
+
+  --pdf-blue-50: #eef1ff;
+  --pdf-blue-400: #7088fc;
+  --pdf-blue-700: #21379a;
+
+  --pdf-emerald-50: #edfbef;
+  --pdf-emerald-400: #53d86a;
+  --pdf-emerald-700: #1e7b32;
+
+  --pdf-violet-50: #fdeef0;
+  --pdf-violet-400: #eb5560;
+  --pdf-violet-500: #e73642;
+  --pdf-violet-700: #a91c28;
+  --pdf-violet-800: #861a23;
+  --pdf-violet-950: #3d0a0f;
+
+  --pdf-amber-50: #fff9e6;
+  --pdf-amber-400: #ffcb2f;
+  --pdf-amber-800: #7d5a05;
+  --pdf-amber-950: #352502;
+
+  --pdf-white: #ffffff;
+  /* Panel de código claro, como el del PDF del frontend. */
+  --pdf-code-bg: #f6f8fb;
+  --pdf-code-bar: #eef2f8;
+  --pdf-code-text: #14142b;
+  --pdf-code-chip: #e3e8f1;
+}
+
 /* Solo en pantalla: al imprimir se aplican siempre los tokens claros de :root. */
 @media screen {
   [data-theme='dark'] {

@@ -6,7 +6,6 @@ import { Sidebar } from './components/Sidebar/Sidebar'
 import { TableOfContents } from './components/MarkdownPage/TableOfContents'
 import { forgetFailedPages, usePageContent } from './domain/pageContent'
 import { normalizePath, printSilentPath, projects } from './domain/registry'
-import type { Project } from './domain/types'
 import { PRINT_PATH, PRINT_SILENT } from './domain/paths.mjs'
 import { useIsMobile } from './navigation/useIsMobile'
 import { useRouteScroll } from './navigation/useRouteScroll'
@@ -23,8 +22,6 @@ import styles from './App.module.css'
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-  // Proyecto cuyo PDF se está preparando con "Descargar PDF": su documento se monta en esta misma página.
-  const [printing, setPrinting] = useState<Project>()
   const mobile = useIsMobile()
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const sidebarContainerRef = useRef<HTMLDivElement>(null)
@@ -38,9 +35,8 @@ export default function App() {
   const showToc = documentPage !== undefined && tocHeadings.length >= 2
   // Un solo "Descargar PDF" para todo el proyecto, en su inicio y en sus páginas.
   const printProject = project && (path === `/${project.id}` || documentPage) ? project : undefined
-  // /:proyecto/imprimir/sin-dialogo (npm run pdf): el mismo documento, sin abrir el diálogo.
-  const silentProject = projects.find((item) => path === printSilentPath(item))
-  const printed = printing ?? silentProject
+  // /:proyecto/imprimir/sin-dialogo, solo para npm run pdf: el documento de impresión y nada más.
+  const printedProject = projects.find((item) => path === printSilentPath(item))
 
   // Al pasar a escritorio el cajón deja de existir.
   useEffect(() => {
@@ -91,9 +87,17 @@ export default function App() {
     }
   }, [sidebarOpen, mobile])
 
+  if (printedProject) {
+    return (
+      <ThemeProvider>
+        <PrintDocument key={printedProject.id} project={printedProject} />
+      </ThemeProvider>
+    )
+  }
+
   return (
     <ThemeProvider>
-      <div className={printed ? `${styles.app} ${styles.printing}` : styles.app}>
+      <div className={styles.app}>
         <a className={styles.skipLink} href="#main" ref={(element) => { if (element) element.inert = searchOpen || sidebarOpen && mobile }} onClick={(event) => {
           // Sin cambiar la URL: saltar al contenido no es una navegación.
           event.preventDefault()
@@ -111,8 +115,6 @@ export default function App() {
               onOpenSearch={() => setSearchOpen(true)}
               menuOpen={sidebarOpen && mobile}
               printProject={printProject}
-              preparingPdf={printing !== undefined}
-              onDownloadPdf={() => setPrinting(printProject)}
             />
           </div>
           <div className={styles.body}>
@@ -146,7 +148,6 @@ export default function App() {
           </div>
         </div>
         {searchOpen && <SearchDialog project={project} onClose={() => setSearchOpen(false)} />}
-        {printed && <PrintDocument key={printed.id} project={printed} dialog={printing !== undefined} onDone={() => setPrinting(undefined)} />}
       </div>
     </ThemeProvider>
   )

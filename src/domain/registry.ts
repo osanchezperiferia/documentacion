@@ -91,6 +91,27 @@ export function pageNumber(project: Project, page: Page) {
   return numbers.get(page) ?? ''
 }
 
+/**
+ * Números del PDF: cada sección de primer nivel con páginas es un número ("1", "2"...) y cada página dentro
+ * de ella lleva el suyo detrás ("3.1", "3.2", "3.2.1"), según pageNumbers. El inicio del proyecto no lleva número.
+ */
+export function printNumbers(project: Project) {
+  const pages = new Map<Page, string>()
+  const sections = new Map<Section, string>()
+  let count = 0
+  for (const { section, children } of sectionGroups(project)) {
+    const inside = project.pages.filter((page) => page.path && (page.folder === section.folder || children.some((child) => page.folder === child.folder)))
+    if (!inside.length) continue
+    const number = String(++count)
+    sections.set(section, number)
+    for (const page of inside) {
+      const own = pageNumber(project, page)
+      pages.set(page, own ? `${number}.${own}` : number)
+    }
+  }
+  return { pages, sections }
+}
+
 /** Primera página de una sección en el orden de lectura: su index.md o, si no tiene, la primera de la carpeta. */
 export function sectionEntry(project: Project, section: Section) {
   return sectionIndex(project, section) ?? project.pages.find((page) => page.path && (page.folder === section.folder || isInside(page.folder, section.folder)))

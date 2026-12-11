@@ -8,6 +8,7 @@ import path from 'node:path'
 import { ASSET_EXTENSIONS, compareText, publishPages, resolveImage } from '../../src/domain/contentRules.mjs'
 import { imageSize } from './imageSize.mjs'
 import { loadContent } from './loadContent.mjs'
+import { pdfDirectory } from '../pdfStatus.mjs'
 
 const INDEX = 'virtual:content'
 const SEARCH = 'virtual:content-search'
@@ -16,6 +17,8 @@ const PAGE = 'virtual:content-page-'
 
 function buildModel(root) {
   const pages = []
+  // PDF publicado de cada proyecto (npm run pdf): public/pdf/<id>.pdf, junto a content/.
+  const pdfs = pdfDirectory(path.dirname(root))
   const projects = loadContent(root).map(({ directory, manifest, pages: all }) => {
     const { pages: ordered, sections } = publishPages(all, manifest.sections)
     return {
@@ -33,6 +36,7 @@ function buildModel(root) {
       commit: manifest.commit,
       updated: manifest.updated,
       status: manifest.status,
+      pdf: fs.existsSync(path.join(pdfs, `${manifest.id}.pdf`)),
       sections,
       pages: ordered.map((page) => ({ ...page, directory })),
     }
@@ -122,9 +126,12 @@ export function contentPlugin() {
       if (page) return pageModule(page)
     },
     configureServer(server) {
-      server.watcher.add(root)
+      // También public/pdf/: al generar un PDF aparece su botón "Descargar PDF".
+      const pdfs = pdfDirectory(path.dirname(root))
+      server.watcher.add([root, pdfs])
       const refresh = (file) => {
-        if (!path.resolve(file).startsWith(root + path.sep)) return
+        const changed = path.resolve(file)
+        if (!changed.startsWith(root + path.sep) && !changed.startsWith(pdfs + path.sep)) return
         model = undefined
         for (const [id, module] of server.moduleGraph.idToModuleMap) {
           if (id.startsWith('\0virtual:content')) server.moduleGraph.invalidateModule(module)

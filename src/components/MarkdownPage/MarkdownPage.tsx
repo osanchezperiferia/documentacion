@@ -9,7 +9,8 @@ import { codeContent, codeLanguage } from './codeChildren'
 import { MermaidBlock } from './MermaidBlock'
 import { PageLoading } from './PageLoading'
 import { ScrollTable } from './ScrollTable'
-import { rehypePrintBlocks } from './printBlocks'
+import { rehypePrintBlocks, rehypePrintDesign } from './printBlocks'
+import type { CodeRole } from './printBlocks'
 import { rehypeTaskLabels } from './taskLabels'
 import { resolveImage } from '../../domain/paths.mjs'
 import { rehypePlugins, remarkPlugins } from '../../domain/markdownTree.mjs'
@@ -24,11 +25,31 @@ interface Props {
   content?: PageContent
 }
 
+interface ViewProps extends Props {
+  /** En el documento del PDF: su diseño de impresión y el número de la página ("3.2"; vacío sin número). */
+  print?: { number: string }
+}
+
+const printBlockClasses = { label: styles.blockLabel, pair: styles.diagramPair, steps: styles.diagramSteps, stacked: styles.diagramStacked }
+
 const renderPlugins: NonNullable<typeof rehypePlugins> = [
   ...(rehypePlugins ?? []),
   rehypeTaskLabels,
-  [rehypePrintBlocks, { label: styles.blockLabel, pair: styles.diagramPair, steps: styles.diagramSteps }],
+  [rehypePrintBlocks, printBlockClasses],
 ]
+
+/** En el PDF, además: las etiquetas de rol pasan a la barra del código y los h2 llevan número. */
+function printPlugins(number: string): NonNullable<typeof rehypePlugins> {
+  return [
+    ...(rehypePlugins ?? []),
+    rehypeTaskLabels,
+    [rehypePrintDesign, { number, headingNumber: styles.headingNumber }],
+    [rehypePrintBlocks, printBlockClasses],
+  ]
+}
+
+/** Enlace de evidencia: un archivo del repositorio en GitHub ("Archivo.java · 31-39"). */
+const EVIDENCE = /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\//
 
 // "Por validar" y "En desarrollo" también se reúnen en la página de pendientes (markdownTree.mjs).
 const notices: Record<string, IconName> = { Nota: 'info', Importante: 'flag', Advertencia: 'alert', 'Por validar': 'alert', 'En desarrollo': 'code' }
@@ -49,10 +70,10 @@ function noticeOf(children: ReactNode) {
   return match?.[1] ?? null
 }
 
-function Pre({ children }: { children?: ReactNode }) {
+function Pre({ children, role, label }: { children?: ReactNode; role?: CodeRole; label?: string }) {
   return codeLanguage(children) === 'mermaid'
     ? <MermaidBlock code={codeContent(children)}>{children}</MermaidBlock>
-    : <CodeBlock>{children}</CodeBlock>
+    : <CodeBlock role={role} label={label}>{children}</CodeBlock>
 }
 
 function localAsset(page: Page, content: PageContent, href: string) {
@@ -60,13 +81,15 @@ function localAsset(page: Page, content: PageContent, href: string) {
   return asset.type === 'local' ? { path: asset.path, ...content.assets[asset.path] } : null
 }
 
-export function MarkdownView({ project, page, content }: Props) {
+export function MarkdownView({ project, page, content, print }: ViewProps) {
+  const printNumber = print?.number
+  const plugins = useMemo(() => printNumber === undefined ? renderPlugins : printPlugins(printNumber), [printNumber])
   // Los componentes de abajo se definen en cada dibujo: sin memorizar el resultado, un cambio de
   // ancla los volvería a montar y los diagramas se dibujarían de nuevo desde cero.
   const body = useMemo(() => content && (
     <ReactMarkdown
       remarkPlugins={remarkPlugins}
-      rehypePlugins={renderPlugins}
+      rehypePlugins={plugins}
       urlTransform={defaultUrlTransform}
       components={{
         a: (all) => {
@@ -74,6 +97,7 @@ export function MarkdownView({ project, page, content }: Props) {
           if (!href) return <span>{children}</span>
           if (href.startsWith('#')) return <Link to={`${pageUrl(project, page)}${href}`} {...props}>{children}</Link>
           if (/^[a-z][a-z\d+.-]*:/i.test(href) || href.startsWith('//')) {
+            if (plugins !== renderPlugins && EVIDENCE.test(href)) return <a href={href} className={styles.evidence} {...props}>{children}</a>
             return <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>
           }
           if (href.startsWith('/')) return <a href={href} {...props}>{children}</a>
@@ -97,12 +121,16 @@ export function MarkdownView({ project, page, content }: Props) {
           // loading va antes que src para que el navegador no empiece la descarga de inmediato.
           return <img loading={local?.width ? 'lazy' : undefined} width={local?.width} height={local?.height} src={external ? src : local?.url} alt={alt ?? ''} {...props} />
         },
-         pre: (props) => <Pre>{props.children}</Pre>,
+         pre: (all) => {
+           const props = all as typeof all & { 'data-role'?: CodeRole; 'data-label'?: string }
+           return <Pre role={props['data-role']} label={props['data-label']}>{all.children}</Pre>
+         },
          blockquote: (all) => {
            const { children, ...props } = domProps(all)
            const variant = noticeOf(children)
            if (!variant) return <blockquote {...props}>{children}</blockquote>
-           return <div className={variant === 'Por validar' ? `${styles.notice} ${styles.noticeWarning}` : styles.notice} role="note" aria-label={variant}>
+           const tone = variant === 'Por validar' ? styles.noticeWarning : variant === 'En desarrollo' ? styles.noticeDevelopment : ''
+           return <div className={tone ? `${styles.notice} ${tone}` : styles.notice} role="note" aria-label={variant}>
              <Icon name={notices[variant]} size={20} />
              <div className={styles.noticeBody}>{children}</div>
            </div>
@@ -110,11 +138,11 @@ export function MarkdownView({ project, page, content }: Props) {
          table: (all) => <ScrollTable {...domProps(all)} />,
       }}
     >{content.markdown}</ReactMarkdown>
-  ), [project, page, content])
+  ), [project, page, content, plugins])
 
   if (!content) return <PageLoading />
 
-  return <div className={styles.content}>{body}</div>
+  return <div className={print ? `${styles.content} ${styles.printView}` : styles.content}>{body}</div>
 }
 
 export function MarkdownPage({ project, page, content }: Props) {

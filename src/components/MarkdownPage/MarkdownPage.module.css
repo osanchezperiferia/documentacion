@@ -564,3 +564,441 @@
     transition: none;
   }
 }
+
+/* ---- Diseño del PDF (MarkdownView con print, solo en el documento de pages/PrintPage) ----
+   El del visor del frontend en su modo de impresión: paleta y tipografías de html[data-print] (global.css).
+   La pantalla de las páginas normales no cambia: estas reglas solo aplican con .printView. */
+.content.printView {
+  color: var(--pdf-slate-700);
+  font-family: var(--pdf-font-text);
+  font-size: 9.5pt;
+  line-height: 1.55;
+}
+
+.content.printView h2,
+.content.printView h3,
+.content.printView h4 {
+  color: var(--pdf-slate-950);
+  font-family: var(--pdf-font-display);
+  font-weight: 600;
+  letter-spacing: -.005em;
+}
+
+.content.printView h2 {
+  margin: 14pt 0 6pt;
+  padding-bottom: 3pt;
+  border-bottom: 1px solid var(--pdf-slate-200);
+  color: var(--pdf-slate-900);
+  font-size: 13pt;
+}
+
+.content.printView h3 {
+  margin: 10pt 0 5pt;
+  font-size: 11pt;
+}
+
+.content.printView h4 {
+  margin: 8pt 0 4pt;
+  font-size: 10pt;
+}
+
+/* "3.2.1" delante de cada h2 de la página. */
+.headingNumber {
+  margin-right: 7pt;
+  color: var(--pdf-sky-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.content.printView strong {
+  color: var(--pdf-slate-900);
+  font-weight: 600;
+}
+
+.content.printView a {
+  color: var(--pdf-sky-600);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Evidencias (archivos del repositorio en GitHub): pastilla gris pequeña "Archivo · líneas", sin color de enlace. */
+.content.printView a.evidence {
+  display: inline-block;
+  margin: 1pt 0;
+  padding: 0 5pt;
+  border: 1px solid var(--pdf-slate-200);
+  border-radius: 999px;
+  background: var(--pdf-slate-50);
+  color: var(--pdf-slate-500);
+  font-family: var(--pdf-font-mono);
+  font-size: 6.8pt;
+  font-weight: 400;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.content.printView :not(pre) > code {
+  padding: .5pt 3pt;
+  border: 0;
+  border-radius: 4px;
+  background: var(--pdf-slate-100);
+  color: var(--pdf-slate-800);
+  font-family: var(--pdf-font-mono);
+  font-size: .86em;
+  font-weight: 500;
+}
+
+.content.printView .brokenLink {
+  color: var(--pdf-slate-500);
+}
+
+.content.printView img {
+  border-color: var(--pdf-slate-200);
+}
+
+.content.printView blockquote {
+  border-left-color: var(--pdf-slate-200);
+  color: var(--pdf-slate-600);
+}
+
+/* Tablas: cabecera sombreada, filas con separador fino y texto de 8.5pt. */
+.content.printView .tableScroll {
+  border-color: var(--pdf-slate-200);
+  border-radius: 10px;
+  background: var(--pdf-white);
+}
+
+.content.printView .tableScroll table {
+  font-size: 8.5pt;
+  line-height: 1.45;
+}
+
+.content.printView .tableScroll thead {
+  background: var(--pdf-slate-50);
+}
+
+.content.printView .tableScroll th {
+  color: var(--pdf-slate-900);
+  font-weight: 600;
+  vertical-align: bottom;
+}
+
+.content.printView .tableScroll th,
+.content.printView .tableScroll td {
+  padding: 3.5pt 6pt;
+  border-top-color: var(--pdf-slate-100);
+  /* Las palabras no se parten (una columna corta no queda "Tex/to"); el código, sí. */
+  overflow-wrap: break-word;
+}
+
+.content.printView .tableScroll thead tr:first-child th {
+  border-bottom: 1px solid var(--pdf-slate-200);
+}
+
+.content.printView .tableScroll td:first-child {
+  color: var(--pdf-slate-900);
+  font-weight: 500;
+}
+
+.content.printView .tableScroll tbody tr:hover {
+  background: transparent;
+}
+
+.content.printView .tableScroll code {
+  font-size: .84em;
+}
+
+/* Avisos: Por validar en amarillo; En desarrollo en rosa; Nota, Importante y Advertencia como la nota del frontend. */
+.content.printView .notice {
+  display: block;
+  padding: 6pt 12pt;
+  border: 0;
+  border-left: 4px solid var(--pdf-sky-400);
+  border-radius: 12px;
+  background: var(--pdf-sky-50);
+  color: var(--pdf-slate-800);
+}
+
+.content.printView .notice > svg {
+  display: none;
+}
+
+.content.printView .notice p {
+  margin: 2pt 0;
+}
+
+.content.printView .noticeBody > p:first-child > strong:first-child {
+  color: var(--pdf-slate-900);
+}
+
+.content.printView .noticeWarning {
+  border-left-color: var(--pdf-amber-400);
+  background: var(--pdf-amber-50);
+  color: var(--pdf-amber-950);
+}
+
+.content.printView .noticeWarning strong,
+.content.printView .noticeWarning .noticeBody > p:first-child > strong:first-child {
+  color: var(--pdf-amber-800);
+}
+
+.content.printView .noticeDevelopment {
+  border-left-color: var(--pdf-violet-500);
+  background: var(--pdf-violet-50);
+  color: var(--pdf-violet-950);
+}
+
+.content.printView .noticeDevelopment strong,
+.content.printView .noticeDevelopment .noticeBody > p:first-child > strong:first-child {
+  color: var(--pdf-violet-800);
+}
+
+/* Bloques de código: panel claro con barra superior (lenguaje y rol). La etiqueta "Entrada · …" es la barra. */
+.content.printView .codeBlock {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--pdf-slate-200);
+  border-radius: 10px;
+  background: var(--pdf-code-bg);
+}
+
+.content.printView .codeBar {
+  padding: 3pt 10pt;
+  border-bottom: 1px solid var(--pdf-slate-200);
+  border-radius: 0;
+  background: var(--pdf-code-bar);
+  color: var(--pdf-slate-700);
+  font-size: 7.5pt;
+  font-weight: 500;
+}
+
+.content.printView .copyButton {
+  display: none;
+}
+
+.codeTitle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6pt;
+}
+
+.content.printView .codeLanguage {
+  padding: 0 4pt;
+  border-radius: 4px;
+  background: var(--pdf-code-chip);
+  color: var(--pdf-slate-700);
+  font-size: 6.5pt;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.content.printView .roleChip {
+  padding: 0 4pt;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 6.5pt;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+/* Rol del ejemplo: acento de color a la izquierda y etiqueta del mismo color. */
+.content.printView .codeBlockRole::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+}
+
+.content.printView .role_entrada::before {
+  background: var(--pdf-blue-400);
+}
+
+.content.printView .role_entrada .roleChip {
+  background: var(--pdf-blue-50);
+  color: var(--pdf-blue-700);
+}
+
+.content.printView .role_salida::before {
+  background: var(--pdf-emerald-400);
+}
+
+.content.printView .role_salida .roleChip {
+  background: var(--pdf-emerald-50);
+  color: var(--pdf-emerald-700);
+}
+
+.content.printView .role_estructura::before {
+  background: var(--pdf-violet-400);
+}
+
+.content.printView .role_estructura .roleChip {
+  background: var(--pdf-violet-50);
+  color: var(--pdf-violet-700);
+}
+
+.content.printView .codeBlock pre {
+  padding: 6pt 12pt;
+  border-radius: 0;
+  background: transparent;
+  color: var(--pdf-code-text);
+  font-family: var(--pdf-font-mono);
+  font-size: 7.8pt;
+  line-height: 1.5;
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.content.printView .codeBlock code {
+  color: var(--pdf-code-text);
+  white-space: pre-wrap;
+}
+
+.content.printView .jsonKey {
+  color: var(--pdf-sky-700);
+}
+
+.content.printView .jsonString {
+  color: var(--pdf-emerald-700);
+}
+
+.content.printView .jsonNumber,
+.content.printView .jsonLiteral {
+  color: var(--pdf-amber-800);
+}
+
+.content.printView .jsonPunctuation {
+  color: var(--pdf-slate-600);
+}
+
+/* Diagramas: recuadro blanco con borde fino, al ancho de su columna y sin pasar del alto de la hoja. */
+.content.printView [data-diagram] {
+  margin: 0 0 9pt;
+  padding: 6pt;
+  border: 1px solid var(--pdf-slate-200);
+  border-radius: 12px;
+  background: var(--pdf-white);
+}
+
+/* Paso a paso: diagrama a la izquierda y recuadro sombreado a la derecha, con números en círculos. */
+.content.printView .diagramPair {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 14pt;
+  align-items: start;
+  margin-bottom: 10pt;
+  break-inside: avoid;
+}
+
+.content.printView .diagramPair > * {
+  margin-bottom: 0;
+}
+
+.content.printView .diagramPair [data-diagram] svg {
+  max-height: 150mm;
+}
+
+/* Los de secuencia son anchos: el diagrama ocupa la hoja y los pasos van debajo, en dos columnas. */
+.content.printView .diagramStacked {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8pt;
+  break-inside: auto;
+}
+
+.content.printView .diagramStacked [data-diagram] {
+  break-inside: avoid;
+}
+
+.content.printView .diagramStacked [data-diagram] svg {
+  max-height: 125mm;
+}
+
+.content.printView .diagramStacked .diagramSteps ol {
+  columns: 2;
+  column-gap: 20pt;
+}
+
+.content.printView .diagramStacked .diagramSteps li {
+  break-inside: avoid;
+}
+
+.content.printView .diagramSteps {
+  display: block;
+  min-width: 0;
+  padding: 8pt 12pt;
+  border: 1px solid var(--pdf-indigo-200);
+  border-radius: 12px;
+  background: var(--pdf-indigo-50);
+}
+
+.content.printView .diagramSteps .blockLabel {
+  display: flex;
+  align-items: center;
+  gap: 5pt;
+  margin: 0;
+  color: var(--pdf-indigo-700);
+  font-size: 7pt;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.content.printView .diagramSteps .blockLabel strong {
+  color: inherit;
+  font-weight: 600;
+}
+
+.content.printView .diagramSteps .blockLabel::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 9pt;
+  border-radius: 999px;
+  background: var(--pdf-indigo-600);
+}
+
+.content.printView .diagramSteps ol {
+  margin: 6pt 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.content.printView .diagramSteps ol > li {
+  position: relative;
+  margin: 3pt 0;
+  padding-left: 19pt;
+  font-size: 7.8pt;
+  line-height: 1.4;
+  counter-increment: paso;
+}
+
+/* Las evidencias del paso a paso, más juntas: el recuadro tiene que caber al lado de su diagrama. */
+.content.printView .diagramSteps a.evidence {
+  margin: 0;
+  font-size: 6.3pt;
+  line-height: 1.5;
+}
+
+.content.printView .diagramSteps ol > li::before {
+  content: counter(paso);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 13pt;
+  height: 13pt;
+  border-radius: 999px;
+  background: var(--pdf-indigo-600);
+  color: var(--pdf-white);
+  font-size: 6.5pt;
+  font-weight: 600;
+}
+
+/* Las demás etiquetas en negrita que presentan un bloque. */
+.content.printView .blockLabel {
+  color: var(--pdf-slate-900);
+}

@@ -1,62 +1,66 @@
+/* Documento del PDF (/:proyecto/imprimir/sin-dialogo): diseño de impresión del visor del frontend, con su paleta
+   (html[data-print] en global.css) y sus tipografías (printFonts.css). En pantalla se ve como una hoja. */
 .document {
-  width: 100%;
-  min-width: 0;
-  padding: 32px 48px 72px;
-  overflow-wrap: anywhere;
-}
-
-/* En pantalla, fuera de la vista pero con su ancho de hoja: los diagramas necesitan caja para dibujarse.
-   (display: none no deja medirlos.) En papel es lo único que se imprime (App oculta el resto). */
-.printRoot {
-  position: absolute;
-  top: 0;
-  left: -10000px;
   width: 273mm;
-  visibility: hidden;
-  pointer-events: none;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 32px 40px 72px;
+  background: var(--pdf-white);
+  color: var(--pdf-slate-700);
+  font-family: var(--pdf-font-text);
+  font-size: 9.5pt;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
-/* /:proyecto/imprimir/sin-dialogo (npm run pdf): lo único que se ve en pantalla. */
-.status {
-  margin: 32px 48px;
-  color: var(--color-text-soft);
-  font-size: 14px;
+.document code {
+  font-family: var(--pdf-font-mono);
 }
 
-.kicker {
-  composes: kicker from '../../styles/shared.module.css';
-}
-
+/* Portada: nombre del documento en mayúsculas pequeñas, el proyecto en grande y la ficha en un recuadro sombreado. */
 .cover {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 18px;
-  padding: 72px 0 56px;
-  border-bottom: 1px solid var(--color-border);
+  justify-content: center;
+  min-height: 170mm;
+}
+
+.coverKicker {
+  color: var(--pdf-sky-600);
+  font-size: 10.5pt;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
 }
 
 .cover h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 48px;
+  margin: 10pt 0 0;
+  color: var(--pdf-slate-900);
+  font-family: var(--pdf-font-display);
+  font-size: 36pt;
   font-weight: 700;
   letter-spacing: -.01em;
   line-height: 1.1;
 }
 
 .description {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 18px;
+  margin: 10pt 0 0;
+  color: var(--pdf-slate-600);
+  font-size: 12pt;
 }
 
 .facts {
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 8px 24px;
-  margin: 12px 0 0;
-  font-size: 14px;
+  grid-template-columns: 10rem 1fr;
+  gap: 9pt 18pt;
+  margin: 28pt 0 0;
+  padding: 18pt;
+  border: 1px solid var(--pdf-slate-100);
+  border-radius: 16px;
+  background: var(--pdf-slate-50);
+  font-size: 10pt;
 }
 
 .facts div {
@@ -64,7 +68,7 @@
 }
 
 .facts dt {
-  color: var(--color-text-muted);
+  color: var(--pdf-slate-900);
   font-weight: 600;
 }
 
@@ -73,19 +77,27 @@
 }
 
 .facts code {
-  font-family: var(--font-mono);
-  font-size: 13px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--pdf-slate-100);
+  color: var(--pdf-slate-800);
+  font-size: 9pt;
+  font-weight: 500;
 }
 
+/* Índice en dos columnas, con los números de sección y de página. */
 .toc {
-  padding: 40px 0;
-  border-bottom: 1px solid var(--color-border);
+  break-before: page;
 }
 
 .toc h2 {
-  margin: 0 0 16px;
-  font-family: var(--font-display);
-  font-size: 28px;
+  margin: 0 0 12pt;
+  padding-bottom: 6pt;
+  border-bottom: 1px solid var(--pdf-slate-200);
+  color: var(--pdf-slate-900);
+  font-family: var(--pdf-font-display);
+  font-size: 18pt;
+  font-weight: 600;
 }
 
 .tocList {
@@ -94,25 +106,30 @@
   list-style: none;
 }
 
+.toc > .tocList {
+  columns: 2;
+  column-gap: 36pt;
+}
+
 .tocList li {
-  margin: 4px 0;
+  margin: 2.5pt 0;
 }
 
 .tocList .tocList {
-  padding-left: 20px;
+  padding-left: 16pt;
 }
 
 .tocSection {
-  margin-top: 16px !important;
+  margin-top: 10pt !important;
 }
 
 .tocLabel {
   display: block;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--pdf-slate-900);
+  font-family: var(--pdf-font-display);
+  font-size: 11pt;
   font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  break-after: avoid;
 }
 
 .tocNested {
@@ -120,149 +137,101 @@
 }
 
 .toc a {
-  color: var(--color-text);
-}
-
-.toc a:hover {
-  color: var(--color-accent);
+  color: var(--pdf-slate-700);
+  text-decoration: none;
 }
 
 .number {
   display: inline-block;
-  min-width: 2.5em;
-  color: var(--color-text-muted);
+  min-width: 3em;
+  color: var(--pdf-sky-600);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.page {
-  padding-top: 48px;
-  border-bottom: 1px solid var(--color-border);
+.tocList li:not(.tocSection, .tocNested) {
+  break-inside: avoid;
 }
 
+/* Hoja nueva donde dice startsSheet (registry.ts): cada sección, cada endpoint y cada proceso. */
+.sheet {
+  break-before: page;
+}
+
+.page:not(.sheet) {
+  margin-top: 18pt;
+}
+
+/* Rótulo de la sección en su primera página: "3  Arquitectura". */
+.sectionTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 10pt;
+  margin: 0 0 12pt;
+  padding-bottom: 6pt;
+  border-bottom: 2px solid var(--pdf-sky-500);
+  color: var(--pdf-slate-900);
+  font-family: var(--pdf-font-display);
+  font-size: 20pt;
+  font-weight: 700;
+  line-height: 1.2;
+  break-after: avoid;
+}
+
+.sectionNumber {
+  color: var(--pdf-sky-600);
+}
+
+/* Título de cada página: franja con borde izquierdo de color, "3.2 Contenedores (C4, nivel 2)". */
 .pageHeading {
-  padding-bottom: 20px;
-  margin-bottom: 28px;
-  border-bottom: 1px solid var(--color-border);
+  margin-bottom: 10pt;
+  break-inside: avoid;
+  break-after: avoid;
+}
+
+.kicker {
+  display: block;
+  margin-bottom: 4pt;
+  color: var(--pdf-slate-500);
+  font-size: 7.5pt;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
 
 .pageHeading h2 {
-  margin: 8px 0 8px;
-  font-family: var(--font-display);
-  font-size: 36px;
-  line-height: 1.15;
+  margin: 0;
+  padding: 5pt 10pt 5pt 12pt;
+  border-left: 3px solid var(--pdf-sky-500);
+  border-radius: 0 8px 8px 0;
+  background: var(--pdf-sky-50);
+  color: var(--pdf-slate-950);
+  font-family: var(--pdf-font-display);
+  font-size: 15pt;
+  font-weight: 600;
+  letter-spacing: -.005em;
+  line-height: 1.25;
 }
 
 .pageHeading h2 .number {
   min-width: 0;
-  margin-right: 12px;
+  margin-right: 8pt;
+  color: var(--pdf-sky-700);
 }
 
 .summary {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 17px;
+  margin: 6pt 0 0;
+  color: var(--pdf-slate-500);
+  font-size: 10pt;
 }
 
 .error {
-  color: var(--color-warning-strong);
+  color: var(--pdf-violet-700);
 }
 
 @media print {
-  .printRoot {
-    position: static;
-    width: auto;
-    visibility: visible;
-  }
-
   .document {
+    width: auto;
     padding: 0;
-    font-size: 9.5pt;
-  }
-
-  /* La portada ocupa su hoja (A4 horizontal: 184 mm útiles de alto) con el contenido centrado. */
-  .cover {
-    justify-content: center;
-    min-height: 170mm;
-    padding: 0;
-    border-bottom: 0;
-  }
-
-  .cover h1 {
-    font-size: 36pt;
-  }
-
-  .description {
-    font-size: 13pt;
-  }
-
-  .facts {
-    font-size: 10pt;
-  }
-
-  .facts code {
-    font-size: 9.5pt;
-  }
-
-  .toc h2 {
-    font-size: 18pt;
-  }
-
-  /* Hoja nueva solo antes del índice y en las páginas que dice startsSheet (registry.ts): cada sección,
-     cada endpoint y cada proceso. Las demás siguen a continuación, separadas por su título. */
-  .toc,
-  .sheet {
-    break-before: page;
-  }
-
-  .toc,
-  .page {
-    padding: 0;
-    border-bottom: 0;
-  }
-
-  .page:not(.sheet) {
-    margin-top: 20pt;
-    padding-top: 14pt;
-    border-top: 1px solid var(--color-border);
-  }
-
-  .pageHeading {
-    padding-bottom: 8pt;
-    margin-bottom: 12pt;
-  }
-
-  .pageHeading h2 {
-    margin: 4pt 0;
-    font-size: 20pt;
-  }
-
-  .summary {
-    font-size: 11pt;
-  }
-
-  /* Solo las entradas sueltas: una sección entera del índice sí puede pasar a la otra columna. */
-  .tocList li:not(.tocSection, .tocNested),
-  .pageHeading {
-    break-inside: avoid;
-  }
-
-  /* Las tablas se parten entre filas (MarkdownPage repite la cabecera): enteras dejarían media hoja en blanco. */
-  .page td,
-  .page th {
-    overflow-wrap: break-word;
-  }
-
-  /* El índice en dos columnas para que quepa en la hoja apaisada; un rótulo no se queda solo al pie. */
-  .toc > .tocList {
-    columns: 2;
-    column-gap: 48px;
-  }
-
-  .tocLabel {
-    break-after: avoid;
-  }
-
-  .pageHeading {
-    break-after: avoid;
   }
 }

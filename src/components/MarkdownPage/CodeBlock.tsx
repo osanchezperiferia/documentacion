@@ -3,15 +3,22 @@ import type { ComponentProps } from 'react'
 import { jsonTokens } from '../../domain/jsonTokens'
 import { Icon } from '../Icon/Icon'
 import { codeContent, codeElement, codeLanguage } from './codeChildren'
+import type { CodeRole } from './printBlocks'
 import { useScrollRegion } from './useScrollRegion'
 import styles from './MarkdownPage.module.css'
 
-type Props = ComponentProps<'pre'>
+type Props = ComponentProps<'pre'> & {
+  /** Solo en el PDF: el rol que daba la etiqueta "Entrada · …" (ver rehypePrintDesign) y el resto de su texto. */
+  role?: CodeRole
+  label?: string
+}
+
+const ROLE_NAMES: Record<CodeRole, string> = { entrada: 'Entrada', salida: 'Salida', estructura: 'Estructura' }
 
 /** Líneas por debajo de las cuales un bloque de código no se parte en el PDF. */
 const SHORT_LINES = 25
 
-export function CodeBlock({ children, ...props }: Props) {
+export function CodeBlock({ children, role, label, ...props }: Props) {
   const code = codeElement(children)
   const language = codeLanguage(children) ?? 'texto'
   const [status, setStatus] = useState('Copiar')
@@ -36,10 +43,17 @@ export function CodeBlock({ children, ...props }: Props) {
 
   // En papel, solo los bloques cortos evitan partirse entre hojas.
   const short = codeContent(code?.props.children ?? children).trimEnd().split('\n').length < SHORT_LINES
+  const roleClass = role ? styles[`role_${role}`] : ''
   return (
-    <div className={short ? `${styles.codeBlock} ${styles.codeBlockShort}` : styles.codeBlock}>
+    <div className={[styles.codeBlock, short && styles.codeBlockShort, role && styles.codeBlockRole, roleClass].filter(Boolean).join(' ')}>
       <div className={styles.codeBar}>
-        <span>{language}</span>
+        {role
+          ? <span className={styles.codeTitle}>
+              <span className={styles.codeLanguage}>{language}</span>
+              <span className={styles.roleChip}>{ROLE_NAMES[role]}</span>
+              {label && <span>{label}</span>}
+            </span>
+          : <span className={styles.codeTitle}><span className={styles.codeLanguage}>{language}</span></span>}
         <button type="button" className={styles.copyButton} onClick={copy}>
           <Icon name={status === 'Copiado' ? 'check' : 'copy'} size={16} />
           {status}

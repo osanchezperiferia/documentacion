@@ -71,6 +71,8 @@ export interface Project {
   commit?: string
   updated?: string
   status?: string
+  /** Tiene su PDF publicado en public/pdf/<id>.pdf (npm run pdf). */
+  pdf: boolean
   /** Cuántos avisos pendientes tiene, por tipo. */
   pending: Record<PendingKind, number>
   /** En orden de lectura; no incluye secciones vacías. */

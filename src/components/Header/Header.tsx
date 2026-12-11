@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 import { Link } from 'react-router'
 import styles from './Header.module.css'
 import { APP_NAME } from '../../data/constants'
+import { pdfTitle } from '../../domain/registry'
 import type { Project } from '../../domain/types'
 import { Icon } from '../Icon/Icon'
 import { SearchBar } from '../SearchBar/SearchBar'
@@ -15,22 +15,11 @@ interface HeaderProps {
   onProjectChange: () => void
   onOpenSearch: () => void
   menuOpen: boolean
-  /** En el inicio y en las páginas de un proyecto: "Descargar PDF" prepara su documento e imprime sin salir de la página. */
+  /** En el inicio y en las páginas de un proyecto con PDF publicado: "Descargar PDF" descarga public/pdf/<id>.pdf. */
   printProject?: Project
-  /** Mientras se prepara el PDF el botón dice "Preparando PDF…" y no responde. */
-  preparingPdf: boolean
-  onDownloadPdf: () => void
 }
 
-export function Header({ onToggleSidebar, sidebarOpen, menuButtonRef, onProjectChange, onOpenSearch, menuOpen, printProject, preparingPdf, onDownloadPdf }: HeaderProps) {
-  const printButton = useRef<HTMLButtonElement>(null)
-  const wasPreparing = useRef(false)
-
-  // Al deshabilitarse, el botón pierde el foco: al terminar vuelve a él si no se movió a otra parte.
-  useEffect(() => {
-    if (wasPreparing.current && !preparingPdf && document.activeElement === document.body) printButton.current?.focus()
-    wasPreparing.current = preparingPdf
-  }, [preparingPdf])
+export function Header({ onToggleSidebar, sidebarOpen, menuButtonRef, onProjectChange, onOpenSearch, menuOpen, printProject }: HeaderProps) {
 
   return (
     <header className={styles.header}>
@@ -61,20 +50,18 @@ export function Header({ onToggleSidebar, sidebarOpen, menuButtonRef, onProjectC
           <Icon name="search" size={18} />
         </button>
 
-        {printProject && (
-          <button
-            type="button"
-            ref={printButton}
+        {printProject?.pdf && (
+          // Descarga directa del PDF generado con npm run pdf: sin diálogo y sin cambiar de página.
+          <a
             className={styles.printButton}
-            onClick={onDownloadPdf}
-            disabled={preparingPdf}
-            aria-label={preparingPdf ? 'Preparando PDF…' : `Descargar PDF de toda la documentación de ${printProject.name}`}
+            href={`/pdf/${encodeURIComponent(printProject.id)}.pdf`}
+            download={`${pdfTitle(printProject)}.pdf`}
+            aria-label={`Descargar PDF de toda la documentación de ${printProject.name}`}
           >
             <Icon name="download" size={18} />
-            <span className={styles.printText}>{preparingPdf ? 'Preparando PDF…' : 'Descargar PDF'}</span>
-          </button>
+            <span className={styles.printText}>Descargar PDF</span>
+          </a>
         )}
-        <span className={styles.visuallyHidden} aria-live="polite">{preparingPdf ? 'Preparando PDF…' : ''}</span>
 
         <ThemeToggle />
       </div>

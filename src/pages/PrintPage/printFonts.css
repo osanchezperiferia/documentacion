@@ -1,0 +1,66 @@
+/* Tipografías del PDF, las del visor del frontend (licencia OFL en src/fuentes/): Jost para los títulos y
+   Plus Jakarta Sans para el texto. Solo las usa la paleta del PDF (html[data-print] en global.css), así que
+   el navegador no las descarga en las demás páginas. */
+@font-face {
+  font-family: 'Jost';
+  src: url('../../fuentes/Jost-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Jost';
+  src: url('../../fuentes/Jost-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Jost';
+  src: url('../../fuentes/Jost-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../../fuentes/PlusJakartaSans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../../fuentes/PlusJakartaSans-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../../fuentes/PlusJakartaSans-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../../fuentes/PlusJakartaSans-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../../fuentes/PlusJakartaSans-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: block;
+}

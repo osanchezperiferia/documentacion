@@ -4,8 +4,10 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { publishPages } from '../src/domain/contentRules.mjs'
-import { menuPages, pdfTitle, printFooter, startsSheet } from '../src/domain/registry.ts'
+import { menuPages, pdfTitle, printFooter, printNumbers, startsSheet } from '../src/domain/registry.ts'
+import { rehypePrintBlocks, rehypePrintDesign } from '../src/components/MarkdownPage/printBlocks.ts'
 import { pdfProjects } from '../scripts/pdfProjects.mjs'
+import { pdfWarning, pdfWarnings } from '../scripts/pdfStatus.mjs'
 import { demo } from './proyecto.mjs'
 
 /** Proyecto como lo publica el build (vitePlugin.mjs): sin ocultas y en orden de lectura. */
@@ -138,4 +140,65 @@ test('npm run pdf genera un PDF por proyecto publicado: sin carpetas _ ni carpet
   assert.deepEqual(pdfProjects(content), ['alfa', 'zeta'])
   assert.deepEqual(pdfProjects(content, ['zeta']), ['zeta'])
   assert.throws(() => pdfProjects(content, ['_plantilla']), /no existe el proyecto _plantilla \(disponibles: alfa, zeta\)/)
+})
+
+test('en el PDF cada sección es un número y sus páginas N.M, también las de las secciones internas', () => {
+  const project = publish({
+    'index.md': '# Inicio',
+    'arquitectura/index.md': '---\norder: 1\n---\n# Arquitectura',
+    'arquitectura/contenedores.md': '---\norder: 2\n---\n# Contenedores',
+    'api/index.md': '---\norder: 3\n---\n# API',
+    'api/sucursales/index.md': '---\norder: 4\n---\n# Sucursales',
+    'api/sucursales/registrar.md': '---\norder: 5\n---\n# Registrar',
+  })
+  const { pages, sections } = printNumbers(project)
+  assert.deepEqual(menuPages(project).map((page) => pages.get(page) ?? ''), ['', '1.1', '1.2', '2.1', '2.2', '2.2.1'])
+  assert.deepEqual([...sections].map(([section, number]) => `${number} ${section.label}`), ['1 Arquitectura', '2 Api'])
+})
+
+/** Árbol hast mínimo para los plugins de printBlocks. */
+const text = (value) => ({ type: 'text', value })
+const el = (tagName, children = [], properties = {}) => ({ type: 'element', tagName, properties, children })
+const label = (value) => el('p', [el('strong', [text(value)])])
+const code = (language, value) => el('pre', [el('code', [text(value)], { className: [`language-${language}`] })])
+
+test('en el PDF la etiqueta "Entrada · …" pasa a la barra del bloque de código y no se repite', () => {
+  const tree = el('root', [
+    label('Entrada · lo que recibe'), text('\n'), code('json', '{}'),
+    label('Salida · lo que responde.'), code('json', '{}'),
+    label('Estructura · lo que envía'), el('p', [text('sin código después')]),
+  ])
+  rehypePrintDesign({ number: '', headingNumber: 'n' })(tree)
+  const blocks = tree.children.filter((node) => node.tagName === 'pre')
+  assert.deepEqual(blocks.map((node) => [node.properties.dataRole, node.properties.dataLabel]), [['entrada', 'lo que recibe'], ['salida', 'lo que responde']])
+  assert.equal(tree.children.filter((node) => node.tagName === 'p').length, 2)
+})
+
+test('en el PDF los h2 de una página numerada llevan N.M.K; sin número no se numeran', () => {
+  const numbered = el('root', [el('h2', [text('Entrada')]), el('h2', [text('Salida')])])
+  rehypePrintDesign({ number: '3.2', headingNumber: 'n' })(numbered)
+  assert.deepEqual(numbered.children.map((node) => node.children[0].children[0].value), ['3.2.1', '3.2.2'])
+  const plain = el('root', [el('h2', [text('Inicio')])])
+  rehypePrintDesign({ number: '', headingNumber: 'n' })(plain)
+  assert.equal(plain.children[0].children[0].value, 'Inicio')
+})
+
+test('un diagrama de secuencia con su paso a paso se marca para ir apilado', () => {
+  const tree = el('root', [code('mermaid', 'sequenceDiagram\n  A->>B: hola'), label('Paso a paso del diagrama'), el('ol', [el('li', [text('Uno')])])])
+  rehypePrintBlocks({ label: 'l', pair: 'par', steps: 'pasos', stacked: 'apilado' })(tree)
+  assert.deepEqual(tree.children[0].properties.className, ['par', 'apilado'])
+})
+
+test('el build avisa cuando el PDF no es del último commit que tocó el contenido', () => {
+  assert.equal(pdfWarning('qr-management', { commit: 'abc' }, 'abc'), null)
+  assert.equal(pdfWarning('qr-management', { commit: 'abc' }, 'def'), 'El PDF de qr-management está desactualizado: corre npm run pdf')
+  assert.equal(pdfWarning('qr-management', null, 'def'), 'El PDF de qr-management está desactualizado: corre npm run pdf')
+  // Sin git (o sin commits del proyecto) no se puede saber: no se avisa.
+  assert.equal(pdfWarning('qr-management', null, null), null)
+})
+
+test('solo se revisan los proyectos que tienen su PDF publicado', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'visor-pdf-status-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  assert.deepEqual(pdfWarnings(root, ['qr-management']), [])
 })

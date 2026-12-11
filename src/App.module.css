@@ -78,16 +78,6 @@
   .skipLink {
     display: none;
   }
-
-  /* Con el documento de impresión montado (pages/PrintPage), solo se imprime él: nada de la aplicación. */
-  .printing {
-    display: block;
-    min-height: 0;
-  }
-
-  .printing > .appContent {
-    display: none;
-  }
 }
 
 /* Solo en pantalla: una hoja A4 es más estrecha y no debe recibir el diseño móvil. */

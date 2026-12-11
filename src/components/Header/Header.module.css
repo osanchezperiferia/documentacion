@@ -101,18 +101,9 @@
   cursor: pointer;
 }
 
-.printButton:disabled {
-  cursor: progress;
-  opacity: .6;
-}
-
-.visuallyHidden {
-  composes: visuallyHidden from '../../styles/shared.module.css';
-}
-
 .menuButton:hover,
 .mobileSearch:hover,
-.printButton:hover:enabled {
+.printButton:hover {
   background: var(--color-surface-hover);
 }
 
