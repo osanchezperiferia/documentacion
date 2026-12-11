@@ -1,5 +1,5 @@
 import content from 'virtual:content'
-import { PRINT_PATH, resolveMarkdownLink } from './paths.mjs'
+import { PRINT_PATH, PRINT_SILENT, resolveMarkdownLink } from './paths.mjs'
 import type { Page, Project, Section } from './types'
 
 export { resolveMarkdownLink }
@@ -123,8 +123,23 @@ export function pageUrl(project: Project, page: Page) {
 }
 
 /** Vista de impresión del proyecto: su PDF completo. */
-export function printUrl(project: Project) {
-  return `/${project.id}/${PRINT_PATH}`
+/** Ruta que usa `npm run pdf`: el documento de impresión sin abrir el diálogo. */
+export function printSilentPath(project: Pick<Project, 'id'>) {
+  return `/${project.id}/${PRINT_PATH}/${PRINT_SILENT}`
+}
+
+/**
+ * En el PDF, ¿la página empieza en hoja nueva? Sí al empezar cada sección de primer nivel (salvo la raíz)
+ * y en cada página de endpoint (api/<grupo>/, salvo su index.md) y de proceso (procesos/, salvo su index.md),
+ * las carpetas que fija el molde de microservicio. Las demás siguen a continuación de la anterior.
+ * @param previous la página anterior en el orden del PDF (menuPages)
+ */
+export function startsSheet(page: Pick<Page, 'path' | 'folder'>, previous?: Pick<Page, 'folder'>) {
+  if (!page.path || !page.folder) return false
+  const [top] = page.folder.split('/')
+  if (!previous || previous.folder.split('/')[0] !== top) return true
+  if (page.path === page.folder) return false
+  return (top === 'api' && page.folder.includes('/')) || page.folder === 'procesos'
 }
 
 /** Título de la vista de impresión; Chrome lo usa como nombre del PDF. */

@@ -120,10 +120,10 @@ async function generate(id) {
     for (;;) {
       const { result } = await send('Runtime.evaluate', { expression: "document.documentElement.dataset.listo === '1'", returnByValue: true }, sessionId)
       if (result?.value === true) break
-      if (Date.now() > limit) throw new Error(`la vista de impresión no terminó de descargar las páginas y dibujar los diagramas en ${TIMEOUT / 60_000} minutos (revísala en ${origin}/${id}/${PRINT_PATH})`)
+      if (Date.now() > limit) throw new Error(`la vista de impresión no terminó de descargar las páginas y dibujar los diagramas en ${TIMEOUT / 60_000} minutos (revísala en ${origin}/${id}/${PRINT_PATH}/${PRINT_SILENT})`)
       await pause(300)
     }
-    const { data } = await send('Page.printToPDF', { landscape: true, printBackground: true, preferCSSPageSize: true, generateDocumentOutline: true }, sessionId)
+    const { data } = await send('Page.printToPDF', { landscape: true, printBackground: true, preferCSSPageSize: true, displayHeaderFooter: false, generateDocumentOutline: true }, sessionId)
     const file = path.join(output, `${id}.pdf`)
     fs.writeFileSync(file, Buffer.from(data, 'base64'))
     return file

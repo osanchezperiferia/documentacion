@@ -8,6 +8,9 @@ import styles from './MarkdownPage.module.css'
 
 type Props = ComponentProps<'pre'>
 
+/** Líneas por debajo de las cuales un bloque de código no se parte en el PDF. */
+const SHORT_LINES = 25
+
 export function CodeBlock({ children, ...props }: Props) {
   const code = codeElement(children)
   const language = codeLanguage(children) ?? 'texto'
@@ -31,8 +34,10 @@ export function CodeBlock({ children, ...props }: Props) {
     }
   }
 
+  // En papel, solo los bloques cortos evitan partirse entre hojas.
+  const short = codeContent(code?.props.children ?? children).trimEnd().split('\n').length < SHORT_LINES
   return (
-    <div className={styles.codeBlock}>
+    <div className={short ? `${styles.codeBlock} ${styles.codeBlockShort}` : styles.codeBlock}>
       <div className={styles.codeBar}>
         <span>{language}</span>
         <button type="button" className={styles.copyButton} onClick={copy}>

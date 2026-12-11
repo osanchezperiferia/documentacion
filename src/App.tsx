@@ -5,7 +5,8 @@ import { Header } from './components/Header/Header'
 import { Sidebar } from './components/Sidebar/Sidebar'
 import { TableOfContents } from './components/MarkdownPage/TableOfContents'
 import { forgetFailedPages, usePageContent } from './domain/pageContent'
-import { normalizePath, projects } from './domain/registry'
+import { normalizePath, printSilentPath, projects } from './domain/registry'
+import type { Project } from './domain/types'
 import { PRINT_PATH, PRINT_SILENT } from './domain/paths.mjs'
 import { useIsMobile } from './navigation/useIsMobile'
 import { useRouteScroll } from './navigation/useRouteScroll'
@@ -14,7 +15,7 @@ import { SearchDialog } from './components/SearchDialog/SearchDialog'
 import { CatalogPage } from './pages/CatalogPage/CatalogPage'
 import { ProjectPage } from './pages/ProjectPage/ProjectPage'
 import { PendingPage } from './pages/PendingPage/PendingPage'
-import { PrintPage } from './pages/PrintPage/PrintPage'
+import { PrintDocument, PrintPage } from './pages/PrintPage/PrintPage'
 import { NotFoundPage } from './pages/NotFoundPage/NotFoundPage'
 import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary'
 import styles from './App.module.css'
@@ -22,6 +23,8 @@ import styles from './App.module.css'
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  // Proyecto cuyo PDF se está preparando con "Descargar PDF": su documento se monta en esta misma página.
+  const [printing, setPrinting] = useState<Project>()
   const mobile = useIsMobile()
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const sidebarContainerRef = useRef<HTMLDivElement>(null)
@@ -35,6 +38,9 @@ export default function App() {
   const showToc = documentPage !== undefined && tocHeadings.length >= 2
   // Un solo "Descargar PDF" para todo el proyecto, en su inicio y en sus páginas.
   const printProject = project && (path === `/${project.id}` || documentPage) ? project : undefined
+  // /:proyecto/imprimir/sin-dialogo (npm run pdf): el mismo documento, sin abrir el diálogo.
+  const silentProject = projects.find((item) => path === printSilentPath(item))
+  const printed = printing ?? silentProject
 
   // Al pasar a escritorio el cajón deja de existir.
   useEffect(() => {
@@ -87,7 +93,7 @@ export default function App() {
 
   return (
     <ThemeProvider>
-      <div className={styles.app}>
+      <div className={printed ? `${styles.app} ${styles.printing}` : styles.app}>
         <a className={styles.skipLink} href="#main" ref={(element) => { if (element) element.inert = searchOpen || sidebarOpen && mobile }} onClick={(event) => {
           // Sin cambiar la URL: saltar al contenido no es una navegación.
           event.preventDefault()
@@ -105,6 +111,8 @@ export default function App() {
               onOpenSearch={() => setSearchOpen(true)}
               menuOpen={sidebarOpen && mobile}
               printProject={printProject}
+              preparingPdf={printing !== undefined}
+              onDownloadPdf={() => setPrinting(printProject)}
             />
           </div>
           <div className={styles.body}>
@@ -127,8 +135,7 @@ export default function App() {
                     <Route path="/" element={<CatalogPage />} />
                     <Route path="/pendientes" element={<PendingPage />} />
                     <Route path="/:proyecto" element={<ProjectPage />} />
-                    <Route path={`/:proyecto/${PRINT_PATH}`} element={<PrintPage dialog />} />
-                    <Route path={`/:proyecto/${PRINT_PATH}/${PRINT_SILENT}`} element={<PrintPage dialog={false} />} />
+                    <Route path={`/:proyecto/${PRINT_PATH}/${PRINT_SILENT}`} element={<PrintPage />} />
                     <Route path="/:proyecto/*" element={<ProjectPage />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
@@ -139,6 +146,7 @@ export default function App() {
           </div>
         </div>
         {searchOpen && <SearchDialog project={project} onClose={() => setSearchOpen(false)} />}
+        {printed && <PrintDocument key={printed.id} project={printed} dialog={printing !== undefined} onDone={() => setPrinting(undefined)} />}
       </div>
     </ThemeProvider>
   )

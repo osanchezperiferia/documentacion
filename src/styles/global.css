@@ -183,10 +183,28 @@ html[data-scroll-lock='gutter'] {
   }
 }
 
-/* La hoja del PDF; el pie de página lo pone la vista de impresión (pages/PrintPage), que sabe el proyecto. */
+/* La hoja del PDF. Los seis espacios del borde se definen todos, vacíos, para que el navegador no ponga
+   su fecha, título, dirección ni número; el pie (izquierda y derecha) lo pone pages/PrintPage, que sabe el proyecto.
+   En la portada van todos vacíos: content: "" y no none, que dejaría a Chrome poner los suyos. */
 @page {
   size: A4 landscape;
-  margin: 14mm 14mm 16mm;
+  margin: 12mm 12mm 14mm;
+
+  @top-left { content: ""; }
+  @top-center { content: ""; }
+  @top-right { content: ""; }
+  @bottom-left { content: ""; }
+  @bottom-center { content: ""; }
+  @bottom-right { content: ""; }
+}
+
+@page :first {
+  @top-left { content: ""; }
+  @top-center { content: ""; }
+  @top-right { content: ""; }
+  @bottom-left { content: ""; }
+  @bottom-center { content: ""; }
+  @bottom-right { content: ""; }
 }
 
 @media print {

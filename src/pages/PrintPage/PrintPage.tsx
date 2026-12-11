@@ -1,31 +1,26 @@
-import { Fragment, Suspense, useEffect, useRef, useState } from 'react'
+import { Fragment, Suspense, useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
-import { Icon } from '../../components/Icon/Icon'
+import { useParams } from 'react-router'
 import { lazyMarkdown } from '../../components/MarkdownPage/lazyMarkdown'
 import { PageLoading } from '../../components/MarkdownPage/PageLoading'
 import { usePageContent } from '../../domain/pageContent'
-import { formatDate, menuPages, pageNumber, pdfTitle, printFooter, projects, sectionGroups, sectionIndex, sectionPages, sectionTrail } from '../../domain/registry'
+import { formatDate, menuPages, pageNumber, pdfTitle, printFooter, projects, sectionGroups, sectionIndex, sectionPages, sectionTrail, startsSheet } from '../../domain/registry'
 import type { Page, Project, Section } from '../../domain/types'
 import { useTheme } from '../../theme/ThemeContext'
 import { NotFoundPage } from '../NotFoundPage/NotFoundPage'
 import { whenPrintReady } from './printReady'
 import styles from './PrintPage.module.css'
 
-interface Props {
-  /** Abre el diálogo de impresión al terminar. Sin él (/imprimir/sin-dialogo) solo marca <html data-listo="1"> para `npm run pdf`. */
-  dialog: boolean
-}
-
 /**
- * Vista de impresión del proyecto: portada, índice y todas las páginas en el orden del menú, cada una
- * desde una hoja nueva, en A4 horizontal y con el tema claro. Las páginas ocultas no se publican, así
- * que tampoco aparecen aquí.
+ * /:proyecto/imprimir/sin-dialogo, solo para `npm run pdf`: el documento lo monta App en su contenedor de
+ * impresión (el resto de la aplicación no se imprime); aquí solo se dice en qué va.
  */
-export function PrintPage({ dialog }: Props) {
+export function PrintPage() {
   const { proyecto } = useParams()
   const project = projects.find((item) => item.id === proyecto)
-  return project ? <PrintDocument key={project.id} project={project} dialog={dialog} /> : <NotFoundPage />
+  return project
+    ? <p className={styles.status} role="status">Preparando el PDF de {project.name}: descargando las páginas y dibujando los diagramas…</p>
+    : <NotFoundPage />
 }
 
 /** Para el CSS de @page: sin comillas ni barras que cierren la cadena. */
@@ -33,15 +28,30 @@ function cssString(text: string) {
   return `"${text.replace(/["\\\n]/g, ' ')}"`
 }
 
-function PrintDocument({ project, dialog }: { project: Project; dialog: boolean }) {
+interface Props {
+  project: Project
+  /** Abre el diálogo de impresión al terminar. Sin él (npm run pdf) solo marca <html data-listo="1">. */
+  dialog: boolean
+  /** Se llama al cerrar el diálogo, se haya guardado el PDF o no. */
+  onDone?: () => void
+}
+
+/**
+ * Documento de impresión del proyecto: portada, índice y todas las páginas en el orden del menú, en A4
+ * horizontal y con el tema claro. Las páginas ocultas no se publican, así que tampoco aparecen aquí.
+ * Va en un contenedor oculto en pantalla; en papel es lo único que se imprime.
+ */
+export function PrintDocument({ project, dialog, onDone }: Props) {
   const { theme, forceTheme } = useTheme()
   const root = useRef<HTMLDivElement>(null)
-  const printed = useRef(false)
-  const [ready, setReady] = useState(false)
+  const done = useRef(onDone)
+  done.current = onDone
   // Las páginas se dibujan cuando ya rige el tema claro: así los diagramas no se dibujan dos veces.
   const light = theme === 'light'
 
-  // Tema claro, título (Chrome lo usa como nombre del PDF) y hoja con su pie; al salir, todo vuelve a como estaba.
+  // Tema claro, título (Chrome lo usa como nombre del PDF) y pie de las hojas; al desmontarse, todo vuelve a como estaba.
+  // Los demás espacios del borde van vacíos en global.css para que el navegador no ponga los suyos; la portada
+  // se repite aquí, después del pie, porque Chrome deja que el último @page gane aunque :first sea más específico.
   useEffect(() => {
     forceTheme('light')
     const previousTitle = document.title
@@ -54,8 +64,12 @@ function PrintDocument({ project, dialog }: { project: Project; dialog: boolean 
         @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt var(--font-sans); color: var(--color-text-muted); }
       }
       @page :first {
-        @bottom-left { content: none; }
-        @bottom-right { content: none; }
+        @top-left { content: ""; }
+        @top-center { content: ""; }
+        @top-right { content: ""; }
+        @bottom-left { content: ""; }
+        @bottom-center { content: ""; }
+        @bottom-right { content: ""; }
       }`
     document.head.appendChild(style)
     return () => {
@@ -66,21 +80,38 @@ function PrintDocument({ project, dialog }: { project: Project; dialog: boolean 
     }
   }, [project, forceTheme])
 
-  // Listo: todo descargado, todos los diagramas dibujados y las fuentes cargadas.
+  // Listo: todo descargado, todos los diagramas dibujados y las fuentes cargadas. Entonces se imprime una vez.
   useEffect(() => {
     const element = root.current
     if (!light || !element) return
     let current = true
+    const media = window.matchMedia('print')
+    let printing = false
+    // afterprint llega también al cancelar; el cambio de la consulta print es el respaldo de los navegadores que no lo envían.
+    function finish() {
+      if (!printing) return
+      printing = false
+      window.removeEventListener('afterprint', finish)
+      media.removeEventListener('change', onMedia)
+      done.current?.()
+    }
+    function onMedia(event: MediaQueryListEvent) {
+      if (!event.matches) finish()
+    }
     void whenPrintReady(element).then(() => {
       if (!current) return
-      setReady(true)
       document.documentElement.dataset.listo = '1'
-      if (dialog && !printed.current) {
-        printed.current = true
-        window.print()
-      }
+      if (!dialog) return
+      printing = true
+      window.addEventListener('afterprint', finish)
+      media.addEventListener('change', onMedia)
+      window.print()
     })
-    return () => { current = false }
+    return () => {
+      current = false
+      window.removeEventListener('afterprint', finish)
+      media.removeEventListener('change', onMedia)
+    }
   }, [light, dialog])
 
   const pages = menuPages(project)
@@ -96,48 +127,38 @@ function PrintDocument({ project, dialog }: { project: Project; dialog: boolean 
   ] satisfies [string, ReactNode][]).filter(([, value]) => Boolean(value))
 
   return (
-    <div className={styles.document} ref={root}>
-      <div className={styles.toolbar}>
-        <Link to={`/${project.id}`} className={styles.back}><Icon name="arrow-left" size={16} />Volver a {project.name}</Link>
-        <p role="status">
-          {ready
-            ? <>Listo. En el diálogo elige <strong>Guardar como PDF</strong>; la hoja ya va en A4 horizontal.</>
-            : 'Preparando el documento: descargando las páginas y dibujando los diagramas…'}
-        </p>
-        <button type="button" className={styles.printButton} disabled={!ready} onClick={() => window.print()}>
-          <Icon name="download" size={16} />
-          Descargar PDF
-        </button>
+    // Oculto en pantalla e inerte: la página que se está leyendo sigue siendo la única para el teclado y los lectores de pantalla.
+    <div className={styles.printRoot} ref={(element) => { if (element) element.inert = true }}>
+      <div className={styles.document} ref={root}>
+        <header className={styles.cover}>
+          <span className={styles.kicker}>Documentación técnica</span>
+          <h1>{project.name}</h1>
+          <p className={styles.description}>{project.description}</p>
+          {facts.length > 0 && (
+            <dl className={styles.facts} aria-label="Ficha del proyecto">
+              {facts.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
+            </dl>
+          )}
+        </header>
+
+        <nav className={styles.toc} aria-labelledby="indice">
+          <h2 id="indice">Índice</h2>
+          <ol className={styles.tocList}>
+            {pages.filter((page) => !page.path).map((page) => <TocItem key={page.source} project={project} page={page} href={anchor(page)} />)}
+            {sectionGroups(project).map(({ section, children }) => (
+              <li key={section.folder} className={styles.tocSection}>
+                <span className={styles.tocLabel}>{section.label}</span>
+                <ol className={styles.tocList}>
+                  {sectionPages(project, section.folder).map((page) => <TocItem key={page.source} project={project} page={page} href={anchor(page)} />)}
+                  {children.map((child) => <TocChild key={child.folder} project={project} section={child} anchor={anchor} />)}
+                </ol>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        {light && pages.map((page, index) => <PrintedPage key={page.source} project={project} page={page} id={anchor(page)} sheet={startsSheet(page, pages[index - 1])} />)}
       </div>
-
-      <header className={styles.cover}>
-        <span className={styles.kicker}>Documentación técnica</span>
-        <h1>{project.name}</h1>
-        <p className={styles.description}>{project.description}</p>
-        {facts.length > 0 && (
-          <dl className={styles.facts} aria-label="Ficha del proyecto">
-            {facts.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
-          </dl>
-        )}
-      </header>
-
-      <nav className={styles.toc} aria-labelledby="indice">
-        <h2 id="indice">Índice</h2>
-        <ol className={styles.tocList}>
-          {pages.filter((page) => !page.path).map((page) => <TocItem key={page.source} project={project} page={page} href={anchor(page)} />)}
-          {sectionGroups(project).map(({ section, children }) => (
-            <li key={section.folder} className={styles.tocSection}>
-              <span className={styles.tocLabel}>{section.label}</span>
-              <ol className={styles.tocList}>
-                {sectionPages(project, section.folder).map((page) => <TocItem key={page.source} project={project} page={page} href={anchor(page)} />)}
-                {children.map((child) => <TocChild key={child.folder} project={project} section={child} anchor={anchor} />)}
-              </ol>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      {light && pages.map((page) => <PrintedPage key={page.source} project={project} page={page} id={anchor(page)} />)}
     </div>
   )
 }
@@ -172,8 +193,8 @@ function TocChild({ project, section, anchor }: { project: Project; section: Sec
   )
 }
 
-/** Una página del proyecto, empezando en hoja nueva; el Markdown y los diagramas son los de la página normal. */
-function PrintedPage({ project, page, id }: { project: Project; page: Page; id: string }) {
+/** Una página del proyecto, en hoja nueva o a continuación (startsSheet); el Markdown y los diagramas son los de la página normal. */
+function PrintedPage({ project, page, id, sheet }: { project: Project; page: Page; id: string; sheet: boolean }) {
   const { content, error } = usePageContent(page)
   const { MarkdownView } = lazyMarkdown()
   const number = pageNumber(project, page)
@@ -181,7 +202,7 @@ function PrintedPage({ project, page, id }: { project: Project; page: Page; id: 
   const section = trail[trail.length - 1]?.label
 
   return (
-    <section className={styles.page} aria-labelledby={id}>
+    <section className={sheet ? `${styles.page} ${styles.sheet}` : styles.page} aria-labelledby={id}>
       <header className={styles.pageHeading}>
         <span className={styles.kicker}>{section ?? project.name}</span>
         <h2 id={id}>{number && <span className={styles.number}>{number}</span>}{page.path ? page.title : 'Inicio'}</h2>

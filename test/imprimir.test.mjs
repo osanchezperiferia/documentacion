@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { publishPages } from '../src/domain/contentRules.mjs'
-import { menuPages, pdfTitle, printFooter } from '../src/domain/registry.ts'
+import { menuPages, pdfTitle, printFooter, startsSheet } from '../src/domain/registry.ts'
 import { pdfProjects } from '../scripts/pdfProjects.mjs'
 import { demo } from './proyecto.mjs'
 
@@ -70,6 +70,58 @@ test('el PDF no incluye las páginas ocultas', () => {
 
 test('sin index.md raíz empieza por la primera sección', () => {
   assert.deepEqual(paths(publish({ 'b.md': '# B', 'a.md': '# A' })), ['a', 'b'])
+})
+
+/** Páginas del PDF que empiezan en hoja nueva, en su orden. */
+const sheets = (project) => menuPages(project).filter((page, index, pages) => startsSheet(page, pages[index - 1])).map((page) => page.path)
+
+test('en el PDF solo empiezan hoja nueva cada sección, cada endpoint y cada proceso', () => {
+  const project = publish({
+    'index.md': '# Inicio',
+    'glosario.md': '# Glosario',
+    'primeros-pasos/correr-en-local.md': '# Correr en local',
+    'arquitectura/index.md': '# Arquitectura',
+    'arquitectura/contexto.md': '# Contexto',
+    'arquitectura/datos.md': '# Datos',
+    'api/index.md': '# API',
+    'api/errores.md': '# Errores',
+    'api/sucursales/index.md': '# Sucursales',
+    'api/sucursales/registrar.md': '# Registrar',
+    'api/sucursales/consultar.md': '# Consultar',
+    'api/devoluciones/index.md': '# Devoluciones',
+    'api/devoluciones/listar.md': '# Listar',
+    'procesos/index.md': '# Procesos',
+    'procesos/inscripcion-qr.md': '# Inscripción',
+    'procesos/devolucion-qr.md': '# Devolución',
+    'configuracion/index.md': '# Configuración',
+    'configuracion/propiedades.md': '# Propiedades',
+  }, { pages: {
+    '': { order: 1 }, glosario: { order: 2 }, 'primeros-pasos/correr-en-local': { order: 3 },
+    arquitectura: { order: 4 }, 'arquitectura/contexto': { order: 5 }, 'arquitectura/datos': { order: 6 },
+    api: { order: 7 }, 'api/errores': { order: 8 }, 'api/sucursales': { order: 9 }, 'api/sucursales/registrar': { order: 10 },
+    'api/sucursales/consultar': { order: 11 }, 'api/devoluciones': { order: 12 }, 'api/devoluciones/listar': { order: 13 },
+    procesos: { order: 14 }, 'procesos/inscripcion-qr': { order: 15 }, 'procesos/devolucion-qr': { order: 16 },
+    configuracion: { order: 17 }, 'configuracion/propiedades': { order: 18 },
+  } })
+  // Ni el inicio ni las páginas de la raíz (van tras el índice), ni las demás páginas de una sección,
+  // ni la introducción de la API ni la página de cada grupo de endpoints: siguen a continuación.
+  assert.deepEqual(sheets(project), [
+    'primeros-pasos/correr-en-local',
+    'arquitectura',
+    'api',
+    'api/sucursales/registrar',
+    'api/sucursales/consultar',
+    'api/devoluciones/listar',
+    'procesos',
+    'procesos/inscripcion-qr',
+    'procesos/devolucion-qr',
+    'configuracion',
+  ])
+})
+
+test('una sección sin index.md empieza hoja en su primera página', () => {
+  const project = publish({ 'index.md': '# Inicio', 'guias/b.md': '# B', 'guias/a.md': '# A' })
+  assert.deepEqual(sheets(project), ['guias/a'])
 })
 
 test('ninguna página puede ocupar la ruta de la vista de impresión ni ir debajo de ella', () => {

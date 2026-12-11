@@ -413,6 +413,12 @@
   }
 }
 
+/* Marcas de printBlocks.ts: en pantalla, como si no estuvieran. */
+.diagramPair,
+.diagramSteps {
+  display: contents;
+}
+
 @media print {
   .page {
     padding: 0;
@@ -431,24 +437,108 @@
     display: none;
   }
 
-  /* Un título no se queda solo al pie de la hoja. */
+  .content {
+    font-size: 9.5pt;
+    line-height: 1.5;
+  }
+
+  .content h2 {
+    margin: 16pt 0 6pt;
+    font-size: 15pt;
+  }
+
+  .content h3 {
+    margin: 12pt 0 6pt;
+    font-size: 12pt;
+  }
+
+  .content h4 {
+    margin: 10pt 0 4pt;
+    font-size: 10pt;
+  }
+
+  .content p,
+  .content ul,
+  .content ol {
+    margin-bottom: 7pt;
+  }
+
+  .content li + li {
+    margin-top: 2pt;
+  }
+
+  .notice,
+  .codeBlock,
+  .tableScroll {
+    margin-bottom: 9pt;
+  }
+
+  .codeBar {
+    padding: 3pt 8pt;
+    font-size: 8pt;
+  }
+
+  /* Un título o una etiqueta en negrita que presenta un bloque (Entrada · …, Paso a paso del diagrama) no se queda solo al pie. */
   .content h2,
   .content h3,
-  .content h4 {
+  .content h4,
+  .blockLabel {
     break-after: avoid;
   }
 
-  /* Bloques cortos enteros en una hoja; los que no caben se parten igualmente. */
+  .blockLabel {
+    margin-bottom: 4pt;
+  }
+
+  /* Solo los bloques de código cortos y los avisos evitan partirse; los demás se parten donde toque. */
   .notice,
-  .codeBlock,
-  .content img,
+  .codeBlockShort,
   .tableScroll tr {
     break-inside: avoid;
+  }
+
+  /* Diagrama a la izquierda y su paso a paso a la derecha, juntos en la misma hoja. */
+  .diagramPair {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 14pt;
+    align-items: start;
+    margin-bottom: 9pt;
+    break-inside: avoid;
+  }
+
+  .diagramSteps {
+    display: block;
+    min-width: 0;
+  }
+
+  .diagramPair > * {
+    margin-bottom: 0;
+  }
+
+  .diagramSteps > ol,
+  .diagramSteps > ul {
+    margin-bottom: 0;
   }
 
   /* La cabecera de una tabla larga se repite en cada hoja. */
   .tableScroll thead {
     display: table-header-group;
+  }
+
+  .tableScroll table {
+    font-size: 8.5pt;
+  }
+
+  .tableScroll th,
+  .tableScroll td {
+    padding: 3pt 6pt;
+  }
+
+  .content .codeBlock pre {
+    padding: 6pt 8pt;
+    font-size: 8pt;
+    line-height: 1.45;
   }
 
   .content .codeBlock pre,

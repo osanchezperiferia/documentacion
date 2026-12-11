@@ -80,7 +80,7 @@
   cursor: pointer;
 }
 
-.printLink {
+.printButton {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -93,15 +93,26 @@
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
+  font: inherit;
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.printButton:disabled {
+  cursor: progress;
+  opacity: .6;
+}
+
+.visuallyHidden {
+  composes: visuallyHidden from '../../styles/shared.module.css';
 }
 
 .menuButton:hover,
 .mobileSearch:hover,
-.printLink:hover {
+.printButton:hover:enabled {
   background: var(--color-surface-hover);
 }
 
@@ -129,7 +140,7 @@
   }
 
   /* En el móvil, solo el icono. */
-  .printLink {
+  .printButton {
     min-height: 44px;
     padding: 0;
   }

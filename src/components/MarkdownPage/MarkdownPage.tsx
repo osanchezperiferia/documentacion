@@ -9,6 +9,7 @@ import { codeContent, codeLanguage } from './codeChildren'
 import { MermaidBlock } from './MermaidBlock'
 import { PageLoading } from './PageLoading'
 import { ScrollTable } from './ScrollTable'
+import { rehypePrintBlocks } from './printBlocks'
 import { rehypeTaskLabels } from './taskLabels'
 import { resolveImage } from '../../domain/paths.mjs'
 import { rehypePlugins, remarkPlugins } from '../../domain/markdownTree.mjs'
@@ -23,7 +24,11 @@ interface Props {
   content?: PageContent
 }
 
-const renderPlugins = [...(rehypePlugins ?? []), rehypeTaskLabels]
+const renderPlugins: NonNullable<typeof rehypePlugins> = [
+  ...(rehypePlugins ?? []),
+  rehypeTaskLabels,
+  [rehypePrintBlocks, { label: styles.blockLabel, pair: styles.diagramPair, steps: styles.diagramSteps }],
+]
 
 // "Por validar" y "En desarrollo" también se reúnen en la página de pendientes (markdownTree.mjs).
 const notices: Record<string, IconName> = { Nota: 'info', Importante: 'flag', Advertencia: 'alert', 'Por validar': 'alert', 'En desarrollo': 'code' }
