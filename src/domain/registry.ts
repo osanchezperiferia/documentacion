@@ -1,5 +1,5 @@
 import content from 'virtual:content'
-import { resolveMarkdownLink } from './paths.mjs'
+import { PRINT_PATH, resolveMarkdownLink } from './paths.mjs'
 import type { Page, Project, Section } from './types'
 
 export { resolveMarkdownLink }
@@ -101,8 +101,30 @@ export function sectionPageCount(project: Project, section: Section) {
   return project.pages.filter((page) => page.path && (page.folder === section.folder || isInside(page.folder, section.folder))).length
 }
 
+/**
+ * Páginas en el orden en que las lista el menú: el inicio, y por cada sección de primer nivel sus
+ * páginas y después las de cada sección interna, con su index.md delante. Lo usa "Imprimir todo".
+ */
+export function menuPages(project: Project) {
+  const pages = project.pages.filter((page) => !page.path)
+  for (const { section, children } of sectionGroups(project)) {
+    pages.push(...sectionPages(project, section.folder))
+    for (const child of children) {
+      const home = sectionIndex(project, child)
+      if (home) pages.push(home)
+      pages.push(...sectionPages(project, child.folder).filter((page) => page !== home))
+    }
+  }
+  return pages
+}
+
 export function pageUrl(project: Project, page: Page) {
   return `/${project.id}${page.path ? `/${page.path}` : ''}`
+}
+
+/** Vista "Imprimir todo" del proyecto. */
+export function printUrl(project: Project) {
+  return `/${project.id}/${PRINT_PATH}`
 }
 
 /** Avisos pendientes de todo el catálogo, por tipo. */

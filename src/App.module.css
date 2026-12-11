@@ -80,7 +80,8 @@
   }
 }
 
-@media (max-width: 859px) {
+/* Solo en pantalla: una hoja A4 es más estrecha y no debe recibir el diseño móvil. */
+@media screen and (max-width: 859px) {
   .skipLink {
     display: inline-flex;
     min-height: 44px;

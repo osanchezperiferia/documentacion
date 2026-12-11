@@ -7,6 +7,9 @@ export const ICON_NAMES = /** @type {const} */ ([
   'flag', 'check', 'copy', 'arrow-left', 'arrow-right', 'chevron-right', 'external', 'folder', 'file',
 ])
 
+/** Ruta de la vista "Imprimir todo" dentro de cada proyecto (/:proyecto/imprimir): ninguna página puede llamarse así. */
+export const PRINT_PATH = 'imprimir'
+
 /** @param {string} source @param {string} href */
 export function resolveMarkdownLink(source, href) {
   const match = href.match(/^([^?#]+\.md)((?:[?#].*)?)$/i)

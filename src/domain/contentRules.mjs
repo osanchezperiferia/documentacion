@@ -2,10 +2,10 @@
 // Reglas de contenido. Las usan scripts/content/ (validador y build); el navegador usa paths.mjs.
 // Sin acceso a disco ni APIs de Vite: debe poder ejecutarse en ambos entornos.
 import { analyzeMarkdown } from './markdownTree.mjs'
-import { ICON_NAMES, compareText, resolveImage, resolveMarkdownLink } from './paths.mjs'
+import { ICON_NAMES, PRINT_PATH, compareText, resolveImage, resolveMarkdownLink } from './paths.mjs'
 
 // Viven en paths.mjs para que el navegador no cargue el motor de Markdown; se reexportan para scripts/ y test/.
-export { ICON_NAMES, compareText, resolveImage, resolveMarkdownLink }
+export { ICON_NAMES, PRINT_PATH, compareText, resolveImage, resolveMarkdownLink }
 
 /** Direcciones de primer nivel que usa el visor: ningún proyecto puede llamarse así. */
 export const RESERVED_IDS = /** @type {const} */ (['pendientes'])
@@ -264,6 +264,7 @@ export function readProject(folder, input, files) {
   }
   const paths = new Set(files.map((file) => toPagePath(file.source)))
   if (paths.size !== files.length) contentError(manifestFile, 'rutas de páginas duplicadas', 'renombra los archivos que comparten ruta')
+  if (paths.has(PRINT_PATH)) contentError(`content/${folder}/${PRINT_PATH}.md`, `ruta reservada (${PRINT_PATH})`, 'el visor usa esa dirección para "Imprimir todo": renombra el archivo')
   for (const [path, options] of Object.entries(manifest.pages ?? {})) {
     if (!paths.has(path)) contentError(manifestFile, `página inexistente (${path})`, 'crea el archivo .md o quita la entrada de pages')
     if (!isObject(options) || (options.order !== undefined && (typeof options.order !== 'number' || !Number.isFinite(options.order))) || (options.hidden !== undefined && typeof options.hidden !== 'boolean')) {
@@ -312,4 +313,13 @@ export function organizePages(pages, options) {
     pages: [...sorted.filter((page) => !page.path), ...folders.flatMap((folder) => listed.filter((page) => page.folder === folder))],
     sections: folders.map((folder) => ({ folder, label: options?.[folder]?.title ?? defaultLabel(folder) })),
   }
+}
+
+/**
+ * Lo que se publica de un proyecto: sin las páginas ocultas y en el orden de lectura de organizePages.
+ * @param {ContentPage[]} pages todas las páginas, incluidas las ocultas
+ * @param {Manifest['sections']} [options]
+ */
+export function publishPages(pages, options) {
+  return organizePages(pages.filter((page) => !page.hidden), options)
 }

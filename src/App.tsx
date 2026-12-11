@@ -6,6 +6,7 @@ import { Sidebar } from './components/Sidebar/Sidebar'
 import { TableOfContents } from './components/MarkdownPage/TableOfContents'
 import { forgetFailedPages, usePageContent } from './domain/pageContent'
 import { normalizePath, projects } from './domain/registry'
+import { PRINT_PATH } from './domain/paths.mjs'
 import { useIsMobile } from './navigation/useIsMobile'
 import { useRouteScroll } from './navigation/useRouteScroll'
 import { useScrollLock } from './navigation/useScrollLock'
@@ -13,6 +14,7 @@ import { SearchDialog } from './components/SearchDialog/SearchDialog'
 import { CatalogPage } from './pages/CatalogPage/CatalogPage'
 import { ProjectPage } from './pages/ProjectPage/ProjectPage'
 import { PendingPage } from './pages/PendingPage/PendingPage'
+import { PrintPage } from './pages/PrintPage/PrintPage'
 import { NotFoundPage } from './pages/NotFoundPage/NotFoundPage'
 import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary'
 import styles from './App.module.css'
@@ -122,6 +124,7 @@ export default function App() {
                     <Route path="/" element={<CatalogPage />} />
                     <Route path="/pendientes" element={<PendingPage />} />
                     <Route path="/:proyecto" element={<ProjectPage />} />
+                    <Route path={`/:proyecto/${PRINT_PATH}`} element={<PrintPage />} />
                     <Route path="/:proyecto/*" element={<ProjectPage />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>

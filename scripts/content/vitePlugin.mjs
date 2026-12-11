@@ -5,7 +5,7 @@
 //   virtual:content-pending   avisos "Por validar." y "En desarrollo." (al abrir la página de pendientes)
 import fs from 'node:fs'
 import path from 'node:path'
-import { ASSET_EXTENSIONS, compareText, organizePages, resolveImage } from '../../src/domain/contentRules.mjs'
+import { ASSET_EXTENSIONS, compareText, publishPages, resolveImage } from '../../src/domain/contentRules.mjs'
 import { imageSize } from './imageSize.mjs'
 import { loadContent } from './loadContent.mjs'
 
@@ -17,7 +17,7 @@ const PAGE = 'virtual:content-page-'
 function buildModel(root) {
   const pages = []
   const projects = loadContent(root).map(({ directory, manifest, pages: all }) => {
-    const { pages: ordered, sections } = organizePages(all.filter((page) => !page.hidden), manifest.sections)
+    const { pages: ordered, sections } = publishPages(all, manifest.sections)
     return {
       id: manifest.id,
       name: manifest.name,

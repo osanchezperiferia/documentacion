@@ -1,33 +1,14 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { Icon } from '../../components/Icon/Icon'
+import { lazyMarkdown } from '../../components/MarkdownPage/lazyMarkdown'
 import { PageLoading } from '../../components/MarkdownPage/PageLoading'
 import { APP_NAME } from '../../data/constants'
 import { usePageContent } from '../../domain/pageContent'
-import { formatDate, pageUrl, projects, sectionEntry, sectionGroups, sectionIndex, sectionPageCount } from '../../domain/registry'
+import { formatDate, pageUrl, printUrl, projects, sectionEntry, sectionGroups, sectionIndex, sectionPageCount } from '../../domain/registry'
 import { NotFoundPage } from '../NotFoundPage/NotFoundPage'
 import styles from './ProjectPage.module.css'
-
-// El motor de Markdown se descarga al abrir la primera página, no en la carga inicial.
-// React.lazy recuerda un fallo para siempre: si la descarga falla, se crean componentes nuevos
-// para que "Reintentar" vuelva a pedirla.
-function createMarkdownComponents() {
-  let request: Promise<typeof import('../../components/MarkdownPage/MarkdownPage')> | undefined
-  const load = () => {
-    request ??= import('../../components/MarkdownPage/MarkdownPage').catch((error: unknown) => {
-      markdown = createMarkdownComponents()
-      throw error
-    })
-    return request
-  }
-  return {
-    MarkdownPage: lazy(() => load().then((module) => ({ default: module.MarkdownPage }))),
-    MarkdownView: lazy(() => load().then((module) => ({ default: module.MarkdownView }))),
-  }
-}
-
-let markdown = createMarkdownComponents()
 
 export function ProjectPage() {
   const { proyecto, '*': splat } = useParams()
@@ -37,7 +18,7 @@ export function ProjectPage() {
   const title = page && page.path ? `${page.title} — ${project?.name} — ${APP_NAME}` : `${project?.name} — ${APP_NAME}`
 
   const { content, error } = usePageContent(page)
-  const { MarkdownPage, MarkdownView } = markdown
+  const { MarkdownPage, MarkdownView } = lazyMarkdown()
 
   useEffect(() => {
     if (project && (page || !path)) document.title = title
@@ -73,6 +54,11 @@ export function ProjectPage() {
             {project.version && <span className={styles.neutralChip}>{project.version}</span>}
           </div>
         )}
+        <Link to={printUrl(project)} className={styles.printLink}>
+          <Icon name="download" size={16} />
+          PDF completo
+          <span className={styles.visuallyHidden}>: toda la documentación de {project.name} en una página para imprimir o guardar como PDF</span>
+        </Link>
         {facts.length > 0 && (
           <dl className={styles.facts} aria-label="Ficha del proyecto">
             {facts.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}

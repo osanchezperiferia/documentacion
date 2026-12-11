@@ -4,7 +4,7 @@ Cada repo es un proyecto independiente del catálogo. Contenido en content/<id>/
 
 ## Decisiones tomadas
 - Router: react-router con rutas reales (BrowserRouter) + public/_redirects ("/* /index.html 200"). No usar HashRouter.
-- URLs: "/" catálogo; "/pendientes" lista de pendientes; "/:proyecto" inicio del proyecto; "/:proyecto/*" página dentro del proyecto. Los ids de RESERVED_IDS (contentRules.mjs) no pueden ser proyectos.
+- URLs: "/" catálogo; "/pendientes" lista de pendientes; "/:proyecto" inicio del proyecto; "/:proyecto/imprimir" vista "Imprimir todo" (PRINT_PATH en paths.mjs: ninguna página puede llamarse así); "/:proyecto/*" página dentro del proyecto. Los ids de RESERVED_IDS (contentRules.mjs) no pueden ser proyectos.
 - Proyectos: una carpeta content/<id>/ con manifest.json mínimo: id (igual al nombre de la carpeta), name, description, group, order; opcionales repo, version, icon (nombre del mapa de Icon; por defecto book), tags (hasta 3 textos no vacíos de máximo 20 caracteres), start (true en como mucho un proyecto: la portada dice "empieza por") y la ficha: branch, commit, updated (fecha AAAA-MM-DD real) y status.
 - Menú lateral en todas las páginas: todos los proyectos (insignia ProjectBadge, con tono derivado del id, y número de páginas), "Pendientes" si hay alguno y, dentro de un proyecto, su árbol. Sin selector de proyecto.
 - Pendientes: un aviso `> **Por validar.**` o `> **En desarrollo.**` (mismo formato que los demás avisos; "Por validar" se pinta como advertencia con los tokens --color-warning-*) se reúne en /pendientes con su página y sección. La carga inicial solo lleva los totales por proyecto; los avisos se descargan al abrir la página.
@@ -17,7 +17,8 @@ Cada repo es un proyecto independiente del catálogo. Contenido en content/<id>/
 - Markdown: react-markdown + remark-gfm + rehype-slug. Un solo h1 por página. Los bloques `mermaid` se dibujan como diagrama.
 - Diagramas: MarkdownPage/MermaidBlock carga components/MermaidDiagram solo si la página tiene un bloque `mermaid`, y este importa mermaid (securityLevel "strict", tema según el del visor). Mermaid no puede entrar en el bundle principal. La sintaxis no se valida en el build.
 - Contenido: lo prepara en el build un plugin de Vite propio (scripts/content/vitePlugin.mjs). La carga inicial solo lleva proyectos y datos de página, sin texto; cada página (Markdown, encabezados, imágenes y adjuntos) se descarga al visitarla. Las carpetas _ y las páginas ocultas no se publican.
-- Motor de Markdown: fuera del bundle principal. ProjectPage carga MarkdownPage/MarkdownView con React.lazy; lo que el navegador necesita al arrancar sale de src/domain/paths.mjs, no de contentRules.mjs.
+- Motor de Markdown: fuera del bundle principal. ProjectPage y PrintPage cargan MarkdownPage/MarkdownView con React.lazy (MarkdownPage/lazyMarkdown.ts); lo que el navegador necesita al arrancar sale de src/domain/paths.mjs, no de contentRules.mjs.
+- PDF: sin dependencias, con la impresión del navegador. Cada página tiene "Descargar PDF" (components/PrintButton): espera a que no quede ningún [data-loading] ni [data-diagram-pending] en #main y llama a window.print(). "Imprimir todo" (pages/PrintPage) muestra portada, índice y todas las páginas en el orden del menú (menuPages en registry.ts), cada una en hoja nueva, con el mismo MarkdownView. Los estilos @media print ocultan menú, barra, índice y botones; las consultas de diseño móvil van con "screen" para no aplicarse al papel.
 - Búsqueda: el texto por secciones se genera en el build y se descarga al abrir la búsqueda por primera vez; el índice (proyecto, página, ancla, título, texto) se construye y normaliza una sola vez, y se busca tras una breve espera al teclear.
 
 ## Estructura
@@ -26,9 +27,9 @@ src/
 ├── main.tsx · App.tsx · App.module.css · content.d.ts · vite-env.d.ts
 ├── components/
 │   ├── ErrorBoundary/ · Header/ · Icon/ · Sidebar/ · SearchBar/
-│   ├── SearchDialog/ · MarkdownPage/ · MermaidDiagram/ · ThemeToggle/ · ProjectBadge/
+│   ├── SearchDialog/ · MarkdownPage/ · MermaidDiagram/ · ThemeToggle/ · ProjectBadge/ · PrintButton/
 ├── pages/
-│   ├── CatalogPage/ · ProjectPage/ · PendingPage/ · NotFoundPage/
+│   ├── CatalogPage/ · ProjectPage/ · PendingPage/ · PrintPage/ · NotFoundPage/
 ├── data/constants.ts
 ├── domain/contentRules.mjs · markdownTree.mjs · paths.mjs · registry.ts · pageContent.ts · search.ts · searchData.ts · pending.ts · pendingData.ts · types.ts
 ├── navigation/useIsMobile.ts · useRouteScroll.ts · useScrollLock.ts

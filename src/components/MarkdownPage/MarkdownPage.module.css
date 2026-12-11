@@ -31,6 +31,14 @@
   margin-bottom: 32px;
 }
 
+.headingBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
 .kicker {
   composes: kicker from '../../styles/shared.module.css';
 }
@@ -425,9 +433,30 @@
     max-width: none;
   }
 
+  .breadcrumbs,
   .copyButton,
   .pagination {
     display: none;
+  }
+
+  /* Un título no se queda solo al pie de la hoja. */
+  .content h2,
+  .content h3,
+  .content h4 {
+    break-after: avoid;
+  }
+
+  /* Bloques cortos enteros en una hoja; los que no caben se parten igualmente. */
+  .notice,
+  .codeBlock,
+  .content img,
+  .tableScroll tr {
+    break-inside: avoid;
+  }
+
+  /* La cabecera de una tabla larga se repite en cada hoja. */
+  .tableScroll thead {
+    display: table-header-group;
   }
 
   .content .codeBlock pre,

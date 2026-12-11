@@ -183,6 +183,10 @@ html[data-scroll-lock='gutter'] {
   }
 }
 
+@page {
+  margin: 16mm 14mm;
+}
+
 @media print {
   /* El navegador no imprime los fondos: el código tampoco puede depender de uno oscuro. */
   :root {

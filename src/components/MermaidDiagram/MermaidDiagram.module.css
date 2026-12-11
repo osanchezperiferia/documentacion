@@ -189,14 +189,29 @@
     display: none;
   }
 
+  .diagram {
+    break-inside: avoid;
+  }
+
   .viewport {
+    display: block;
     max-height: none;
+    padding: 8px;
     overflow: visible;
   }
 
+  .canvas {
+    margin: 0;
+  }
+
+  /* En papel no hay zoom ni desplazamiento: el diagrama entero cabe en el ancho y en el alto de una hoja,
+     con sus proporciones; width y height en auto ignoran el tamaño que puso el zoom de la pantalla. */
   .canvas svg {
+    width: auto;
     max-width: 100%;
     height: auto;
+    max-height: 240mm;
+    margin-inline: auto;
   }
 
   /* El papel es claro aunque el diagrama se dibujara con el tema oscuro. */
