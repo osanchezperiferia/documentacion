@@ -6,7 +6,7 @@ import { Sidebar } from './components/Sidebar/Sidebar'
 import { TableOfContents } from './components/MarkdownPage/TableOfContents'
 import { forgetFailedPages, usePageContent } from './domain/pageContent'
 import { normalizePath, projects } from './domain/registry'
-import { PRINT_PATH } from './domain/paths.mjs'
+import { PRINT_PATH, PRINT_SILENT } from './domain/paths.mjs'
 import { useIsMobile } from './navigation/useIsMobile'
 import { useRouteScroll } from './navigation/useRouteScroll'
 import { useScrollLock } from './navigation/useScrollLock'
@@ -33,6 +33,8 @@ export default function App() {
   const documentPage = project?.pages.find((page) => page.path && path === `/${project.id}/${page.path}`)
   const tocHeadings = usePageContent(documentPage).content?.headings.filter((heading) => heading.level === 2 || heading.level === 3) ?? []
   const showToc = documentPage !== undefined && tocHeadings.length >= 2
+  // Un solo "Descargar PDF" para todo el proyecto, en su inicio y en sus páginas.
+  const printProject = project && (path === `/${project.id}` || documentPage) ? project : undefined
 
   // Al pasar a escritorio el cajón deja de existir.
   useEffect(() => {
@@ -102,6 +104,7 @@ export default function App() {
               onProjectChange={closeSidebar}
               onOpenSearch={() => setSearchOpen(true)}
               menuOpen={sidebarOpen && mobile}
+              printProject={printProject}
             />
           </div>
           <div className={styles.body}>
@@ -124,7 +127,8 @@ export default function App() {
                     <Route path="/" element={<CatalogPage />} />
                     <Route path="/pendientes" element={<PendingPage />} />
                     <Route path="/:proyecto" element={<ProjectPage />} />
-                    <Route path={`/:proyecto/${PRINT_PATH}`} element={<PrintPage />} />
+                    <Route path={`/:proyecto/${PRINT_PATH}`} element={<PrintPage dialog />} />
+                    <Route path={`/:proyecto/${PRINT_PATH}/${PRINT_SILENT}`} element={<PrintPage dialog={false} />} />
                     <Route path="/:proyecto/*" element={<ProjectPage />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>

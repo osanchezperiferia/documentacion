@@ -122,9 +122,19 @@ export function pageUrl(project: Project, page: Page) {
   return `/${project.id}${page.path ? `/${page.path}` : ''}`
 }
 
-/** Vista "Imprimir todo" del proyecto. */
+/** Vista de impresión del proyecto: su PDF completo. */
 export function printUrl(project: Project) {
   return `/${project.id}/${PRINT_PATH}`
+}
+
+/** Título de la vista de impresión; Chrome lo usa como nombre del PDF. */
+export function pdfTitle(project: Pick<Project, 'name' | 'updated'>) {
+  return [project.name, 'documentación', project.updated].filter(Boolean).join(' - ')
+}
+
+/** Pie de cada hoja del PDF, salvo la portada. */
+export function printFooter(project: Pick<Project, 'name'>) {
+  return `${project.name} — Documentación técnica`
 }
 
 /** Avisos pendientes de todo el catálogo, por tipo. */

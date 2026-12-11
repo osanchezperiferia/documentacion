@@ -1,51 +1,117 @@
-import { Fragment, Suspense, useEffect } from 'react'
+import { Fragment, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { Icon } from '../../components/Icon/Icon'
 import { lazyMarkdown } from '../../components/MarkdownPage/lazyMarkdown'
 import { PageLoading } from '../../components/MarkdownPage/PageLoading'
-import { PrintButton } from '../../components/PrintButton/PrintButton'
-import { APP_NAME } from '../../data/constants'
 import { usePageContent } from '../../domain/pageContent'
-import { formatDate, menuPages, pageNumber, projects, sectionGroups, sectionIndex, sectionPages, sectionTrail } from '../../domain/registry'
+import { formatDate, menuPages, pageNumber, pdfTitle, printFooter, projects, sectionGroups, sectionIndex, sectionPages, sectionTrail } from '../../domain/registry'
 import type { Page, Project, Section } from '../../domain/types'
+import { useTheme } from '../../theme/ThemeContext'
 import { NotFoundPage } from '../NotFoundPage/NotFoundPage'
+import { whenPrintReady } from './printReady'
 import styles from './PrintPage.module.css'
 
+interface Props {
+  /** Abre el diálogo de impresión al terminar. Sin él (/imprimir/sin-dialogo) solo marca <html data-listo="1"> para `npm run pdf`. */
+  dialog: boolean
+}
+
 /**
- * "Imprimir todo": portada, índice y todas las páginas del proyecto en el orden del menú, cada una
- * desde una hoja nueva. Las páginas ocultas no se publican, así que tampoco aparecen aquí.
+ * Vista de impresión del proyecto: portada, índice y todas las páginas en el orden del menú, cada una
+ * desde una hoja nueva, en A4 horizontal y con el tema claro. Las páginas ocultas no se publican, así
+ * que tampoco aparecen aquí.
  */
-export function PrintPage() {
+export function PrintPage({ dialog }: Props) {
   const { proyecto } = useParams()
   const project = projects.find((item) => item.id === proyecto)
+  return project ? <PrintDocument key={project.id} project={project} dialog={dialog} /> : <NotFoundPage />
+}
 
+/** Para el CSS de @page: sin comillas ni barras que cierren la cadena. */
+function cssString(text: string) {
+  return `"${text.replace(/["\\\n]/g, ' ')}"`
+}
+
+function PrintDocument({ project, dialog }: { project: Project; dialog: boolean }) {
+  const { theme, forceTheme } = useTheme()
+  const root = useRef<HTMLDivElement>(null)
+  const printed = useRef(false)
+  const [ready, setReady] = useState(false)
+  // Las páginas se dibujan cuando ya rige el tema claro: así los diagramas no se dibujan dos veces.
+  const light = theme === 'light'
+
+  // Tema claro, título (Chrome lo usa como nombre del PDF) y hoja con su pie; al salir, todo vuelve a como estaba.
   useEffect(() => {
-    if (project) document.title = `${project.name} — Documentación completa — ${APP_NAME}`
-  }, [project])
+    forceTheme('light')
+    const previousTitle = document.title
+    document.title = pdfTitle(project)
+    const style = document.createElement('style')
+    style.dataset.print = project.id
+    style.textContent = `
+      @page {
+        @bottom-left { content: ${cssString(printFooter(project))}; font: 8pt var(--font-sans); color: var(--color-text-muted); }
+        @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt var(--font-sans); color: var(--color-text-muted); }
+      }
+      @page :first {
+        @bottom-left { content: none; }
+        @bottom-right { content: none; }
+      }`
+    document.head.appendChild(style)
+    return () => {
+      forceTheme(null)
+      document.title = previousTitle
+      style.remove()
+      delete document.documentElement.dataset.listo
+    }
+  }, [project, forceTheme])
 
-  if (!project) return <NotFoundPage />
+  // Listo: todo descargado, todos los diagramas dibujados y las fuentes cargadas.
+  useEffect(() => {
+    const element = root.current
+    if (!light || !element) return
+    let current = true
+    void whenPrintReady(element).then(() => {
+      if (!current) return
+      setReady(true)
+      document.documentElement.dataset.listo = '1'
+      if (dialog && !printed.current) {
+        printed.current = true
+        window.print()
+      }
+    })
+    return () => { current = false }
+  }, [light, dialog])
 
   const pages = menuPages(project)
   const anchor = (page: Page) => `pagina-${pages.indexOf(page) + 1}`
   // Portada: los datos del manifest que estén definidos, en este orden.
   const facts = ([
+    ['Grupo', project.group],
     ['Versión', project.version],
     ['Rama', project.branch && <code>{project.branch}</code>],
     ['Commit', project.commit && <code>{project.commit}</code>],
     ['Actualizado', project.updated && <time dateTime={project.updated}>{formatDate(project.updated)}</time>],
+    ['Estado', project.status],
   ] satisfies [string, ReactNode][]).filter(([, value]) => Boolean(value))
 
   return (
-    <div className={styles.document}>
+    <div className={styles.document} ref={root}>
       <div className={styles.toolbar}>
         <Link to={`/${project.id}`} className={styles.back}><Icon name="arrow-left" size={16} />Volver a {project.name}</Link>
-        <p>Toda la documentación en una sola página. Usa el botón y elige <strong>Guardar como PDF</strong> como destino.</p>
-        <PrintButton label="Imprimir o guardar PDF" ariaLabel={`Imprimir o guardar PDF de toda la documentación de ${project.name}`} />
+        <p role="status">
+          {ready
+            ? <>Listo. En el diálogo elige <strong>Guardar como PDF</strong>; la hoja ya va en A4 horizontal.</>
+            : 'Preparando el documento: descargando las páginas y dibujando los diagramas…'}
+        </p>
+        <button type="button" className={styles.printButton} disabled={!ready} onClick={() => window.print()}>
+          <Icon name="download" size={16} />
+          Descargar PDF
+        </button>
       </div>
 
       <header className={styles.cover}>
-        <span className={styles.kicker}>{project.group}</span>
+        <span className={styles.kicker}>Documentación técnica</span>
         <h1>{project.name}</h1>
         <p className={styles.description}>{project.description}</p>
         {facts.length > 0 && (
@@ -71,7 +137,7 @@ export function PrintPage() {
         </ol>
       </nav>
 
-      {pages.map((page) => <PrintedPage key={page.source} project={project} page={page} id={anchor(page)} />)}
+      {light && pages.map((page) => <PrintedPage key={page.source} project={project} page={page} id={anchor(page)} />)}
     </div>
   )
 }

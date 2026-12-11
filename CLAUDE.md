@@ -4,7 +4,7 @@ Cada repo es un proyecto independiente del catálogo. Contenido en content/<id>/
 
 ## Decisiones tomadas
 - Router: react-router con rutas reales (BrowserRouter) + public/_redirects ("/* /index.html 200"). No usar HashRouter.
-- URLs: "/" catálogo; "/pendientes" lista de pendientes; "/:proyecto" inicio del proyecto; "/:proyecto/imprimir" vista "Imprimir todo" (PRINT_PATH en paths.mjs: ninguna página puede llamarse así); "/:proyecto/*" página dentro del proyecto. Los ids de RESERVED_IDS (contentRules.mjs) no pueden ser proyectos.
+- URLs: "/" catálogo; "/pendientes" lista de pendientes; "/:proyecto" inicio del proyecto; "/:proyecto/imprimir" vista de impresión (PDF) y "/:proyecto/imprimir/sin-dialogo" la misma sin abrir el diálogo (PRINT_PATH y PRINT_SILENT en paths.mjs: ninguna página puede llamarse imprimir ni ir debajo); "/:proyecto/*" página dentro del proyecto. Los ids de RESERVED_IDS (contentRules.mjs) no pueden ser proyectos.
 - Proyectos: una carpeta content/<id>/ con manifest.json mínimo: id (igual al nombre de la carpeta), name, description, group, order; opcionales repo, version, icon (nombre del mapa de Icon; por defecto book), tags (hasta 3 textos no vacíos de máximo 20 caracteres), start (true en como mucho un proyecto: la portada dice "empieza por") y la ficha: branch, commit, updated (fecha AAAA-MM-DD real) y status.
 - Menú lateral en todas las páginas: todos los proyectos (insignia ProjectBadge, con tono derivado del id, y número de páginas), "Pendientes" si hay alguno y, dentro de un proyecto, su árbol. Sin selector de proyecto.
 - Pendientes: un aviso `> **Por validar.**` o `> **En desarrollo.**` (mismo formato que los demás avisos; "Por validar" se pinta como advertencia con los tokens --color-warning-*) se reúne en /pendientes con su página y sección. La carga inicial solo lleva los totales por proyecto; los avisos se descargan al abrir la página.
@@ -18,7 +18,8 @@ Cada repo es un proyecto independiente del catálogo. Contenido en content/<id>/
 - Diagramas: MarkdownPage/MermaidBlock carga components/MermaidDiagram solo si la página tiene un bloque `mermaid`, y este importa mermaid (securityLevel "strict", tema según el del visor). Mermaid no puede entrar en el bundle principal. La sintaxis no se valida en el build.
 - Contenido: lo prepara en el build un plugin de Vite propio (scripts/content/vitePlugin.mjs). La carga inicial solo lleva proyectos y datos de página, sin texto; cada página (Markdown, encabezados, imágenes y adjuntos) se descarga al visitarla. Las carpetas _ y las páginas ocultas no se publican.
 - Motor de Markdown: fuera del bundle principal. ProjectPage y PrintPage cargan MarkdownPage/MarkdownView con React.lazy (MarkdownPage/lazyMarkdown.ts); lo que el navegador necesita al arrancar sale de src/domain/paths.mjs, no de contentRules.mjs.
-- PDF: sin dependencias, con la impresión del navegador. Cada página tiene "Descargar PDF" (components/PrintButton): espera a que no quede ningún [data-loading] ni [data-diagram-pending] en #main y llama a window.print(). "Imprimir todo" (pages/PrintPage) muestra portada, índice y todas las páginas en el orden del menú (menuPages en registry.ts), cada una en hoja nueva, con el mismo MarkdownView. Los estilos @media print ocultan menú, barra, índice y botones; las consultas de diseño móvil van con "screen" para no aplicarse al papel.
+- PDF: sin dependencias, con la impresión del navegador y siempre del proyecto completo. Un solo "Descargar PDF", en la cabecera (Header) del inicio y de las páginas del proyecto, que lleva a /:proyecto/imprimir (pages/PrintPage): portada (ficha del manifest), índice y todas las páginas en el orden del menú (menuPages en registry.ts), cada una en hoja nueva, con el mismo MarkdownView. Hoja A4 horizontal (@page en global.css); el pie (proyecto a la izquierda, "Página N de M" a la derecha, nada en la portada) lo inyecta PrintPage. Mientras está abierta fuerza el tema claro (forceTheme de ThemeContext, sin guardarlo) y pone document.title = "<proyecto> - documentación - <updated>" (pdfTitle; Chrome lo usa como nombre del archivo); al salir los restaura. Cuando no queda [data-loading] ni [data-diagram-pending] y están las fuentes (printReady.ts), marca <html data-listo="1"> y, salvo en /sin-dialogo, abre window.print() una vez. Los estilos @media print ocultan menú, barra, índice y botones; las consultas de diseño móvil van con "screen" para no aplicarse al papel.
+- npm run pdf (scripts/pdf.mjs, sin dependencias): sirve dist/ con node:http (respaldo a index.html), abre en el Chrome/Edge instalado (--headless=new, --remote-debugging-pipe) /<id>/imprimir/sin-dialogo de cada proyecto (pdfProjects.mjs: carpetas de content/ con manifest.json que no empiezan por _), espera data-listo y guarda Page.printToPDF en pdf/<id>.pdf. pdf:solo no compila y acepta ids.
 - Búsqueda: el texto por secciones se genera en el build y se descarga al abrir la búsqueda por primera vez; el índice (proyecto, página, ancla, título, texto) se construye y normaliza una sola vez, y se busca tras una breve espera al teclear.
 
 ## Estructura
@@ -27,7 +28,7 @@ src/
 ├── main.tsx · App.tsx · App.module.css · content.d.ts · vite-env.d.ts
 ├── components/
 │   ├── ErrorBoundary/ · Header/ · Icon/ · Sidebar/ · SearchBar/
-│   ├── SearchDialog/ · MarkdownPage/ · MermaidDiagram/ · ThemeToggle/ · ProjectBadge/ · PrintButton/
+│   ├── SearchDialog/ · MarkdownPage/ · MermaidDiagram/ · ThemeToggle/ · ProjectBadge/
 ├── pages/
 │   ├── CatalogPage/ · ProjectPage/ · PendingPage/ · PrintPage/ · NotFoundPage/
 ├── data/constants.ts
@@ -36,7 +37,7 @@ src/
 ├── theme/ThemeContext.ts · ThemeProvider.tsx
 └── styles/global.css (tokens) · shared.module.css (piezas repetidas)
 scripts/
-├── validate-content.mjs · themeColor.mjs
+├── validate-content.mjs · themeColor.mjs · pdf.mjs · pdfProjects.mjs
 └── content/loadContent.mjs · vitePlugin.mjs · imageSize.mjs
 test/   pruebas de dominio con node:test
 ```

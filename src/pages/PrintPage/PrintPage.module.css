@@ -24,6 +24,32 @@
   font-size: 14px;
 }
 
+.printButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.printButton:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.printButton:disabled {
+  cursor: progress;
+  opacity: .6;
+}
+
 .back {
   display: inline-flex;
   align-items: center;
@@ -176,7 +202,7 @@
   color: var(--color-warning-strong);
 }
 
-@media (max-width: 639px) {
+@media screen and (max-width: 639px) {
   .document {
     padding: 20px 16px 48px;
   }
@@ -199,9 +225,16 @@
     display: none;
   }
 
+  /* La portada ocupa su hoja (A4 horizontal: 180 mm útiles de alto) con el contenido centrado. */
   .cover {
-    padding-top: 30vh;
+    justify-content: center;
+    min-height: 170mm;
+    padding: 0;
     border-bottom: 0;
+  }
+
+  .cover h1 {
+    font-size: 40pt;
   }
 
   /* Índice y cada página empiezan en hoja nueva. */
@@ -215,9 +248,27 @@
     padding-top: 0;
   }
 
-  .tocList li,
+  /* Solo las entradas sueltas: una sección entera del índice sí puede pasar a la otra columna. */
+  .tocList li:not(.tocSection, .tocNested),
   .pageHeading {
     break-inside: avoid;
+  }
+
+  /* Las tablas se parten entre filas (MarkdownPage repite la cabecera): enteras dejarían media hoja en blanco.
+     En la hoja apaisada hay ancho para no partir palabras como "Texto"; solo se parte lo que no cabe. */
+  .page td,
+  .page th {
+    overflow-wrap: break-word;
+  }
+
+  /* El índice en dos columnas para que quepa en la hoja apaisada; un rótulo no se queda solo al pie. */
+  .toc > .tocList {
+    columns: 2;
+    column-gap: 48px;
+  }
+
+  .tocLabel {
+    break-after: avoid;
   }
 
   .pageHeading {

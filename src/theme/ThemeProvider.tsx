@@ -17,25 +17,31 @@ function getInitialTheme(): Theme {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme)
+  const [chosen, setTheme] = useState<Theme>(getInitialTheme)
+  const [forced, forceTheme] = useState<Theme | null>(null)
+  const theme = forced ?? chosen
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     // El color de la barra del navegador es el de la cabecera, tomado de los tokens ya aplicados.
     const surface = getComputedStyle(document.documentElement).getPropertyValue('--color-surface').trim()
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', surface)
+  }, [theme])
+
+  // Solo se guarda el tema elegido, nunca el forzado.
+  useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, theme)
+      localStorage.setItem(STORAGE_KEY, chosen)
     } catch {
       return
     }
-  }, [theme])
+  }, [chosen])
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
   }, [])
 
-  const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme])
+  const value = useMemo(() => ({ theme, toggleTheme, forceTheme }), [theme, toggleTheme])
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }

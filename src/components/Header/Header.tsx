@@ -2,6 +2,8 @@ import type { RefObject } from 'react'
 import { Link } from 'react-router'
 import styles from './Header.module.css'
 import { APP_NAME } from '../../data/constants'
+import { printUrl } from '../../domain/registry'
+import type { Project } from '../../domain/types'
 import { Icon } from '../Icon/Icon'
 import { SearchBar } from '../SearchBar/SearchBar'
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle'
@@ -13,9 +15,11 @@ interface HeaderProps {
   onProjectChange: () => void
   onOpenSearch: () => void
   menuOpen: boolean
+  /** En el inicio y en las páginas de un proyecto: "Descargar PDF" abre su vista de impresión. */
+  printProject?: Project
 }
 
-export function Header({ onToggleSidebar, sidebarOpen, menuButtonRef, onProjectChange, onOpenSearch, menuOpen }: HeaderProps) {
+export function Header({ onToggleSidebar, sidebarOpen, menuButtonRef, onProjectChange, onOpenSearch, menuOpen, printProject }: HeaderProps) {
   return (
     <header className={styles.header}>
       <button
@@ -44,6 +48,13 @@ export function Header({ onToggleSidebar, sidebarOpen, menuButtonRef, onProjectC
         <button type="button" className={styles.mobileSearch} onClick={onOpenSearch} aria-label="Buscar documentación">
           <Icon name="search" size={18} />
         </button>
+
+        {printProject && (
+          <Link to={printUrl(printProject)} className={styles.printLink} aria-label={`Descargar PDF de toda la documentación de ${printProject.name}`}>
+            <Icon name="download" size={18} />
+            <span className={styles.printText}>Descargar PDF</span>
+          </Link>
+        )}
 
         <ThemeToggle />
       </div>

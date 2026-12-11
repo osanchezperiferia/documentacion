@@ -80,8 +80,28 @@
   cursor: pointer;
 }
 
+.printLink {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 .menuButton:hover,
-.mobileSearch:hover {
+.mobileSearch:hover,
+.printLink:hover {
   background: var(--color-surface-hover);
 }
 
@@ -106,6 +126,16 @@
   .brand {
     min-width: 44px;
     min-height: 44px;
+  }
+
+  /* En el móvil, solo el icono. */
+  .printLink {
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .printText {
+    display: none;
   }
 }
 

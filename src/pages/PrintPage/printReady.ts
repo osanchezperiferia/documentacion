@@ -1,14 +1,12 @@
 // Antes de imprimir, la página tiene que estar completa: el texto descargado y los diagramas dibujados.
 // MarkdownPage marca lo que falta con data-loading (PageLoading) y data-diagram-pending (MermaidBlock y MermaidDiagram).
 const PENDING = '[data-loading], [data-diagram-pending]'
-// Lo que tarde más (por ejemplo, sin conexión) se imprime como esté.
-const MAX_WAIT = 30000
 
 function isPending(root: HTMLElement) {
   return root.querySelector(PENDING) !== null
 }
 
-/** Se resuelve cuando no queda nada por descargar ni por dibujar dentro de `root`. */
+/** Se resuelve cuando no queda nada por descargar ni por dibujar dentro de `root`. Sin plazo: `npm run pdf` pone el suyo. */
 function settled(root: HTMLElement) {
   return new Promise<void>((resolve) => {
     if (!isPending(root)) {
@@ -19,10 +17,8 @@ function settled(root: HTMLElement) {
       if (isPending(root)) return
       finish()
     })
-    const timer = setTimeout(finish, MAX_WAIT)
     function finish() {
       observer.disconnect()
-      clearTimeout(timer)
       resolve()
     }
     observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-loading', 'data-diagram-pending'] })
@@ -37,8 +33,7 @@ async function loadImages(root: HTMLElement) {
 }
 
 /** Espera a que la página esté lista para imprimirse; el diagrama se ajusta al ancho un cuadro después de dibujarse. */
-export async function whenPrintReady(root: HTMLElement | null) {
-  if (!root) return
+export async function whenPrintReady(root: HTMLElement) {
   await settled(root)
   await Promise.all([document.fonts.ready, loadImages(root)])
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))

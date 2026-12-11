@@ -6,7 +6,7 @@ import { lazyMarkdown } from '../../components/MarkdownPage/lazyMarkdown'
 import { PageLoading } from '../../components/MarkdownPage/PageLoading'
 import { APP_NAME } from '../../data/constants'
 import { usePageContent } from '../../domain/pageContent'
-import { formatDate, pageUrl, printUrl, projects, sectionEntry, sectionGroups, sectionIndex, sectionPageCount } from '../../domain/registry'
+import { formatDate, pageUrl, projects, sectionEntry, sectionGroups, sectionIndex, sectionPageCount } from '../../domain/registry'
 import { NotFoundPage } from '../NotFoundPage/NotFoundPage'
 import styles from './ProjectPage.module.css'
 
@@ -54,11 +54,6 @@ export function ProjectPage() {
             {project.version && <span className={styles.neutralChip}>{project.version}</span>}
           </div>
         )}
-        <Link to={printUrl(project)} className={styles.printLink}>
-          <Icon name="download" size={16} />
-          PDF completo
-          <span className={styles.visuallyHidden}>: toda la documentación de {project.name} en una página para imprimir o guardar como PDF</span>
-        </Link>
         {facts.length > 0 && (
           <dl className={styles.facts} aria-label="Ficha del proyecto">
             {facts.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}

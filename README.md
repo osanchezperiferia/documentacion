@@ -18,6 +18,7 @@ Con nvm basta ejecutar `nvm use` en la carpeta del proyecto.
 | `npm test` | Pruebas de anclas, validación, orden y búsqueda |
 | `npm run typecheck` | Comprobación de tipos |
 | `npm run lint` | ESLint |
+| `npm run pdf` | Compila y genera el PDF de cada proyecto en `pdf/` |
 
 ## Agregar un proyecto
 
@@ -27,6 +28,12 @@ Con nvm basta ejecutar `nvm use` en la carpeta del proyecto.
 4. Ejecuta `npm run build`: los errores indican archivo, motivo y arreglo.
 
 Para documentar un microservicio, la estructura y las reglas están en [`MOLDE-MICROSERVICIO.md`](content/_plantilla/_ayuda/MOLDE-MICROSERVICIO.md). Los campos del manifest, el frontmatter, los enlaces, las imágenes y los avisos se explican en [`content/_plantilla/_ayuda/README.md`](content/_plantilla/_ayuda/README.md). Los errores frecuentes, en [`EJEMPLOS-DE-ERROR.md`](content/_plantilla/_ayuda/EJEMPLOS-DE-ERROR.md).
+
+## Generar los PDF
+
+`npm run pdf` compila el visor y deja un PDF por proyecto en `pdf/<id>.pdf` (A4 horizontal, con portada, índice y todas las páginas). Para uno solo, sin volver a compilar: `npm run pdf:solo -- qr-management`.
+
+Usa el Chrome o el Edge instalado, sin abrir ventanas; si no lo encuentra, indica la ruta con la variable `CHROME`. Desde el visor, el botón **Descargar PDF** de la cabecera de un proyecto abre la misma vista e inicia la impresión ("Guardar como PDF").
 
 ## URLs y publicación
 
@@ -38,7 +45,7 @@ Para documentar un microservicio, la estructura y las reglas están en [`MOLDE-M
 |---|---|
 | `content/` | Proyectos y plantilla |
 | `src/` | Aplicación |
-| `scripts/` | Validación y preparación del contenido durante el build |
+| `scripts/` | Validación y preparación del contenido durante el build; generación de los PDF |
 | `test/` | Pruebas de dominio |
 
 Las decisiones y convenciones del proyecto están en [`CLAUDE.md`](CLAUDE.md).

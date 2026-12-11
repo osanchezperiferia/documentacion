@@ -7,7 +7,6 @@ import type { IconName } from '../Icon/Icon'
 import { CodeBlock } from './CodeBlock'
 import { codeContent, codeLanguage } from './codeChildren'
 import { MermaidBlock } from './MermaidBlock'
-import { PrintButton } from '../PrintButton/PrintButton'
 import { PageLoading } from './PageLoading'
 import { ScrollTable } from './ScrollTable'
 import { rehypeTaskLabels } from './taskLabels'
@@ -140,10 +139,7 @@ export function MarkdownPage({ project, page, content }: Props) {
         <span aria-current="page">{page.title}</span>
       </nav>
       <header className={styles.heading}>
-        <div className={styles.headingBar}>
-          <span className={styles.kicker}>{section ?? project.group}</span>
-          <PrintButton label="Descargar PDF" ariaLabel={`Descargar PDF de la página ${page.title}`} />
-        </div>
+        <span className={styles.kicker}>{section ?? project.group}</span>
         <h1 tabIndex={-1}>{page.title}</h1>
         {page.summary && <p className={styles.summary}>{page.summary}</p>}
         {page.tags.length > 0 && (

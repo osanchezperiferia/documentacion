@@ -264,7 +264,8 @@ export function readProject(folder, input, files) {
   }
   const paths = new Set(files.map((file) => toPagePath(file.source)))
   if (paths.size !== files.length) contentError(manifestFile, 'rutas de páginas duplicadas', 'renombra los archivos que comparten ruta')
-  if (paths.has(PRINT_PATH)) contentError(`content/${folder}/${PRINT_PATH}.md`, `ruta reservada (${PRINT_PATH})`, 'el visor usa esa dirección para "Imprimir todo": renombra el archivo')
+  const reserved = files.find((file) => { const path = toPagePath(file.source); return path === PRINT_PATH || path.startsWith(`${PRINT_PATH}/`) })
+  if (reserved) contentError(`content/${folder}/${reserved.source}`, `ruta reservada (${PRINT_PATH})`, 'el visor usa esa dirección para la vista de impresión (PDF): renombra el archivo o la carpeta')
   for (const [path, options] of Object.entries(manifest.pages ?? {})) {
     if (!paths.has(path)) contentError(manifestFile, `página inexistente (${path})`, 'crea el archivo .md o quita la entrada de pages')
     if (!isObject(options) || (options.order !== undefined && (typeof options.order !== 'number' || !Number.isFinite(options.order))) || (options.hidden !== undefined && typeof options.hidden !== 'boolean')) {

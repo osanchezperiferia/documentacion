@@ -183,8 +183,10 @@ html[data-scroll-lock='gutter'] {
   }
 }
 
+/* La hoja del PDF; el pie de página lo pone la vista de impresión (pages/PrintPage), que sabe el proyecto. */
 @page {
-  margin: 16mm 14mm;
+  size: A4 landscape;
+  margin: 14mm 14mm 16mm;
 }
 
 @media print {
