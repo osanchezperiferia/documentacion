@@ -83,22 +83,15 @@ export function rehypePrintBlocks(classes: PrintClasses) {
 
 export type CodeRole = 'entrada' | 'salida' | 'estructura'
 
-export interface PrintDesign {
-  /** Número de la página en el PDF ("3.2"); sus h2 se numeran detrás ("3.2.1"). Vacío: sin números. */
-  number: string
-  /** Clase del número que se antepone a cada h2. */
-  headingNumber: string
-}
-
 const ROLE_LABEL = /^(Entrada|Salida|Estructura) · (.+?)\.?$/
 
 /**
  * Solo en el PDF: una etiqueta "Entrada · …", "Salida · …" o "Estructura · …" que presenta un bloque de código
- * pasa a la barra del bloque (data-role y data-label en el <pre>, ver CodeBlock) y no se repite; los h2 se numeran.
+ * pasa a la barra del bloque (data-role y data-label en el <pre>, ver CodeBlock) y no se repite. Los títulos
+ * dentro de la página no llevan número: la numeración llega hasta la página.
  */
-export function rehypePrintDesign({ number, headingNumber }: PrintDesign) {
+export function rehypePrintDesign() {
   return (tree: Node) => {
-    let headings = 0
     const visit = (node: Node) => {
       const children = node.children
       if (!children) return
@@ -116,9 +109,6 @@ export function rehypePrintDesign({ number, headingNumber }: PrintDesign) {
             i--
             continue
           }
-        }
-        if (number && child.tagName === 'h2') {
-          child.children = [element('span', headingNumber, [{ type: 'text', value: `${number}.${++headings}` }]), ...(child.children ?? [])]
         }
         visit(child)
       }

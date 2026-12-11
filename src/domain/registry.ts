@@ -150,17 +150,16 @@ export function printSilentPath(project: Pick<Project, 'id'>) {
 }
 
 /**
- * En el PDF, ¿la página empieza en hoja nueva? Sí al empezar cada sección de primer nivel (salvo la raíz)
- * y en cada página de endpoint (api/<grupo>/, salvo su index.md) y de proceso (procesos/, salvo su index.md),
- * las carpetas que fija el molde de microservicio. Las demás siguen a continuación de la anterior.
+ * En el PDF, ¿la página empieza en hoja nueva? Solo al empezar cada sección de primer nivel (salvo la raíz)
+ * y cada grupo de la API (api/<grupo>/, la carpeta que fija el molde de microservicio). Las demás, endpoints
+ * y procesos incluidos, siguen a continuación de la anterior con su franja de título.
  * @param previous la página anterior en el orden del PDF (menuPages)
  */
 export function startsSheet(page: Pick<Page, 'path' | 'folder'>, previous?: Pick<Page, 'folder'>) {
   if (!page.path || !page.folder) return false
   const [top] = page.folder.split('/')
   if (!previous || previous.folder.split('/')[0] !== top) return true
-  if (page.path === page.folder) return false
-  return (top === 'api' && page.folder.includes('/')) || page.folder === 'procesos'
+  return top === 'api' && page.folder.includes('/') && previous.folder !== page.folder
 }
 
 /** Título de la vista de impresión; Chrome lo usa como nombre del PDF. */

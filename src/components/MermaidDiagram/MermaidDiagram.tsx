@@ -6,6 +6,7 @@ import { CodeBlock } from '../MarkdownPage/CodeBlock'
 import { DiagramCanvas } from './DiagramCanvas'
 import { DiagramDialog } from './DiagramDialog'
 import { DiagramToolbar, FullscreenButton } from './DiagramToolbar'
+import { isWideDiagram } from './diagramShape'
 import { downloadDiagram, fileName } from './downloadDiagram'
 import styles from './MermaidDiagram.module.css'
 import { LoadError, renderMermaid } from './renderMermaid'
@@ -51,7 +52,9 @@ export default function MermaidDiagram({ code, children }: Props) {
   useEffect(() => {
     if (!result || 'error' in result || fitted.current) return
     fitted.current = true
-    fit()
+    // En el documento del PDF (html[data-print]) se queda a su tamaño propio: el CSS de impresión solo lo
+    // encoge si no cabe en su columna, sin agrandar los pequeños.
+    if (document.documentElement.dataset.print === undefined) fit()
   })
 
   if (result && 'error' in result) {
@@ -69,8 +72,11 @@ export default function MermaidDiagram({ code, children }: Props) {
     )
   }
 
+  // Más ancho que alto: en el PDF ocupa toda la hoja y su paso a paso va debajo (MarkdownPage.module.css).
+  const wide = result ? isWideDiagram(result.svg) : false
+
   return (
-    <div className={styles.diagram} data-diagram data-diagram-pending={result ? undefined : true}>
+    <div className={styles.diagram} data-diagram data-wide={wide || undefined} data-diagram-pending={result ? undefined : true}>
       <DiagramToolbar
         zoom={zoom}
         disabled={!result}

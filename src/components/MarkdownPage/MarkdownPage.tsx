@@ -26,8 +26,8 @@ interface Props {
 }
 
 interface ViewProps extends Props {
-  /** En el documento del PDF: su diseño de impresión y el número de la página ("3.2"; vacío sin número). */
-  print?: { number: string }
+  /** En el documento del PDF: su diseño de impresión. */
+  print?: boolean
 }
 
 const printBlockClasses = { label: styles.blockLabel, pair: styles.diagramPair, steps: styles.diagramSteps, stacked: styles.diagramStacked }
@@ -38,15 +38,13 @@ const renderPlugins: NonNullable<typeof rehypePlugins> = [
   [rehypePrintBlocks, printBlockClasses],
 ]
 
-/** En el PDF, además: las etiquetas de rol pasan a la barra del código y los h2 llevan número. */
-function printPlugins(number: string): NonNullable<typeof rehypePlugins> {
-  return [
-    ...(rehypePlugins ?? []),
-    rehypeTaskLabels,
-    [rehypePrintDesign, { number, headingNumber: styles.headingNumber }],
-    [rehypePrintBlocks, printBlockClasses],
-  ]
-}
+/** En el PDF, además: las etiquetas de rol pasan a la barra del código. */
+const printPlugins: NonNullable<typeof rehypePlugins> = [
+  ...(rehypePlugins ?? []),
+  rehypeTaskLabels,
+  rehypePrintDesign,
+  [rehypePrintBlocks, printBlockClasses],
+]
 
 /** Enlace de evidencia: un archivo del repositorio en GitHub ("Archivo.java · 31-39"). */
 const EVIDENCE = /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\//
@@ -82,8 +80,7 @@ function localAsset(page: Page, content: PageContent, href: string) {
 }
 
 export function MarkdownView({ project, page, content, print }: ViewProps) {
-  const printNumber = print?.number
-  const plugins = useMemo(() => printNumber === undefined ? renderPlugins : printPlugins(printNumber), [printNumber])
+  const plugins = print ? printPlugins : renderPlugins
   // Los componentes de abajo se definen en cada dibujo: sin memorizar el resultado, un cambio de
   // ancla los volvería a montar y los diagramas se dibujarían de nuevo desde cero.
   const body = useMemo(() => content && (

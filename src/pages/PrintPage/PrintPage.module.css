@@ -153,7 +153,7 @@
   break-inside: avoid;
 }
 
-/* Hoja nueva donde dice startsSheet (registry.ts): cada sección, cada endpoint y cada proceso. */
+/* Hoja nueva donde dice startsSheet (registry.ts): cada sección y cada grupo de la API. */
 .sheet {
   break-before: page;
 }

@@ -6,6 +6,7 @@ import { test } from 'node:test'
 import { publishPages } from '../src/domain/contentRules.mjs'
 import { menuPages, pdfTitle, printFooter, printNumbers, startsSheet } from '../src/domain/registry.ts'
 import { rehypePrintBlocks, rehypePrintDesign } from '../src/components/MarkdownPage/printBlocks.ts'
+import { diagramRatio, isWideDiagram } from '../src/components/MermaidDiagram/diagramShape.ts'
 import { pdfProjects } from '../scripts/pdfProjects.mjs'
 import { pdfWarning, pdfWarnings } from '../scripts/pdfStatus.mjs'
 import { demo } from './proyecto.mjs'
@@ -77,7 +78,7 @@ test('sin index.md raíz empieza por la primera sección', () => {
 /** Páginas del PDF que empiezan en hoja nueva, en su orden. */
 const sheets = (project) => menuPages(project).filter((page, index, pages) => startsSheet(page, pages[index - 1])).map((page) => page.path)
 
-test('en el PDF solo empiezan hoja nueva cada sección, cada endpoint y cada proceso', () => {
+test('en el PDF solo empiezan hoja nueva cada sección y cada grupo de la API', () => {
   const project = publish({
     'index.md': '# Inicio',
     'glosario.md': '# Glosario',
@@ -105,20 +106,26 @@ test('en el PDF solo empiezan hoja nueva cada sección, cada endpoint y cada pro
     procesos: { order: 14 }, 'procesos/inscripcion-qr': { order: 15 }, 'procesos/devolucion-qr': { order: 16 },
     configuracion: { order: 17 }, 'configuracion/propiedades': { order: 18 },
   } })
-  // Ni el inicio ni las páginas de la raíz (van tras el índice), ni las demás páginas de una sección,
-  // ni la introducción de la API ni la página de cada grupo de endpoints: siguen a continuación.
+  // Ni el inicio ni las páginas de la raíz (van tras el índice), ni las demás páginas de una sección, ni la
+  // introducción de la API, ni los endpoints ni los procesos: siguen a continuación con su franja de título.
   assert.deepEqual(sheets(project), [
     'primeros-pasos/correr-en-local',
     'arquitectura',
     'api',
-    'api/sucursales/registrar',
-    'api/sucursales/consultar',
-    'api/devoluciones/listar',
+    'api/sucursales',
+    'api/devoluciones',
     'procesos',
-    'procesos/inscripcion-qr',
-    'procesos/devolucion-qr',
     'configuracion',
   ])
+})
+
+test('un grupo de la API sin index.md empieza hoja en su primer endpoint', () => {
+  const project = publish({
+    'api/index.md': '---\norder: 1\n---\n# API',
+    'api/sucursales/registrar.md': '---\norder: 2\n---\n# Registrar',
+    'api/sucursales/consultar.md': '---\norder: 3\n---\n# Consultar',
+  })
+  assert.deepEqual(sheets(project), ['api', 'api/sucursales/registrar'])
 })
 
 test('una sección sin index.md empieza hoja en su primera página', () => {
@@ -168,19 +175,16 @@ test('en el PDF la etiqueta "Entrada · …" pasa a la barra del bloque de códi
     label('Salida · lo que responde.'), code('json', '{}'),
     label('Estructura · lo que envía'), el('p', [text('sin código después')]),
   ])
-  rehypePrintDesign({ number: '', headingNumber: 'n' })(tree)
+  rehypePrintDesign()(tree)
   const blocks = tree.children.filter((node) => node.tagName === 'pre')
   assert.deepEqual(blocks.map((node) => [node.properties.dataRole, node.properties.dataLabel]), [['entrada', 'lo que recibe'], ['salida', 'lo que responde']])
   assert.equal(tree.children.filter((node) => node.tagName === 'p').length, 2)
 })
 
-test('en el PDF los h2 de una página numerada llevan N.M.K; sin número no se numeran', () => {
-  const numbered = el('root', [el('h2', [text('Entrada')]), el('h2', [text('Salida')])])
-  rehypePrintDesign({ number: '3.2', headingNumber: 'n' })(numbered)
-  assert.deepEqual(numbered.children.map((node) => node.children[0].children[0].value), ['3.2.1', '3.2.2'])
-  const plain = el('root', [el('h2', [text('Inicio')])])
-  rehypePrintDesign({ number: '', headingNumber: 'n' })(plain)
-  assert.equal(plain.children[0].children[0].value, 'Inicio')
+test('en el PDF los títulos dentro de una página no llevan número: la numeración llega hasta la página', () => {
+  const tree = el('root', [el('h2', [text('Entrada')]), el('h3', [text('Ejemplos')])])
+  rehypePrintDesign()(tree)
+  assert.deepEqual(tree.children.map((node) => node.children.map((child) => child.value)), [['Entrada'], ['Ejemplos']])
 })
 
 test('un diagrama de secuencia con su paso a paso se marca para ir apilado', () => {
@@ -201,4 +205,12 @@ test('solo se revisan los proyectos que tienen su PDF publicado', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'visor-pdf-status-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   assert.deepEqual(pdfWarnings(root, ['qr-management']), [])
+})
+
+test('en el PDF un diagrama más ancho que alto (proporción > 1.2) es ancho; los demás, no', () => {
+  assert.equal(diagramRatio('<svg id="d" viewBox="0 0 1200 400" style="max-width: 1200px">'), 3)
+  assert.equal(isWideDiagram('<svg viewBox="-8 -8 1300 500">'), true)
+  assert.equal(isWideDiagram('<svg viewBox="0 0 600 500">'), false)
+  assert.equal(isWideDiagram('<svg viewBox="0 0 400 900">'), false)
+  assert.equal(isWideDiagram('<svg width="100">'), false)
 })

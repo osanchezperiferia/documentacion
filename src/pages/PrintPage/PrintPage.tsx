@@ -206,7 +206,7 @@ function PrintedPage({ project, page, id, number, section, sheet }: PrintedPageP
       </header>
       {error
         ? <p className={styles.error} role="alert">No se pudo cargar esta página. Recarga para volver a intentarlo.</p>
-        : <Suspense fallback={<PageLoading />}><MarkdownView project={project} page={page} content={content} print={{ number }} /></Suspense>}
+        : <Suspense fallback={<PageLoading />}><MarkdownView project={project} page={page} content={content} print /></Suspense>}
     </section>
   )
 }

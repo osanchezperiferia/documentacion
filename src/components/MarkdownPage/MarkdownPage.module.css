@@ -602,13 +602,6 @@
   font-size: 10pt;
 }
 
-/* "3.2.1" delante de cada h2 de la página. */
-.headingNumber {
-  margin-right: 7pt;
-  color: var(--pdf-sky-700);
-  font-variant-numeric: tabular-nums;
-}
-
 .content.printView strong {
   color: var(--pdf-slate-900);
   font-weight: 600;
@@ -896,31 +889,41 @@
   margin-bottom: 0;
 }
 
+/* A su tamaño propio (MermaidDiagram no lo ajusta a la pantalla en el PDF), encogido si no cabe en su columna,
+   y sin pasar de 150 mm de alto: 184 mm útiles, con sitio para los títulos que lo presentan. */
 .content.printView .diagramPair [data-diagram] svg {
   max-height: 150mm;
 }
 
-/* Los de secuencia son anchos: el diagrama ocupa la hoja y los pasos van debajo, en dos columnas. */
-.content.printView .diagramStacked {
+/* Apilados: los de secuencia y los más anchos que altos (data-wide, que pone MermaidDiagram con proporción > 1.2).
+   El diagrama a todo el ancho de la hoja y los pasos debajo, en dos columnas. El par puede partirse entre los dos,
+   pero ni el diagrama ni el recuadro de pasos (Chrome no reparte bien sus columnas entre hojas); el alto máximo deja
+   que diagrama, pasos y los títulos que lo presentan quepan casi siempre en una hoja (184 mm útiles). */
+.content.printView .diagramStacked,
+.content.printView .diagramPair:has([data-wide]) {
   grid-template-columns: minmax(0, 1fr);
   gap: 8pt;
   break-inside: auto;
 }
 
-.content.printView .diagramStacked [data-diagram] {
+.content.printView .diagramStacked > *,
+.content.printView .diagramPair:has([data-wide]) > * {
   break-inside: avoid;
 }
 
-.content.printView .diagramStacked [data-diagram] svg {
-  max-height: 125mm;
+.content.printView .diagramStacked [data-diagram] svg,
+.content.printView .diagramPair [data-wide] svg {
+  max-height: 105mm;
 }
 
-.content.printView .diagramStacked .diagramSteps ol {
+.content.printView .diagramStacked .diagramSteps ol,
+.content.printView .diagramPair:has([data-wide]) .diagramSteps ol {
   columns: 2;
   column-gap: 20pt;
 }
 
-.content.printView .diagramStacked .diagramSteps li {
+.content.printView .diagramStacked .diagramSteps li,
+.content.printView .diagramPair:has([data-wide]) .diagramSteps li {
   break-inside: avoid;
 }
 
