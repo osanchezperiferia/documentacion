@@ -5,7 +5,8 @@
   overflow-wrap: anywhere;
 }
 
-/* Bienvenida en un recuadro oscuro (en los dos temas): qué es y por dónde empezar, sin botones. */
+/* Bienvenida como la del visor del frontend: recuadro navy en los dos temas, título en Jost con la última palabra en
+   el azul de marca, sin botones. */
 .welcome {
   margin-bottom: 40px;
   padding: 40px;
@@ -167,24 +168,30 @@
   gap: 20px;
 }
 
+/* Tarjeta del visor del frontend: sin borde, con sombra suave y un anillo fino que se vuelve azul al pasar. */
 .card {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 14px;
-  padding: 22px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  padding: 24px;
+  border-radius: var(--radius-card);
   background: var(--color-surface);
+  box-shadow: var(--shadow-md), 0 0 0 1px var(--card-ring);
   color: var(--color-text);
   text-decoration: none;
-  transition: border-color 150ms, box-shadow 150ms;
+  transition: background-color 150ms, box-shadow 150ms;
 }
 
 .card:hover,
 .card:focus-visible {
-  border-color: var(--color-accent-border);
-  box-shadow: var(--shadow-md);
+  background: var(--color-surface-hover);
+  box-shadow: var(--shadow-hover), 0 0 0 1px var(--card-ring-hover);
+}
+
+.card:hover .name,
+.card:focus-visible .name {
+  color: var(--color-accent);
 }
 
 .cardHead {
@@ -202,7 +209,9 @@
 }
 
 .name {
-  font-size: 18px;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 19px;
   font-weight: 600;
 }
 

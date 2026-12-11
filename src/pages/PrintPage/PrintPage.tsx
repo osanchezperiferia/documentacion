@@ -8,7 +8,6 @@ import type { Page, Project, Section } from '../../domain/types'
 import { useTheme } from '../../theme/ThemeContext'
 import { NotFoundPage } from '../NotFoundPage/NotFoundPage'
 import { whenPrintReady } from './printReady'
-import './printFonts.css'
 import styles from './PrintPage.module.css'
 
 /** Ruta de impresión de un proyecto que no existe: App solo la deja llegar aquí en ese caso. */
@@ -45,8 +44,8 @@ export function PrintDocument({ project }: { project: Project }) {
     style.dataset.print = project.id
     style.textContent = `
       @page {
-        @bottom-left { content: ${cssString(printFooter(project))}; font: 8pt var(--pdf-font-text); color: var(--pdf-slate-500); }
-        @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt var(--pdf-font-text); color: var(--pdf-slate-500); }
+        @bottom-left { content: ${cssString(printFooter(project))}; font: 8pt var(--font-sans); color: var(--slate-500); }
+        @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt var(--font-sans); color: var(--slate-500); }
       }
       @page :first {
         @top-left { content: ""; }

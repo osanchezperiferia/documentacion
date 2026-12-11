@@ -1,13 +1,13 @@
 /* Documento del PDF (/:proyecto/imprimir/sin-dialogo): diseño de impresión del visor del frontend, con su paleta
-   (html[data-print] en global.css) y sus tipografías (printFonts.css). En pantalla se ve como una hoja. */
+   (global.css) y sus tipografías (styles/fonts.css). En pantalla se ve como una hoja. */
 .document {
   width: 273mm;
   max-width: 100%;
   margin: 0 auto;
   padding: 32px 40px 72px;
-  background: var(--pdf-white);
-  color: var(--pdf-slate-700);
-  font-family: var(--pdf-font-text);
+  background: var(--white);
+  color: var(--slate-700);
+  font-family: var(--font-sans);
   font-size: 9.5pt;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -28,7 +28,7 @@
 }
 
 .coverKicker {
-  color: var(--pdf-sky-600);
+  color: var(--sky-600);
   font-size: 10.5pt;
   font-weight: 600;
   letter-spacing: .05em;
@@ -37,8 +37,8 @@
 
 .cover h1 {
   margin: 10pt 0 0;
-  color: var(--pdf-slate-900);
-  font-family: var(--pdf-font-display);
+  color: var(--slate-900);
+  font-family: var(--font-display);
   font-size: 36pt;
   font-weight: 700;
   letter-spacing: -.01em;
@@ -47,7 +47,7 @@
 
 .description {
   margin: 10pt 0 0;
-  color: var(--pdf-slate-600);
+  color: var(--slate-600);
   font-size: 12pt;
 }
 
@@ -57,9 +57,9 @@
   gap: 9pt 18pt;
   margin: 28pt 0 0;
   padding: 18pt;
-  border: 1px solid var(--pdf-slate-100);
+  border: 1px solid var(--slate-100);
   border-radius: 16px;
-  background: var(--pdf-slate-50);
+  background: var(--slate-50);
   font-size: 10pt;
 }
 
@@ -68,7 +68,7 @@
 }
 
 .facts dt {
-  color: var(--pdf-slate-900);
+  color: var(--slate-900);
   font-weight: 600;
 }
 
@@ -79,8 +79,8 @@
 .facts code {
   padding: 1px 4px;
   border-radius: 4px;
-  background: var(--pdf-slate-100);
-  color: var(--pdf-slate-800);
+  background: var(--slate-100);
+  color: var(--slate-800);
   font-size: 9pt;
   font-weight: 500;
 }
@@ -93,9 +93,9 @@
 .toc h2 {
   margin: 0 0 12pt;
   padding-bottom: 6pt;
-  border-bottom: 1px solid var(--pdf-slate-200);
-  color: var(--pdf-slate-900);
-  font-family: var(--pdf-font-display);
+  border-bottom: 1px solid var(--slate-200);
+  color: var(--slate-900);
+  font-family: var(--font-display);
   font-size: 18pt;
   font-weight: 600;
 }
@@ -125,8 +125,8 @@
 
 .tocLabel {
   display: block;
-  color: var(--pdf-slate-900);
-  font-family: var(--pdf-font-display);
+  color: var(--slate-900);
+  font-family: var(--font-display);
   font-size: 11pt;
   font-weight: 600;
   break-after: avoid;
@@ -137,14 +137,14 @@
 }
 
 .toc a {
-  color: var(--pdf-slate-700);
+  color: var(--slate-700);
   text-decoration: none;
 }
 
 .number {
   display: inline-block;
   min-width: 3em;
-  color: var(--pdf-sky-600);
+  color: var(--sky-600);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -169,9 +169,9 @@
   gap: 10pt;
   margin: 0 0 12pt;
   padding-bottom: 6pt;
-  border-bottom: 2px solid var(--pdf-sky-500);
-  color: var(--pdf-slate-900);
-  font-family: var(--pdf-font-display);
+  border-bottom: 2px solid var(--sky-500);
+  color: var(--slate-900);
+  font-family: var(--font-display);
   font-size: 20pt;
   font-weight: 700;
   line-height: 1.2;
@@ -179,7 +179,7 @@
 }
 
 .sectionNumber {
-  color: var(--pdf-sky-600);
+  color: var(--sky-600);
 }
 
 /* Título de cada página: franja con borde izquierdo de color, "3.2 Contenedores (C4, nivel 2)". */
@@ -192,7 +192,7 @@
 .kicker {
   display: block;
   margin-bottom: 4pt;
-  color: var(--pdf-slate-500);
+  color: var(--slate-500);
   font-size: 7.5pt;
   font-weight: 600;
   letter-spacing: .08em;
@@ -202,11 +202,11 @@
 .pageHeading h2 {
   margin: 0;
   padding: 5pt 10pt 5pt 12pt;
-  border-left: 3px solid var(--pdf-sky-500);
+  border-left: 3px solid var(--sky-500);
   border-radius: 0 8px 8px 0;
-  background: var(--pdf-sky-50);
-  color: var(--pdf-slate-950);
-  font-family: var(--pdf-font-display);
+  background: var(--sky-50);
+  color: var(--slate-950);
+  font-family: var(--font-display);
   font-size: 15pt;
   font-weight: 600;
   letter-spacing: -.005em;
@@ -216,17 +216,17 @@
 .pageHeading h2 .number {
   min-width: 0;
   margin-right: 8pt;
-  color: var(--pdf-sky-700);
+  color: var(--sky-700);
 }
 
 .summary {
   margin: 6pt 0 0;
-  color: var(--pdf-slate-500);
+  color: var(--slate-500);
   font-size: 10pt;
 }
 
 .error {
-  color: var(--pdf-violet-700);
+  color: var(--violet-700);
 }
 
 @media print {

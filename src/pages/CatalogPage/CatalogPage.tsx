@@ -22,7 +22,7 @@ export function CatalogPage() {
     <div className={styles.panel}>
       <header className={styles.welcome}>
         <span className={styles.kicker}>Documentación técnica</span>
-        <h1>Toda la documentación, en <span className={styles.highlight}>un solo lugar</span>.</h1>
+        <h1>Backend del portal de <span className={styles.highlight}>comercios</span></h1>
         <span className={styles.dots} aria-hidden="true"><span /><span /><span /><span /></span>
         <p className={styles.lead}>
           Elige un proyecto en el menú o en las tarjetas para ver su arquitectura, guías y referencias. Cada microservicio tiene su propia documentación, con el mismo orden.

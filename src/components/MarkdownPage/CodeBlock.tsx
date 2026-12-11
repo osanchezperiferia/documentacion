@@ -8,7 +8,7 @@ import { useScrollRegion } from './useScrollRegion'
 import styles from './MarkdownPage.module.css'
 
 type Props = ComponentProps<'pre'> & {
-  /** Solo en el PDF: el rol que daba la etiqueta "Entrada · …" (ver rehypePrintDesign) y el resto de su texto. */
+  /** El rol que daba la etiqueta "Entrada · …" (ver rehypePrintDesign) y el resto de su texto. */
   role?: CodeRole
   label?: string
 }

@@ -7,15 +7,15 @@ function token(name: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 }
 
-/** Colores de mermaid sacados de los tokens del visor; cambian con el tema claro u oscuro. */
+/** Colores de mermaid sacados de los tokens --diagram-* del visor; cambian con el tema claro u oscuro. */
 function themeVariables() {
-  const surface = token('--color-surface')
-  const sunken = token('--color-surface-sunken')
-  const border = token('--color-border')
-  const text = token('--color-text')
-  const muted = token('--color-text-muted')
-  const accent = token('--color-accent')
-  const soft = token('--color-accent-soft')
+  const surface = token('--diagram-surface')
+  const sunken = token('--diagram-sunken')
+  const border = token('--diagram-border')
+  const text = token('--diagram-text')
+  const muted = token('--diagram-muted')
+  const accent = token('--diagram-accent')
+  const soft = token('--diagram-soft')
   return {
     fontSize: '14px',
     background: surface,
@@ -71,7 +71,7 @@ export function renderMermaid(code: string, theme: Theme) {
       theme: 'base',
       themeVariables: themeVariables(),
       look: 'classic',
-      fontFamily: token('--font-sans'),
+      fontFamily: token('--diagram-font'),
       suppressErrorRendering: true,
     })
     const id = `diagrama-${++sequence}`

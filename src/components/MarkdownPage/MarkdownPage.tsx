@@ -32,14 +32,8 @@ interface ViewProps extends Props {
 
 const printBlockClasses = { label: styles.blockLabel, pair: styles.diagramPair, steps: styles.diagramSteps, stacked: styles.diagramStacked }
 
+/** En pantalla y en el PDF: las etiquetas de rol pasan a la barra del código y el paso a paso va en su recuadro. */
 const renderPlugins: NonNullable<typeof rehypePlugins> = [
-  ...(rehypePlugins ?? []),
-  rehypeTaskLabels,
-  [rehypePrintBlocks, printBlockClasses],
-]
-
-/** En el PDF, además: las etiquetas de rol pasan a la barra del código. */
-const printPlugins: NonNullable<typeof rehypePlugins> = [
   ...(rehypePlugins ?? []),
   rehypeTaskLabels,
   rehypePrintDesign,
@@ -51,6 +45,14 @@ const EVIDENCE = /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\//
 
 // "Por validar" y "En desarrollo" también se reúnen en la página de pendientes (markdownTree.mjs).
 const notices: Record<string, IconName> = { Nota: 'info', Importante: 'flag', Advertencia: 'alert', 'Por validar': 'alert', 'En desarrollo': 'code' }
+
+/** Color de cada aviso; Nota va con el de .notice. En el PDF, Importante y Advertencia se ven como la nota. */
+const noticeTones: Record<string, string | undefined> = {
+  Importante: styles.noticeImportant,
+  Advertencia: styles.noticeCaution,
+  'Por validar': styles.noticeWarning,
+  'En desarrollo': styles.noticeDevelopment,
+}
 
 /** react-markdown pasa el nodo del árbol a cada componente; no debe llegar al DOM. */
 function domProps<T extends { node?: unknown }>(props: T): Omit<T, 'node'> {
@@ -80,13 +82,12 @@ function localAsset(page: Page, content: PageContent, href: string) {
 }
 
 export function MarkdownView({ project, page, content, print }: ViewProps) {
-  const plugins = print ? printPlugins : renderPlugins
   // Los componentes de abajo se definen en cada dibujo: sin memorizar el resultado, un cambio de
   // ancla los volvería a montar y los diagramas se dibujarían de nuevo desde cero.
   const body = useMemo(() => content && (
     <ReactMarkdown
       remarkPlugins={remarkPlugins}
-      rehypePlugins={plugins}
+      rehypePlugins={renderPlugins}
       urlTransform={defaultUrlTransform}
       components={{
         a: (all) => {
@@ -94,7 +95,7 @@ export function MarkdownView({ project, page, content, print }: ViewProps) {
           if (!href) return <span>{children}</span>
           if (href.startsWith('#')) return <Link to={`${pageUrl(project, page)}${href}`} {...props}>{children}</Link>
           if (/^[a-z][a-z\d+.-]*:/i.test(href) || href.startsWith('//')) {
-            if (plugins !== renderPlugins && EVIDENCE.test(href)) return <a href={href} className={styles.evidence} {...props}>{children}</a>
+            if (print && EVIDENCE.test(href)) return <a href={href} className={styles.evidence} {...props}>{children}</a>
             return <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>
           }
           if (href.startsWith('/')) return <a href={href} {...props}>{children}</a>
@@ -126,7 +127,7 @@ export function MarkdownView({ project, page, content, print }: ViewProps) {
            const { children, ...props } = domProps(all)
            const variant = noticeOf(children)
            if (!variant) return <blockquote {...props}>{children}</blockquote>
-           const tone = variant === 'Por validar' ? styles.noticeWarning : variant === 'En desarrollo' ? styles.noticeDevelopment : ''
+           const tone = noticeTones[variant]
            return <div className={tone ? `${styles.notice} ${tone}` : styles.notice} role="note" aria-label={variant}>
              <Icon name={notices[variant]} size={20} />
              <div className={styles.noticeBody}>{children}</div>
@@ -135,7 +136,7 @@ export function MarkdownView({ project, page, content, print }: ViewProps) {
          table: (all) => <ScrollTable {...domProps(all)} />,
       }}
     >{content.markdown}</ReactMarkdown>
-  ), [project, page, content, plugins])
+  ), [project, page, content, print])
 
   if (!content) return <PageLoading />
 

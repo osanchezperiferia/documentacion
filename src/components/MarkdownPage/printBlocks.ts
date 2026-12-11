@@ -1,4 +1,4 @@
-// Marcas para el PDF; en pantalla no cambian nada (ver @media print en MarkdownPage.module.css).
+// Marcas del diseño del PDF, que también usa la pantalla: barra de rol del código y recuadro del paso a paso.
 interface Node {
   type: string
   tagName?: string
@@ -86,7 +86,7 @@ export type CodeRole = 'entrada' | 'salida' | 'estructura'
 const ROLE_LABEL = /^(Entrada|Salida|Estructura) · (.+?)\.?$/
 
 /**
- * Solo en el PDF: una etiqueta "Entrada · …", "Salida · …" o "Estructura · …" que presenta un bloque de código
+ * En pantalla y en el PDF: una etiqueta "Entrada · …", "Salida · …" o "Estructura · …" que presenta un bloque de código
  * pasa a la barra del bloque (data-role y data-label en el <pre>, ver CodeBlock) y no se repite. Los títulos
  * dentro de la página no llevan número: la numeración llega hasta la página.
  */

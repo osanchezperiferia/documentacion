@@ -1,4 +1,69 @@
+/* Paleta del portal de comercios, la del visor del frontend (su tailwind.config.js): una sola fuente para la
+   pantalla y el PDF. sky: azul de marca (acentos y enlaces); slate: grises azulados y navy; indigo: recuadro del
+   paso a paso; blue, emerald y violet: roles Entrada, Salida y Estructura; amber: "Por validar". */
 :root {
+  --sky-50: #eef8fd;
+  --sky-100: #d6eefb;
+  --sky-200: #b0dff7;
+  --sky-300: #82cdf2;
+  --sky-400: #5dbaeb;
+  --sky-500: #2a9fdb;
+  --sky-600: #0b7dbb;
+  --sky-700: #0a6597;
+  --sky-800: #0d5379;
+  --sky-900: #103f5a;
+  --sky-950: #0a2a3e;
+
+  --slate-50: #f7f7fc;
+  --slate-100: #eff0f6;
+  --slate-200: #d9dbe9;
+  --slate-300: #b4bbd0;
+  --slate-400: #8a91ad;
+  --slate-500: #6e7191;
+  --slate-600: #4e4b66;
+  --slate-700: #2f3a55;
+  --slate-800: #1a2840;
+  --slate-900: #0c1b2b;
+  --slate-950: #001635;
+
+  --indigo-50: #eef2f9;
+  --indigo-200: #b9c8e2;
+  --indigo-300: #8ea6cd;
+  --indigo-400: #6b88bb;
+  --indigo-600: #334e80;
+  --indigo-700: #2a416b;
+  --indigo-950: #121d30;
+
+  --blue-50: #eef1ff;
+  --blue-300: #9fb0fd;
+  --blue-400: #7088fc;
+  --blue-500: #395cfb;
+  --blue-700: #21379a;
+  --blue-950: #11193b;
+
+  --emerald-50: #edfbef;
+  --emerald-300: #7ae28b;
+  --emerald-400: #53d86a;
+  --emerald-700: #1e7b32;
+  --emerald-950: #0b2c13;
+
+  --violet-50: #fdeef0;
+  --violet-300: #f07a83;
+  --violet-400: #eb5560;
+  --violet-500: #e73642;
+  --violet-700: #a91c28;
+  --violet-800: #861a23;
+  --violet-950: #3d0a0f;
+
+  --amber-50: #fff9e6;
+  --amber-200: #ffe7a1;
+  --amber-300: #ffd862;
+  --amber-400: #ffcb2f;
+  --amber-800: #7d5a05;
+  --amber-950: #352502;
+
+  --white: #ffffff;
+
   --header-height: 64px;
   --sidebar-width: 280px;
   --toc-width: 240px;
@@ -10,181 +75,211 @@
   --radius-md: 10px;
   --radius-box: 12px;
   --radius-lg: 14px;
+  --radius-card: 16px;
 
-  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  /* Las del visor del frontend (fuentes en src/fuentes/, styles/fonts.css): Plus Jakarta Sans para el texto y Jost
+     para los títulos. El código, en JetBrains Mono. */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Jost', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  --color-bg: #fafaf7;
+  /* --color-surface va en hexadecimal: scripts/themeColor.mjs lo copia a index.html. */
+  --color-bg: var(--slate-50);
   --color-surface: #ffffff;
-  --color-surface-hover: #f0f3ef;
-  --color-surface-sunken: #f4f6f3;
-  --color-border: #e2e8e3;
-  --color-control-border: #7c8c82;
-  --color-text: #14211b;
-  --color-text-soft: #3d4d44;
-  --color-text-muted: #5b6b62;
-  --color-accent: #15803d;
-  --color-accent-strong: #14532d;
-  --color-on-accent: #ffffff;
-  --color-accent-soft: #ecf7ef;
-  --color-accent-border: #bfe3ca;
-  /* Avisos "Por validar": advertencia en ámbar. */
-  --color-warning-strong: #92400e;
-  --color-warning-soft: #fffbeb;
-  --color-warning-border: #fde68a;
-  --color-warning-bar: #d97706;
-  --color-chip-text: #166534;
-  --color-code-bg: #0f1a14;
-  --color-code-bar: #16231c;
-  --color-code-text: #e3ece6;
-  --color-code-muted: #b4c4ba;
+  --color-surface-hover: var(--sky-50);
+  --color-surface-sunken: var(--slate-100);
+  --color-border: var(--slate-200);
+  --color-control-border: var(--slate-500);
+  --color-text: var(--slate-900);
+  --color-text-soft: var(--slate-700);
+  --color-text-muted: var(--slate-600);
+  /* Enlaces y acentos en el azul de marca; en texto, el tono 700: el 600 (#0b7dbb) queda en 4.2:1 sobre --color-bg. */
+  --color-accent: var(--sky-700);
+  --color-accent-strong: var(--sky-800);
+  --color-brand: var(--sky-600);
+  --color-on-accent: var(--white);
+  --color-accent-soft: var(--sky-50);
+  --color-accent-border: var(--sky-200);
+  /* Avisos "Por validar": advertencia en el amarillo de marca. */
+  --color-warning-strong: var(--amber-800);
+  --color-warning-soft: var(--amber-50);
+  --color-warning-border: var(--amber-200);
+  --color-warning-bar: var(--amber-400);
+  /* Avisos "Importante": el azul oscuro de AvalPay. "En desarrollo": el rosa de marca. */
+  --color-important-strong: var(--indigo-700);
+  --color-important-soft: var(--indigo-50);
+  --color-important-border: var(--indigo-200);
+  --color-important-bar: var(--indigo-600);
+  --color-development-strong: var(--violet-700);
+  --color-development-soft: var(--violet-50);
+  --color-development-border: var(--violet-300);
+  --color-development-bar: var(--violet-500);
+  --color-chip-text: var(--sky-700);
+  --color-code-bg: var(--slate-900);
+  --color-code-bar: var(--slate-800);
+  --color-code-text: var(--slate-100);
+  --color-code-muted: var(--slate-300);
   /* Colores del JSON en los bloques de código; el fondo es oscuro en los dos temas. */
-  --code-key: #93c5fd;
-  --code-string: #86efac;
-  --code-number: #fcd34d;
-  --code-literal: #f9a8d4;
-  --color-overlay: rgba(10, 20, 14, 0.6);
+  --code-key: var(--sky-300);
+  --code-string: var(--emerald-300);
+  --code-number: var(--amber-300);
+  --code-literal: var(--violet-300);
+  --color-overlay: rgba(0, 22, 53, 0.6);
 
-  /* Recuadro de bienvenida del catálogo: oscuro en los dos temas. */
-  --hero-bg: #0f1a14;
-  --hero-bg-end: #0f1a14;
+  /* Rol de un bloque de código ("Entrada · …", "Salida · …", "Estructura · …"): barra a la izquierda y etiqueta. */
+  --role-entrada-bar: var(--blue-400);
+  --role-entrada-bg: var(--blue-50);
+  --role-entrada-text: var(--blue-700);
+  --role-salida-bar: var(--emerald-400);
+  --role-salida-bg: var(--emerald-50);
+  --role-salida-text: var(--emerald-700);
+  --role-estructura-bar: var(--violet-400);
+  --role-estructura-bg: var(--violet-50);
+  --role-estructura-text: var(--violet-700);
+
+  /* Recuadro "Paso a paso del diagrama", con números en círculos. */
+  --steps-bg: var(--indigo-50);
+  --steps-border: var(--indigo-200);
+  --steps-title: var(--indigo-700);
+  --steps-number-bg: var(--indigo-600);
+  --steps-number-text: var(--white);
+
+  /* Recuadro de bienvenida del catálogo: navy en los dos temas, como el del frontend. */
+  --hero-bg: var(--slate-950);
+  --hero-bg-end: var(--slate-950);
   --hero-ring: transparent;
-  --hero-shadow: 0 10px 30px rgba(10, 30, 18, 0.18);
-  --hero-text: #ffffff;
-  --hero-soft: #d6e2da;
-  --hero-muted: #b4c4ba;
-  --hero-accent: #4ade80;
-  --hero-code: #bbf7d0;
-  --hero-dot-1: #e73642;
-  --hero-dot-2: #395cfb;
-  --hero-dot-3: #5dbaeb;
-  --hero-dot-4: #53d86a;
+  --hero-shadow: 0 10px 30px rgba(0, 22, 53, 0.18);
+  --hero-text: var(--white);
+  --hero-soft: var(--slate-200);
+  --hero-muted: var(--slate-300);
+  --hero-accent: var(--sky-400);
+  --hero-code: var(--sky-200);
+  --hero-dot-1: var(--violet-500);
+  --hero-dot-2: var(--blue-500);
+  --hero-dot-3: var(--sky-400);
+  --hero-dot-4: var(--emerald-400);
 
   /* Insignia de cada proyecto (ProjectBadge): el tono sale de su id. */
-  --tone-1-bg: #ecf7ef;
-  --tone-1-text: #166534;
-  --tone-2-bg: #e8f0fd;
-  --tone-2-text: #1d4ed8;
-  --tone-3-bg: #fcf1e0;
-  --tone-3-text: #92400e;
-  --tone-4-bg: #fdecef;
-  --tone-4-text: #be123c;
-  --tone-5-bg: #f1edfd;
-  --tone-5-text: #6d28d9;
+  --tone-1-bg: var(--sky-50);
+  --tone-1-text: var(--sky-700);
+  --tone-2-bg: var(--blue-50);
+  --tone-2-text: var(--blue-700);
+  --tone-3-bg: var(--amber-50);
+  --tone-3-text: var(--amber-800);
+  --tone-4-bg: var(--violet-50);
+  --tone-4-text: var(--violet-700);
+  --tone-5-bg: var(--emerald-50);
+  --tone-5-text: var(--emerald-700);
 
-  --shadow-sm: 0 1px 2px rgba(20, 33, 27, 0.06);
-  --shadow-md: 0 4px 16px rgba(20, 33, 27, 0.08);
+  /* Tarjetas como las del frontend: sombra suave y un anillo fino. */
+  --shadow-sm: 0 1px 2px rgba(0, 22, 53, 0.06);
+  --shadow-md: 0 2px 12px rgba(0, 22, 53, 0.05);
+  --shadow-hover: 0 10px 24px rgba(42, 159, 219, 0.08);
+  --card-ring: rgba(12, 27, 43, 0.06);
+  --card-ring-hover: rgba(42, 159, 219, 0.4);
+
+  /* Diagramas Mermaid (renderMermaid los lee): en pantalla siguen el tema. */
+  --diagram-font: var(--font-sans);
+  --diagram-surface: var(--color-surface);
+  --diagram-sunken: var(--color-surface-sunken);
+  --diagram-border: var(--color-border);
+  --diagram-text: var(--color-text);
+  --diagram-muted: var(--color-text-muted);
+  --diagram-accent: var(--color-accent);
+  --diagram-soft: var(--color-accent-soft);
 
   color-scheme: light;
 }
 
-/* Paleta del PDF, la del visor del frontend (su tailwind.config.js): solo existe en el documento de impresión
-   (pages/PrintPage pone <html data-print>). Azules de marca, grises azulados, azul de Entrada, verde de Salida,
-   rosa de Estructura y amarillo de "Por validar"; tipografías Plus Jakarta Sans (texto) y Jost (títulos). */
+/* Lo que solo usa el documento del PDF (pages/PrintPage pone <html data-print>); los colores son los de la paleta. */
 html[data-print] {
-  --pdf-font-text: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --pdf-font-display: 'Jost', 'Plus Jakarta Sans', system-ui, sans-serif;
   --pdf-font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, Consolas, monospace;
-
-  --pdf-sky-50: #eef8fd;
-  --pdf-sky-100: #d6eefb;
-  --pdf-sky-400: #5dbaeb;
-  --pdf-sky-500: #2a9fdb;
-  --pdf-sky-600: #0b7dbb;
-  --pdf-sky-700: #0a6597;
-
-  --pdf-slate-50: #f7f7fc;
-  --pdf-slate-100: #eff0f6;
-  --pdf-slate-200: #d9dbe9;
-  --pdf-slate-300: #b4bbd0;
-  --pdf-slate-400: #8a91ad;
-  --pdf-slate-500: #6e7191;
-  --pdf-slate-600: #4e4b66;
-  --pdf-slate-700: #2f3a55;
-  --pdf-slate-800: #1a2840;
-  --pdf-slate-900: #0c1b2b;
-  --pdf-slate-950: #001635;
-
-  --pdf-indigo-50: #eef2f9;
-  --pdf-indigo-200: #b9c8e2;
-  --pdf-indigo-600: #334e80;
-  --pdf-indigo-700: #2a416b;
-
-  --pdf-blue-50: #eef1ff;
-  --pdf-blue-400: #7088fc;
-  --pdf-blue-700: #21379a;
-
-  --pdf-emerald-50: #edfbef;
-  --pdf-emerald-400: #53d86a;
-  --pdf-emerald-700: #1e7b32;
-
-  --pdf-violet-50: #fdeef0;
-  --pdf-violet-400: #eb5560;
-  --pdf-violet-500: #e73642;
-  --pdf-violet-700: #a91c28;
-  --pdf-violet-800: #861a23;
-  --pdf-violet-950: #3d0a0f;
-
-  --pdf-amber-50: #fff9e6;
-  --pdf-amber-400: #ffcb2f;
-  --pdf-amber-800: #7d5a05;
-  --pdf-amber-950: #352502;
-
-  --pdf-white: #ffffff;
   /* Panel de código claro, como el del PDF del frontend. */
   --pdf-code-bg: #f6f8fb;
   --pdf-code-bar: #eef2f8;
   --pdf-code-text: #14142b;
   --pdf-code-chip: #e3e8f1;
+  /* Los diagramas del PDF conservan los colores con que ya se imprimían; la letra es la del texto (--font-sans). */
+  --diagram-surface: #ffffff;
+  --diagram-sunken: #f4f6f3;
+  --diagram-border: #e2e8e3;
+  --diagram-text: #14211b;
+  --diagram-muted: #5b6b62;
+  --diagram-accent: #15803d;
+  --diagram-soft: #ecf7ef;
 }
 
 /* Solo en pantalla: al imprimir se aplican siempre los tokens claros de :root. */
 @media screen {
   [data-theme='dark'] {
-    --color-bg: #0d1410;
-    --color-surface: #131c17;
-    --color-surface-hover: #1a251f;
-    --color-surface-sunken: #101812;
-    --color-border: #26352c;
-    --color-control-border: #5f7467;
-    --color-text: #e6efe9;
-    --color-text-soft: #c3d2c9;
-    --color-text-muted: #9db0a5;
-    --color-accent: #4ade80;
-    --color-accent-strong: #86efac;
-    --color-on-accent: #0d1410;
-    --color-accent-soft: #16281d;
-    --color-accent-border: #24543a;
-    --color-warning-strong: #fbbf24;
-    --color-warning-soft: #2a2112;
-    --color-warning-border: #5c4413;
-    --color-warning-bar: #f59e0b;
-    --color-chip-text: #86efac;
-    --color-code-bg: #0a110d;
-    --color-code-bar: #111b15;
-    --color-code-text: #e3ece6;
-    --color-code-muted: #9db0a5;
-    --color-overlay: rgba(0, 0, 0, 0.75);
+    --color-bg: var(--slate-900);
+    --color-surface: #0c1b2b;
+    --color-surface-hover: var(--slate-800);
+    --color-surface-sunken: var(--slate-950);
+    --color-border: var(--slate-700);
+    --color-control-border: var(--slate-400);
+    --color-text: var(--slate-100);
+    --color-text-soft: var(--slate-200);
+    --color-text-muted: var(--slate-300);
+    --color-accent: var(--sky-400);
+    --color-brand: var(--sky-400);
+    --color-accent-strong: var(--sky-300);
+    --color-on-accent: var(--slate-950);
+    --color-accent-soft: var(--sky-950);
+    --color-accent-border: var(--sky-800);
+    --color-warning-strong: var(--amber-300);
+    --color-warning-soft: var(--amber-950);
+    --color-warning-border: var(--amber-800);
+    --color-warning-bar: var(--amber-400);
+    --color-important-strong: var(--indigo-300);
+    --color-important-soft: var(--indigo-950);
+    --color-important-border: var(--indigo-600);
+    --color-important-bar: var(--indigo-400);
+    --color-development-strong: var(--violet-300);
+    --color-development-soft: var(--violet-950);
+    --color-development-border: var(--violet-800);
+    --color-development-bar: var(--violet-400);
+    --color-chip-text: var(--sky-300);
+    --color-code-bg: var(--slate-950);
+    --color-code-bar: var(--slate-800);
+    --color-code-text: var(--slate-100);
+    --color-code-muted: var(--slate-300);
+    --color-overlay: rgba(0, 10, 25, 0.8);
 
-    --hero-bg: #16301f;
-    --hero-bg-end: #0d1410;
-    --hero-ring: rgba(74, 222, 128, 0.2);
+    --role-entrada-bg: var(--blue-950);
+    --role-entrada-text: var(--blue-300);
+    --role-salida-bg: var(--emerald-950);
+    --role-salida-text: var(--emerald-300);
+    --role-estructura-bg: var(--violet-950);
+    --role-estructura-text: var(--violet-300);
+
+    --steps-bg: var(--indigo-950);
+    --steps-border: var(--indigo-600);
+    --steps-title: var(--indigo-300);
+    --steps-number-bg: var(--indigo-400);
+    --steps-number-text: var(--slate-950);
+
+    --hero-bg: #0d2a45;
+    --hero-bg-end: var(--slate-950);
+    --hero-ring: rgba(93, 186, 235, 0.2);
     --hero-shadow: none;
 
-    --tone-1-bg: #16281d;
-    --tone-1-text: #86efac;
-    --tone-2-bg: #172338;
-    --tone-2-text: #93c5fd;
-    --tone-3-bg: #2d2312;
-    --tone-3-text: #fcd34d;
-    --tone-4-bg: #33161d;
-    --tone-4-text: #fda4af;
-    --tone-5-bg: #231a38;
-    --tone-5-text: #c4b5fd;
+    --tone-1-bg: var(--sky-950);
+    --tone-1-text: var(--sky-300);
+    --tone-2-bg: var(--blue-950);
+    --tone-2-text: var(--blue-300);
+    --tone-3-bg: var(--amber-950);
+    --tone-3-text: var(--amber-300);
+    --tone-4-bg: var(--violet-950);
+    --tone-4-text: var(--violet-300);
+    --tone-5-bg: var(--emerald-950);
+    --tone-5-text: var(--emerald-300);
 
     --shadow-sm: none;
-    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+    --shadow-md: none;
+    --shadow-hover: none;
+    --card-ring: rgba(255, 255, 255, 0.1);
+    --card-ring-hover: rgba(93, 186, 235, 0.4);
 
     color-scheme: dark;
   }
