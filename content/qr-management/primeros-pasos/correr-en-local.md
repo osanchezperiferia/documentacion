@@ -104,6 +104,28 @@ Las variables están explicadas en [Archivos y variables](../configuracion/archi
 
 El plugin `io.micronaut.application` y la clase principal de `build.gradle` permiten iniciar el servicio con `run`. El README solo explica cómo construir (`./gradlew clean build`) y probar (`./gradlew clean test`). [build.gradle · 8-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/build.gradle#L8-L13), [README.md · 26-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/README.md#L26-L36)
 
+### Desde IntelliJ IDEA
+
+Se crea una configuración de tipo Application en Run → Edit Configurations.
+
+| Campo | Valor |
+|---|---|
+| SDK | Java 11, el mismo de la tabla de [Requisitos](#requisitos) |
+| Classpath del módulo | `dale-portal-backend-qr-management.main` (`rootProject.name` de `settings.gradle`) [settings.gradle · 1](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/settings.gradle#L1) |
+| Clase principal | `com.avaldigitallabs.commerceportal.ms.Application` (`mainClass` de `build.gradle`) [build.gradle · 12](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/build.gradle#L12) |
+| Directorio de trabajo | La raíz del repositorio |
+| Variables de entorno | Las del bloque de abajo |
+
+**Estructura · variables de entorno en IntelliJ**
+
+```text
+MICRONAUT_ENVIRONMENTS=ec2
+```
+
+Si hace falta, se agregan en el mismo campo `DALE_ENVIRONMENT=<ambiente>` y `AWS_REGION=<región>`, separadas por punto y coma, en los mismos casos que explica [Configuración mínima](#configuración-mínima).
+
+Al ejecutar debe responder `GET /health`, igual que desde la terminal.
+
 **Linux o macOS (bash)**
 
 ```bash
