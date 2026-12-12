@@ -71,7 +71,7 @@ Llena también la ficha (`repo`, `branch`, `commit`, `updated`, `status`): el co
 
 - **Qué es el servicio**: un párrafo con lo que hace.
 - **Qué cubre la documentación**: qué partes están documentadas y de qué rama y commit salen.
-- **Sin tabla de secciones**: el visor genera una tarjeta por sección, con el `summary` de su `index.md` o, si no tiene, el de su primera página. Ese `summary` es obligatorio. El orden de las secciones es: Primeros pasos, Arquitectura, API, Procesos asíncronos y Configuración.
+- **Sin tabla de secciones**: el visor genera una tarjeta por sección, con el `summary` de su `index.md` o, si no tiene, el de su primera página. Sin `summary`, la tarjeta sale sin descripción. El orden de las secciones es: Primeros pasos, Arquitectura, API, Procesos asíncronos y Configuración.
 
 ## Arquitectura (`arquitectura/`)
 
