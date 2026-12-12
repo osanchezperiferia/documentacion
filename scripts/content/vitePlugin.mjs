@@ -6,6 +6,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { ASSET_EXTENSIONS, compareText, publishPages, resolveImage } from '../../src/domain/contentRules.mjs'
+import { initials } from '../../src/domain/paths.mjs'
 import { imageSize } from './imageSize.mjs'
 import { loadContent } from './loadContent.mjs'
 import { pdfDirectory } from '../pdfStatus.mjs'
@@ -30,6 +31,7 @@ function buildModel(root) {
       repo: manifest.repo,
       version: manifest.version,
       icon: manifest.icon ?? 'book',
+      badge: manifest.badge ?? initials(manifest.name),
       tags: manifest.tags ?? [],
       start: manifest.start ?? false,
       branch: manifest.branch,

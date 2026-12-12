@@ -14,8 +14,9 @@ La plantilla es el esqueleto de un microservicio: cada página trae sus títulos
 | `repo` | No | URL `http` o `https` del repositorio. Cambia la de ejemplo o quita el campo |
 | `version` | No | Texto entre comillas, por ejemplo `"1.0"` |
 | `icon` | No | `book` (por defecto), `search`, `moon`, `sun`, `menu`, `close`, `monitor`, `database`, `box`, `code`, `info`, `alert`, `flag`, `check`, `copy`, `arrow-left`, `arrow-right`, `chevron-right`, `external`, `folder` o `file` |
+| `badge` | No | 2 o 3 letras o números del distintivo del proyecto (menú y catálogo), por ejemplo `"QM"`. Sin él salen las iniciales del nombre; el color lo decide el `id` |
 | `tags` | No | Hasta 3 textos de máximo 20 caracteres |
-| `start` | No | `true` en el proyecto por el que conviene empezar: la portada dice "Si es tu primera vez, empieza por…". Solo un proyecto del catálogo puede tenerlo |
+| `start` | No | `true` en el proyecto por el que conviene empezar. Hoy el visor no lo muestra. Solo un proyecto del catálogo puede tenerlo |
 | `branch` | No | Rama que describe la documentación, por ejemplo `"develop"` |
 | `commit` | No | Commit que describe la documentación, por ejemplo `"8eee262"` |
 | `updated` | No | Fecha de la última revisión, con el formato `"AAAA-MM-DD"`, por ejemplo `"2026-11-03"`. Se muestra también en la tarjeta del catálogo |

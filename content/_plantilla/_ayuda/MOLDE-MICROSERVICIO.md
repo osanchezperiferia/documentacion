@@ -71,7 +71,7 @@ Llena también la ficha (`repo`, `branch`, `commit`, `updated`, `status`): el co
 
 - **Qué es el servicio**: un párrafo con lo que hace.
 - **Qué cubre la documentación**: qué partes están documentadas y de qué rama y commit salen.
-- **Tabla de secciones**: `Sección | Contenido`, con un enlace a cada una y una línea por fila, en este orden: Primeros pasos, Arquitectura, API, Procesos asíncronos y Configuración.
+- **Sin tabla de secciones**: el visor genera una tarjeta por sección, con el `summary` de su `index.md` o, si no tiene, el de su primera página. Ese `summary` es obligatorio. El orden de las secciones es: Primeros pasos, Arquitectura, API, Procesos asíncronos y Configuración.
 
 ## Arquitectura (`arquitectura/`)
 
@@ -89,7 +89,7 @@ Las tres páginas C4 llevan un diagrama `flowchart` con `accTitle`, cuyas flecha
 | `datos.md` · Datos | Tabla `Almacén \| Tipo \| Qué guarda \| Escriben \| Leen \| Detalle`, con cada tabla y cada uso de la caché. Escriben y Leen enlazan a endpoints y procesos; Detalle, a su sección **Dónde se guarda** | Claves, índices ni atributos |
 | `integraciones.md` · Integraciones | Servicios HTTP: una frase que diga una vez que el valor base de las URL no está en el repositorio, y la tabla `Sistema \| Para qué \| Método \| URL \| Detalle`, con la URL como «valor de `<propiedad>` + `<ruta o parámetros que agrega el código>`» y su evidencia, y Detalle enlazando al `### Llamada a ...` de la página que la hace. Colas: tabla `Cola \| Nombre (propiedad y valor en application.yml si existe) \| Lee o escribe \| Para qué \| Detalle`. Otros (librerías que escriben fuera, Parameter Store) en su propia tabla | Cabeceras y cuerpos: van en el `###` enlazado. Quién usa o consume cada cosa |
 
-En `manifest.json`, `arquitectura` (su `index.md`) va primero dentro de la sección, `arquitectura/desviaciones` va justo después de `arquitectura/componentes`, y la fila Arquitectura del inicio del proyecto enlaza a `arquitectura/index.md`.
+En `manifest.json`, `arquitectura` (su `index.md`) va primero dentro de la sección, y `arquitectura/desviaciones` va justo después de `arquitectura/componentes`.
 
 Todo sistema externo, tabla y cola que aparece en una tabla Elementos de un endpoint o de un proceso tiene que estar en Datos o en Integraciones.
 
@@ -156,7 +156,7 @@ Dentro de las secciones van estos `###`, en este orden y solo los que tengan con
 
 ## Primeros pasos (`primeros-pasos/`)
 
-Lo que necesita un desarrollador para levantar el servicio en su equipo. En `manifest.json` va justo después del inicio, con `"sections": { "primeros-pasos": { "title": "Primeros pasos" } }`, y el inicio del proyecto tiene su fila enlazada a `primeros-pasos/correr-en-local.md`.
+Lo que necesita un desarrollador para levantar el servicio en su equipo. En `manifest.json` va justo después del inicio, con `"sections": { "primeros-pasos": { "title": "Primeros pasos" } }`.
 
 - **`correr-en-local.md`** (title "Correr en local"): el primer párrafo dice, sin jerga, qué hace falta para levantar el servicio en un equipo de desarrollo y por qué no basta con clonar y ejecutar. Luego estos `##`, en este orden:
   - **Requisitos**: tabla `Requisito | Para qué | Evidencia` (versión de Java, wrapper de construcción, accesos a la nube, a la caché y librerías internas).
@@ -166,7 +166,7 @@ Lo que necesita un desarrollador para levantar el servicio en su equipo. En `man
 
 ## Configuración (`configuracion/`)
 
-Qué lee el servicio al arrancar, de dónde sale cada parámetro y qué no hace lo que parece. En `manifest.json` va al final, después de `procesos`, con `"sections": { "configuracion": { "title": "Configuración" } }`, y el inicio del proyecto tiene su fila enlazada a `configuracion/index.md`. Cuatro páginas, en este orden; el primer párrafo de cada una se entiende sin jerga:
+Qué lee el servicio al arrancar, de dónde sale cada parámetro y qué no hace lo que parece. En `manifest.json` va al final, después de `procesos`, con `"sections": { "configuracion": { "title": "Configuración" } }`. Cuatro páginas, en este orden; el primer párrafo de cada una se entiende sin jerga:
 
 - **`index.md`** (title "Cómo se carga"): qué es la configuración y por qué importa; qué archivos lee el servicio al arrancar y cómo trae los parámetros externos (por ejemplo, Parameter Store). Dos `###`: **Secuencia**, diagrama de secuencia con `autonumber` y `accTitle` del arranque (servicio, archivos del repositorio, variables de entorno, almacén de parámetros, servicio listo) y su **Paso a paso del diagrama**; y **Flujo**, `flowchart TD` con `accTitle` de qué valor gana cuando una propiedad está en más de un lugar. El orden de precedencia sale del código o de la versión del framework que usa el repositorio; si no se puede comprobar, va un Por validar. Al final, `## Páginas de esta sección` con tabla `Página | Qué responde` de las otras tres.
 - **`archivos-y-variables.md`** (title "Archivos y variables"):

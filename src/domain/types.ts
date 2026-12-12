@@ -63,6 +63,8 @@ export interface Project {
   repo?: string
   version?: string
   icon: IconName
+  /** Letras del distintivo (manifest.badge o las iniciales del nombre). */
+  badge: string
   tags: string[]
   /** Proyecto por el que se recomienda empezar; como mucho uno. */
   start: boolean

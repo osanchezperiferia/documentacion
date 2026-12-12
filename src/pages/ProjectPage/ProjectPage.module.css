@@ -123,10 +123,11 @@
   line-height: 1.2;
 }
 
-/* Una tarjeta por sección: tantas columnas de al menos 320px como quepan. */
+/* Una tarjeta por sección, en dos columnas como las del frontend; cada una mide lo que su contenido. */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -134,52 +135,61 @@
 }
 
 .cards li {
-  display: flex;
   min-width: 0;
 }
 
 .card {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: 8px;
-  padding: 20px 22px;
-  border: 1px solid var(--color-accent-border);
-  border-left: 4px solid var(--color-accent);
-  border-radius: var(--radius-lg);
-  background: var(--color-accent-soft);
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md), 0 0 0 1px var(--card-ring);
   color: var(--color-text);
   text-decoration: none;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: background-color 150ms, box-shadow 150ms;
 }
 
-.card:hover {
-  border-color: var(--color-accent);
+.card:hover,
+.card:focus-visible {
   background: var(--color-surface-hover);
+  box-shadow: var(--shadow-hover), 0 0 0 1px var(--card-ring-hover);
+}
+
+.card:hover .cardTitle,
+.card:focus-visible .cardTitle {
+  color: var(--color-accent);
 }
 
 .cardTitle {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--color-chip-text);
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
 }
 
-.cardIcon {
+.cardNumber {
   display: inline-flex;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   flex: none;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-sm);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-chip-text);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .cardSummary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   color: var(--color-text-muted);
   font-size: 14px;
   line-height: 1.55;
@@ -189,7 +199,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: auto;
   color: var(--color-text-muted);
   font-size: 12px;
   font-weight: 500;
@@ -221,6 +230,10 @@
 }
 
 @media (max-width: 639px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .panel {
     padding: 20px 16px 48px;
   }

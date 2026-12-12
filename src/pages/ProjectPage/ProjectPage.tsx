@@ -6,7 +6,7 @@ import { lazyMarkdown } from '../../components/MarkdownPage/lazyMarkdown'
 import { PageLoading } from '../../components/MarkdownPage/PageLoading'
 import { APP_NAME } from '../../data/constants'
 import { usePageContent } from '../../domain/pageContent'
-import { formatDate, pageUrl, projects, sectionEntry, sectionGroups, sectionIndex, sectionPageCount } from '../../domain/registry'
+import { formatDate, pageUrl, projects, sectionEntry, sectionGroups, sectionPageCount } from '../../domain/registry'
 import { NotFoundPage } from '../NotFoundPage/NotFoundPage'
 import styles from './ProjectPage.module.css'
 
@@ -66,7 +66,7 @@ export function ProjectPage() {
           <h2 id="contenido">Contenido</h2>
           {/* Una tarjeta por sección de primer nivel; lleva a su primera página (la Visión general de la API). */}
           <ul className={styles.cards}>
-            {sectionGroups(project).map(({ section }) => {
+            {sectionGroups(project).map(({ section }, position) => {
               const entry = sectionEntry(project, section)
               if (!entry) return null
               const count = sectionPageCount(project, section)
@@ -74,10 +74,10 @@ export function ProjectPage() {
                 <li key={section.folder}>
                   <Link to={pageUrl(project, entry)} className={styles.card}>
                     <span className={styles.cardTitle}>
-                      <span className={styles.cardIcon} aria-hidden="true"><Icon name="book" size={16} /></span>
+                      <span className={styles.cardNumber} aria-hidden="true">{position + 1}</span>
                       {section.label}
                     </span>
-                    {sectionIndex(project, section)?.summary && <span className={styles.cardSummary}>{sectionIndex(project, section)?.summary}</span>}
+                    {entry.summary && <span className={styles.cardSummary}>{entry.summary}</span>}
                     <span className={styles.cardMeta}>
                       {count} {count === 1 ? 'página' : 'páginas'}
                       <span className={styles.cardGo} aria-hidden="true">Ver <Icon name="arrow-right" size={14} /></span>

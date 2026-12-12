@@ -51,6 +51,16 @@ export function resolveImage(source, src) {
   }
 }
 
+/**
+ * Letras del distintivo de un proyecto: las iniciales de sus dos primeras palabras ("QR Management" → "QM")
+ * o, si el nombre tiene una sola, sus dos primeras letras.
+ * @param {string} name
+ */
+export function initials(name) {
+  const [first = '', second] = name.match(/[\p{L}\p{N}]+/gu) ?? []
+  return (second ? `${[...first][0]}${[...second][0]}` : [...first].slice(0, 2).join('')).toLocaleUpperCase('es')
+}
+
 const collator = new Intl.Collator('es', { numeric: true })
 
 /** Comparación de textos que ordena los números por su valor: "2" antes que "10". @param {string} a @param {string} b */

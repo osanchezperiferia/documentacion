@@ -26,6 +26,7 @@ export const ATTACHMENT_EXTENSIONS = /** @type {const} */ ([...ASSET_EXTENSIONS,
  * @property {string} [version]
  * @property {typeof ICON_NAMES[number]} [icon]
  * @property {string[]} [tags]
+ * @property {string} [badge] letras del distintivo; por defecto, las iniciales del nombre
  * @property {boolean} [start] proyecto por el que se recomienda empezar; como mucho uno en el catálogo
  * @property {string} [branch] ficha del proyecto: rama documentada
  * @property {string} [commit] ficha del proyecto: commit documentado
@@ -112,6 +113,7 @@ export function validateManifest(input, folder) {
   if (input.repo !== undefined && (!isText(input.repo) || !isWebUrl(input.repo))) contentError(file, 'repo debe ser una URL http o https', 'usa una dirección que empiece por https:// o quita el campo')
   if (input.icon !== undefined && !ICON_NAMES.some((name) => name === input.icon)) contentError(file, 'icon no existe en el mapa de Icon', `usa uno de: ${ICON_NAMES.join(', ')}`)
   if (input.tags !== undefined && !validTags(input.tags)) contentError(file, 'tags inválidos', 'usa hasta 3 textos no vacíos de máximo 20 caracteres')
+  if (input.badge !== undefined && (typeof input.badge !== 'string' || !/^[\p{L}\p{N}]{2,3}$/u.test(input.badge))) contentError(file, 'badge inválido', 'usa 2 o 3 letras o números, por ejemplo "QM", o quita el campo')
   if (input.start !== undefined && typeof input.start !== 'boolean') contentError(file, 'start debe ser true o false', 'escribe "start": true en el proyecto por el que se empieza, o quita el campo')
   for (const field of ['branch', 'commit', 'status']) {
     if (input[field] !== undefined && !isText(input[field])) contentError(file, `${field} debe ser un texto no vacío`, `escríbelo entre comillas o quita ${field}`)

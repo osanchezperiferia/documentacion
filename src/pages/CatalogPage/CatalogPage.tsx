@@ -3,19 +3,25 @@ import { Link } from 'react-router'
 import { Icon } from '../../components/Icon/Icon'
 import { ProjectBadge } from '../../components/ProjectBadge/ProjectBadge'
 import { APP_NAME, GROUP_SUBTITLES } from '../../data/constants'
-import { formatDate, projects } from '../../domain/registry'
+import { projects } from '../../domain/registry'
+import type { Project } from '../../domain/types'
 import styles from './CatalogPage.module.css'
 
 const plural = (count: number, singular: string, many: string) => `${count} ${count === 1 ? singular : many}`
+
+/** "41 páginas · develop 902170f8 (2026-12-10)": lo que la ficha no defina se omite. */
+function projectMeta({ pages, branch, commit, updated }: Project) {
+  const code = [branch, commit?.slice(0, 8), updated && `(${updated})`].filter(Boolean).join(' ')
+  return [plural(pages.length, 'página', 'páginas'), code].filter(Boolean).join(' · ')
+}
 
 export function CatalogPage() {
   const [group, setGroup] = useState<string | null>(null)
   const groups = [...new Set(projects.map((project) => project.group))]
   const visibleGroups = group ? groups.filter((item) => item === group) : groups
-  const start = projects.find((project) => project.start)
 
   useEffect(() => {
-    document.title = `Catálogo — ${APP_NAME}`
+    document.title = APP_NAME
   }, [])
 
   return (
@@ -25,8 +31,7 @@ export function CatalogPage() {
         <h1>Backend del portal de <span className={styles.highlight}>comercios</span></h1>
         <span className={styles.dots} aria-hidden="true"><span /><span /><span /><span /></span>
         <p className={styles.lead}>
-          Elige un proyecto en el menú o en las tarjetas para ver su arquitectura, guías y referencias. Cada microservicio tiene su propia documentación, con el mismo orden.
-          {start && <> Si es tu primera vez, empieza por <Link to={`/${start.id}`}>{start.name}</Link>.</>}
+          Documentación del código de la rama <code>develop</code> de cada microservicio: cómo levantarlo en local, su arquitectura, su API, sus procesos y su configuración.
         </p>
         {/* Ayuda para quien mantiene el visor: solo con npm run dev, no en la versión publicada. */}
         {import.meta.env.DEV && (
@@ -56,19 +61,10 @@ export function CatalogPage() {
                   <ProjectBadge project={project} size="large" />
                   <span className={styles.cardTitle}>
                     <span className={styles.name}>{project.name}</span>
-                    <span className={styles.meta}>
-                      {plural(project.pages.length, 'página', 'páginas')}
-                      {project.updated && <> · actualizado el {formatDate(project.updated)}</>}
-                    </span>
+                    <span className={styles.meta}>{projectMeta(project)}</span>
                   </span>
                 </span>
                 <span className={styles.description}>{project.description}</span>
-                {(project.tags.length > 0 || project.version) && (
-                  <span className={styles.chips}>
-                    {project.tags.map((tag, position) => <span key={position} className={styles.chip}>{tag}</span>)}
-                    {project.version && <span className={styles.neutralChip}>{project.version}</span>}
-                  </span>
-                )}
               </Link>
             ))}
           </div>

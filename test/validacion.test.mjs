@@ -5,6 +5,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { loadContent } from '../scripts/content/loadContent.mjs'
 import { validateManifest } from '../src/domain/contentRules.mjs'
+import { initials } from '../src/domain/paths.mjs'
 import { demo } from './proyecto.mjs'
 
 const inicio = { 'index.md': '# Inicio' }
@@ -18,6 +19,10 @@ test('acepta la ficha completa', () => {
   assert.deepEqual(Object.keys(demo(inicio, ficha).manifest).filter((key) => key in ficha), Object.keys(ficha))
 })
 
+test('saca el distintivo de las iniciales del nombre', () => {
+  assert.deepEqual(['QR Management', 'Notificaciones', 'órdenes de pago'].map(initials), ['QM', 'NO', 'ÓD'])
+})
+
 test('rechaza un id reservado por el visor', () => {
   assert.throws(() => validateManifest({ id: 'pendientes', name: 'P', description: 'D', group: 'G', order: 1 }, 'pendientes'), /id reservado/)
 })
@@ -29,6 +34,8 @@ for (const [caso, extra, motivo] of [
   ['icono desconocido', { icon: 'cohete' }, /icon no existe/],
   ['id distinto de la carpeta', { id: 'otro' }, /id distinto/],
   ['sección sin páginas', { sections: { guias: { title: 'Guías' } } }, /sección inexistente/],
+  ['badge de una letra', { badge: 'Q' }, /badge inválido/],
+  ['badge de cuatro letras', { badge: 'QMGT' }, /badge inválido/],
   ['start que no es booleano', { start: 'sí' }, /start debe ser true o false/],
   ['rama vacía', { branch: ' ' }, /branch debe ser un texto/],
   ['fecha con otro formato', { updated: '03/11/2026' }, /updated inválido/],

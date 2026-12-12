@@ -77,15 +77,10 @@
   line-height: 1.75;
 }
 
-.lead a {
-  color: var(--hero-text);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.lead a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.lead code {
+  color: var(--hero-code);
+  font-family: var(--font-mono);
+  font-size: .9em;
 }
 
 .welcome :focus-visible {
@@ -161,10 +156,11 @@
   font-size: 14px;
 }
 
-/* Tantas columnas de al menos 300px como quepan: en pantallas anchas no queda espacio muerto. */
+/* Dos columnas, como en el frontend; cada tarjeta mide lo que su contenido. */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 20px;
 }
 
@@ -225,24 +221,15 @@
   font-size: 14px;
 }
 
-.chips {
-  composes: chips from '../../styles/shared.module.css';
-  margin-top: auto;
-}
-
-.chip {
-  composes: chip from '../../styles/shared.module.css';
-}
-
-.neutralChip {
-  composes: neutralChip from '../../styles/shared.module.css';
-}
-
 .empty {
   color: var(--color-text-muted);
 }
 
 @media (max-width: 639px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .panel {
     padding: 24px 16px 48px;
   }
