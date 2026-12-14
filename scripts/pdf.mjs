@@ -1,5 +1,5 @@
 // Genera el PDF completo de cada proyecto en public/pdf/<id>.pdf, desde dist/, y a su lado
-// public/pdf/<id>.json con el último commit que tocó content/<id>/ y la fecha. El botón "Descargar PDF"
+// public/pdf/<id>.json con la huella del contenido de content/<id>/ (contentHash) y la fecha. El botón "Descargar PDF"
 // descarga ese archivo; el build avisa si el contenido cambió después (scripts/pdfStatus.mjs).
 //   npm run pdf                          -> compila el visor y genera todos
 //   npm run pdf:solo -- qr-management    -> sin compilar, solo los proyectos indicados
@@ -13,7 +13,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PRINT_PATH, PRINT_SILENT } from '../src/domain/paths.mjs'
 import { pdfProjects } from './pdfProjects.mjs'
-import { lastContentCommit, pdfDirectory } from './pdfStatus.mjs'
+import { contentHash, pdfDirectory } from './pdfStatus.mjs'
 
 const root = path.resolve(fileURLToPath(import.meta.url), '../..')
 const dist = path.join(root, 'dist')
@@ -129,7 +129,7 @@ async function generate(id) {
     const { data } = await send('Page.printToPDF', { landscape: true, printBackground: true, preferCSSPageSize: true, displayHeaderFooter: false, generateDocumentOutline: true }, sessionId)
     const file = path.join(output, `${id}.pdf`)
     fs.writeFileSync(file, Buffer.from(data, 'base64'))
-    const status = { commit: lastContentCommit(root, id), generated: new Date().toISOString() }
+    const status = { contentHash: contentHash(root, id), generated: new Date().toISOString() }
     fs.writeFileSync(path.join(output, `${id}.json`), `${JSON.stringify(status, null, 2)}\n`)
     return file
   } finally {

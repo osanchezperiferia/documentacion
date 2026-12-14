@@ -8,7 +8,7 @@ import { menuPages, pdfTitle, printFooter, printNumbers, startsSheet } from '../
 import { rehypePrintBlocks, rehypePrintDesign } from '../src/components/MarkdownPage/printBlocks.ts'
 import { diagramRatio, isWideDiagram } from '../src/components/MermaidDiagram/diagramShape.ts'
 import { pdfProjects } from '../scripts/pdfProjects.mjs'
-import { pdfWarning, pdfWarnings } from '../scripts/pdfStatus.mjs'
+import { contentHash, pdfDirectory, pdfWarning, pdfWarnings } from '../scripts/pdfStatus.mjs'
 import { demo } from './proyecto.mjs'
 
 /** Proyecto como lo publica el build (vitePlugin.mjs): sin ocultas y en orden de lectura. */
@@ -193,11 +193,58 @@ test('un diagrama de secuencia con su paso a paso se marca para ir apilado', () 
   assert.deepEqual(tree.children[0].properties.className, ['par', 'apilado'])
 })
 
-test('el build avisa cuando el PDF no es del último commit que tocó el contenido', () => {
-  assert.equal(pdfWarning('qr-management', { commit: 'abc' }, 'abc'), null)
-  assert.equal(pdfWarning('qr-management', { commit: 'abc' }, 'def'), 'El PDF de qr-management está desactualizado: corre npm run pdf')
-  assert.equal(pdfWarning('qr-management', null, 'def'), 'El PDF de qr-management está desactualizado: corre npm run pdf')
-  // Sin git (o sin commits del proyecto) no se puede saber: no se avisa.
+const OUTDATED = 'El PDF de qr-management está desactualizado: corre npm run pdf'
+
+/** Visor de prueba con content/qr-management/ (y una carpeta _ que no cuenta) y su PDF publicado. */
+function pdfRoot(t, recorded) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'visor-pdf-status-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const content = path.join(root, 'content', 'qr-management')
+  fs.mkdirSync(path.join(content, 'api'), { recursive: true })
+  fs.mkdirSync(path.join(content, '_borrador'), { recursive: true })
+  fs.writeFileSync(path.join(content, 'index.md'), '# Inicio')
+  fs.writeFileSync(path.join(content, 'api', 'index.md'), '# API')
+  fs.writeFileSync(path.join(content, '_borrador', 'nota.md'), 'sin publicar')
+  const pdf = pdfDirectory(root)
+  fs.mkdirSync(pdf, { recursive: true })
+  fs.writeFileSync(path.join(pdf, 'qr-management.pdf'), '%PDF')
+  if (recorded) fs.writeFileSync(path.join(pdf, 'qr-management.json'), JSON.stringify(recorded(root)))
+  return { root, content }
+}
+
+test('el build no avisa si el PDF corresponde a la huella del contenido actual', (t) => {
+  const { root, content } = pdfRoot(t, (root) => ({ contentHash: contentHash(root, 'qr-management'), generated: '2026-12-14T00:00:00.000Z' }))
+  assert.deepEqual(pdfWarnings(root, ['qr-management']), [])
+  // Las carpetas que empiezan por _ no cuentan.
+  fs.writeFileSync(path.join(content, '_borrador', 'nota.md'), 'otra cosa')
+  assert.deepEqual(pdfWarnings(root, ['qr-management']), [])
+})
+
+test('el build avisa si el contenido cambió después de generar el PDF', (t) => {
+  const { root, content } = pdfRoot(t, (root) => ({ contentHash: contentHash(root, 'qr-management'), generated: '2026-12-14T00:00:00.000Z' }))
+  fs.writeFileSync(path.join(content, 'api', 'index.md'), '# API cambiada')
+  assert.deepEqual(pdfWarnings(root, ['qr-management']), [OUTDATED])
+})
+
+test('un .json con el formato viejo (commit) se trata como desactualizado y el aviso lo dice', (t) => {
+  const { root } = pdfRoot(t, () => ({ commit: '606dc05e79e26d9046e8c199eba29090ef2952f9', generated: '2026-12-12T02:43:54.883Z' }))
+  const [warning, ...rest] = pdfWarnings(root, ['qr-management'])
+  assert.deepEqual(rest, [])
+  assert.ok(warning.startsWith(OUTDATED))
+  assert.match(warning, /formato viejo/)
+})
+
+test('el build avisa si el PDF no tiene su .json', (t) => {
+  const { root } = pdfRoot(t, null)
+  assert.deepEqual(pdfWarnings(root, ['qr-management']), [OUTDATED])
+})
+
+test('la huella depende de la ruta y del contenido de cada archivo', (t) => {
+  const { root, content } = pdfRoot(t, null)
+  const before = contentHash(root, 'qr-management')
+  assert.match(before, /^[0-9a-f]{64}$/)
+  fs.renameSync(path.join(content, 'api', 'index.md'), path.join(content, 'api', 'otra.md'))
+  assert.notEqual(contentHash(root, 'qr-management'), before)
   assert.equal(pdfWarning('qr-management', null, null), null)
 })
 

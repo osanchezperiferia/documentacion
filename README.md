@@ -31,13 +31,13 @@ Para documentar un microservicio, la estructura y las reglas están en [`MOLDE-M
 
 ## Generar los PDF
 
-`npm run pdf` compila el visor y deja un PDF por proyecto en `public/pdf/<id>.pdf` (A4 horizontal, con portada, índice y todas las páginas, con el diseño de impresión del visor del frontend), y a su lado `public/pdf/<id>.json` con el último commit que tocó `content/<id>/` y la fecha. Para uno solo, sin volver a compilar: `npm run pdf:solo -- qr-management` (usa el `dist/` que haya: compila antes si cambió algo).
+`npm run pdf` compila el visor y deja un PDF por proyecto en `public/pdf/<id>.pdf` (A4 horizontal, con portada, índice y todas las páginas, con el diseño de impresión del visor del frontend), y a su lado `public/pdf/<id>.json` con la huella (SHA-256) de los archivos de `content/<id>/` y la fecha. Para uno solo, sin volver a compilar: `npm run pdf:solo -- qr-management` (usa el `dist/` que haya: compila antes si cambió algo).
 
 Usa el Chrome o el Edge instalado, sin abrir ventanas; si no lo encuentra, indica la ruta con la variable `CHROME`.
 
-El botón **Descargar PDF** de la cabecera de un proyecto descarga directamente ese `public/pdf/<id>.pdf`; si el proyecto no tiene PDF, el botón no aparece. El build avisa (sin fallar) cuando el PDF de un proyecto no corresponde al último commit de su contenido: `El PDF de <id> está desactualizado: corre npm run pdf`.
+El botón **Descargar PDF** de la cabecera de un proyecto descarga directamente ese `public/pdf/<id>.pdf`; si el proyecto no tiene PDF, el botón no aparece. El build avisa (sin fallar) cuando el PDF de un proyecto no corresponde a la huella actual de su contenido: `El PDF de <id> está desactualizado: corre npm run pdf`.
 
-**Rutina:** después de cambiar la documentación de un proyecto (y hacer su commit), `npm run build`, `npm run pdf:solo -- <id>` y commit del PDF y de su `.json`.
+**Rutina:** después de cambiar la documentación de un proyecto, `npm run build`, `npm run pdf:solo -- <id>` y commit del PDF y de su `.json`.
 
 ## URLs y publicación
 

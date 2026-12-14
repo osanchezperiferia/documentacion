@@ -1,9 +1,11 @@
 // @ts-check
-// PDF publicado de cada proyecto: public/pdf/<id>.pdf y, a su lado, public/pdf/<id>.json con el commit
-// del contenido con el que se generó. El build avisa si el contenido cambió después.
-import { execFileSync } from 'node:child_process'
+// PDF publicado de cada proyecto: public/pdf/<id>.pdf y, a su lado, public/pdf/<id>.json con la huella
+// (contentHash) del contenido con el que se generó. El build avisa si el contenido cambió después.
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+
+const OUTDATED = (id) => `El PDF de ${id} está desactualizado: corre npm run pdf`
 
 /** Carpeta de los PDF publicados, dentro de la del visor. */
 export function pdfDirectory(root) {
@@ -11,29 +13,51 @@ export function pdfDirectory(root) {
 }
 
 /**
- * Hash del último commit que tocó content/<id>/, o null si no hay git o la carpeta no tiene commits.
+ * Archivos de una carpeta con su ruta relativa (separada por /), sin las carpetas que empiezan por _,
+ * en orden alfabético de ruta.
+ * @param {string} directory
+ * @returns {string[]}
+ */
+function contentFiles(directory, prefix = '') {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const relative = prefix ? `${prefix}/${entry.name}` : entry.name
+    if (entry.isDirectory()) return entry.name.startsWith('_') ? [] : contentFiles(path.join(directory, entry.name), relative)
+    return entry.isFile() ? [relative] : []
+  })
+}
+
+/**
+ * Huella SHA-256 de content/<id>/: ruta relativa y contenido de cada archivo, en orden alfabético de ruta,
+ * sin las carpetas que empiezan por _. null si la carpeta no existe.
  * @param {string} root carpeta del visor
  * @param {string} id
  */
-export function lastContentCommit(root, id) {
-  try {
-    const hash = execFileSync('git', ['log', '-1', '--format=%H', '--', `content/${id}`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
-    return hash || null
-  } catch {
-    return null
+export function contentHash(root, id) {
+  const directory = path.join(root, 'content', id)
+  if (!fs.statSync(directory, { throwIfNoEntry: false })?.isDirectory()) return null
+  const hash = createHash('sha256')
+  const files = contentFiles(directory).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+  for (const file of files) {
+    const data = fs.readFileSync(path.join(directory, ...file.split('/')))
+    hash.update(`${file}\0${data.length}\0`)
+    hash.update(data)
   }
+  return hash.digest('hex')
 }
 
 /**
  * Advertencia si el PDF no corresponde al contenido actual; null si está al día o no se puede saber.
  * @param {string} id
- * @param {{ commit?: unknown } | null} recorded lo que dice public/pdf/<id>.json (null si no existe o no se lee)
- * @param {string | null} current último commit que tocó content/<id>/
+ * @param {{ contentHash?: unknown, commit?: unknown } | null} recorded lo que dice public/pdf/<id>.json (null si no existe o no se lee)
+ * @param {string | null} current huella actual de content/<id>/
  */
 export function pdfWarning(id, recorded, current) {
   if (!current) return null
-  if (recorded?.commit === current) return null
-  return `El PDF de ${id} está desactualizado: corre npm run pdf`
+  if (recorded && recorded.contentHash === undefined && recorded.commit !== undefined) {
+    return `${OUTDATED(id)} (su .json tiene el formato viejo, con commit en lugar de contentHash)`
+  }
+  if (recorded?.contentHash === current) return null
+  return OUTDATED(id)
 }
 
 /**
@@ -51,7 +75,7 @@ export function pdfWarnings(root, ids) {
     } catch {
       recorded = null
     }
-    const warning = pdfWarning(id, recorded, lastContentCommit(root, id))
+    const warning = pdfWarning(id, recorded, contentHash(root, id))
     return warning ? [warning] : []
   })
 }
