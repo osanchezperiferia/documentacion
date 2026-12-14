@@ -1,0 +1,42 @@
+---
+title: Integraciones
+summary: Servicios y colas declarados por Security Layer.
+order: 7
+---
+# Integraciones
+
+Esta página muestra los servicios y las colas con los que se comunica Security Layer. El detalle del mensaje o de cada llamada está en la página que lo utiliza.
+
+## Servicios HTTP
+
+Las propiedades de estas URL no tienen valor en `application.yml`: salen de Parameter Store. Solo QR Management y el cambio SDS se llaman en algún flujo.
+
+| Sistema | Para qué | Método | URL | Detalle |
+|---|---|---|---|---|
+| QR Management | Envía los datos del usuario y del comercio al iniciar sesión | `POST` | Valor de `api.qr-management.connection.url`, sin ruta añadida · [QrManagementConsumerImpl.java · 53-55](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/consumer/QrManagementConsumerImpl.java#L53-L55) | [Llamada a QR Management](../api/login/login.md#llamada-a-qr-management) |
+| Cambio SDS | Cambio de contraseña | `POST` | `api.host.portal` + `api.changesds.uri` · [ChangePassSdsApi.java · 10-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/port/api/ChangePassSdsApi.java#L10-L13) | [Llamada al servicio SDS](../api/contrasenas/cambiar.md#llamada-al-servicio-sds) |
+| Login SDS | Cliente declarado; la llamada está comentada en el inicio de sesión | `POST` | `api.host.portal` + `api.loginsds.uri` · [LoginSdsApi.java · 11-14](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/port/api/LoginSdsApi.java#L11-L14), [LoginHandler.java · 220-228](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/LoginHandler.java#L220-L228) | [Inconsistencias](../configuracion/inconsistencias.md) |
+| Registro y recuperación SDS | Clientes declarados; las llamadas están comentadas en el registro y la confirmación. Recuperación usa la URI de registro | `POST` | `api.host.portal` + `api.singupsds.uri` · [SingUpApi.java · 10-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/port/api/SingUpApi.java#L10-L13), [ForgotPassSdsApi.java · 9-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/port/api/ForgotPassSdsApi.java#L9-L13) | [Inconsistencias](../configuracion/inconsistencias.md) |
+
+## Colas
+
+| Cola | Nombre (propiedad y valor) | Lee o escribe | Para qué | Detalle |
+|---|---|---|---|---|
+| Perfil | `aws.sqs.customer-profile-queue`; sin valor activo en `application.yml` · [CustomerProfileListener.java · 38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/queue/CustomerProfileListener.java#L38) | Lee | Actualizar perfil | [Entrada](../procesos/actualizar-perfil.md#entrada) |
+| Deshabilitación | `aws.sqs.lock-account-queue`; línea comentada en `application.yml` · [DisableUserListener.java · 34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/queue/DisableUserListener.java#L34), [application.yml · 44-47](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/resources/application.yml#L44-L47) | Lee | Deshabilitar cuenta | [Entrada](../procesos/deshabilitar-usuario.md#entrada) |
+| Notificación | `aws.sqs.notification-queue`; `dale-link-sqs-notification` · [application.yml · 44-45](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/resources/application.yml#L44-L45), [NotificationProducerPort.java · 18-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/port/queue/NotificationProducerPort.java#L18-L23) | Escribe | Notificaciones | [Cambio de contraseña](../api/contrasenas/cambiar.md#mensaje-a-la-cola-de-notificaciones), [Confirmar recuperación](../api/contrasenas/confirmar-recuperacion.md#mensaje-a-la-cola-de-notificaciones) |
+| Correo administrativo | `aws.sqs.adminemail-commerce-queue`; predeterminado `dale-portal-sqs-security-layer-adminemail-2-commerce` · [AdminEmailPort.java · 18-24](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/port/queue/AdminEmailPort.java#L18-L24) | Escribe | Datos para correo administrativo | [Registrar usuario](../api/registro/registrar.md#mensaje-a-la-cola-de-correo-del-administrador), [Actualizar correo o celular](../api/usuarios/actualizar-datos.md#mensaje-a-la-cola-de-correo-del-administrador) |
+| Cambio SDS | `aws.sqs.change-pass-sds-queue`; predeterminado `dale-portal-sqs-sds-change-pwd` · [ChangePasswordSDSRepository.java · 20-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/port/repository/ChangePasswordSDSRepository.java#L20-L30) | Ninguno: el productor no se usa | Cambio SDS | [Inconsistencias](../configuracion/inconsistencias.md) |
+| Recuperación SDS | `aws.sqs.forgot-pass-sds-queue`; predeterminado `dale-portal-sqs-sds-forgot-pwd` · [ForgotPasswordSDSRepository.java · 20-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/port/repository/ForgotPasswordSDSRepository.java#L20-L30) | Ninguno: el productor no se usa | Recuperación SDS | [Inconsistencias](../configuracion/inconsistencias.md) |
+| Usuarios SDS | `aws.sqs.user-sds-queue`; predeterminado `dale-portal-sqs-sds-users` · [UserSDSRepository.java · 20-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/port/repository/UserSDSRepository.java#L20-L30) | Ninguno: el productor no se usa | Datos de usuario SDS | [Inconsistencias](../configuracion/inconsistencias.md) |
+
+## Otros
+
+| Sistema | Para qué | Evidencia |
+|---|---|---|
+| Cognito | Operaciones de identidad mediante SDK | [CognitoRepository.java · 167-174](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/repository/cognito/CognitoRepository.java#L167-L174) |
+| Parameter Store | Carga de configuración externa | [bootstrap.yml · 4-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/resources/bootstrap.yml#L4-L13) |
+| Analítica | Envía eventos mediante librería interna | [AnalyticEventLibrary.java · 22-45](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/analytic/AnalyticEventLibrary.java#L22-L45) |
+| Log transaccional | Registra eventos de autenticación | [TransactionalLogSlf4j.java · 18-55](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/logger/TransactionalLogSlf4j.java#L18-L55) |
+
+Los almacenes están en [Datos](datos.md).

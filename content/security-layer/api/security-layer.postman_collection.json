@@ -1,0 +1,951 @@
+{
+  "info": {
+    "name": "Security Layer",
+    "description": "Endpoints HTTP de Security Layer, generados desde sus controladores. Commit 5059b968 (rama develop), el del manifest del visor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Inicio de sesión",
+      "item": [
+        {
+          "name": "Iniciar sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "kPub",
+                "value": "<kPub>"
+              },
+              {
+                "key": "sessionId",
+                "value": "<sessionId>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"<cc1000000001 cifrado con RSA>\",\n  \"password\": \"<contraseña cifrada con RSA>\",\n  \"ipAddress\": \"10.0.0.1\",\n  \"userAgent\": \"Mozilla/5.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Inicia la sesión de un usuario y devuelve sus tokens, el estado de su cuenta, su menú y su última sesión.\n\nPágina en el visor: /security-layer/api/login/login"
+          }
+        },
+        {
+          "name": "Iniciar sesión por token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "kPub",
+                "value": "<kPub>"
+              },
+              {
+                "key": "sessionId",
+                "value": "<sessionId>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/token/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "token",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"<cc1000000001 cifrado con RSA>\",\n  \"password\": \"<contraseña cifrada con RSA>\",\n  \"ipAddress\": \"1.1.1.1\",\n  \"userAgent\": \"CM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Segunda ruta de inicio de sesión. Ejecuta el mismo handler que Iniciar sesión y responde igual.\n\nPágina en el visor: /security-layer/api/login/token-login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cierre de sesión",
+      "item": [
+        {
+          "name": "Cerrar sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "<Authorization>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "logout"
+              ]
+            },
+            "description": "Cierra la sesión del usuario dueño del token de acceso, en Cognito, en la tabla de acceso y en la caché.\n\nPágina en el visor: /security-layer/api/logout/logout"
+          }
+        },
+        {
+          "name": "Cerrar sesión por usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "clientid",
+                "value": "<clientid>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/logoff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "logoff"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"<cc1000000001 cifrado con RSA>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Cierra la sesión de un usuario por su nombre, sin su token. Lo usa un cliente que conoce el client id de Cognito.\n\nPágina en el visor: /security-layer/api/logout/logoff"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contraseñas",
+      "item": [
+        {
+          "name": "Cambiar contraseña",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "<Authorization>"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/pass/change",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "pass",
+                "change"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"previousPass\": \"<contraseña actual cifrada con RSA>\",\n  \"proposedPass\": \"<contraseña nueva cifrada con RSA>\",\n  \"userId\": \"<cc1000000001 cifrado con RSA>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Cambia la contraseña de un usuario con sesión que conoce la anterior, con control de intentos fallidos y aviso por correo.\n\nPágina en el visor: /security-layer/api/contrasenas/cambiar"
+          }
+        },
+        {
+          "name": "Solicitar recuperación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/pass/forgotpassword",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "pass",
+                "forgotpassword"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"<cc1000000001 cifrado con RSA>\",\n  \"ipAddress\": \"10.0.0.1\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"isBlocked\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Inicia en Cognito la recuperación de la contraseña de un usuario que existe, y guarda la hora de la solicitud.\n\nPágina en el visor: /security-layer/api/contrasenas/solicitar-recuperacion"
+          }
+        },
+        {
+          "name": "Confirmar recuperación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/pass/confirmforgotpassword",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "pass",
+                "confirmforgotpassword"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"<cc1000000001 cifrado con RSA>\",\n  \"newPassword\": \"<contraseña nueva cifrada con RSA>\",\n  \"ipAddress\": \"10.0.0.1\",\n  \"userAgent\": \"Mozilla/5.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Pone la contraseña nueva de un usuario en Cognito como administrador, después de validarla, y avisa por correo.\n\nPágina en el visor: /security-layer/api/contrasenas/confirmar-recuperacion"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Registro",
+      "item": [
+        {
+          "name": "Registrar usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "signup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"<ana.prueba@example.test cifrado con RSA>\",\n  \"numberPhone\": \"<3000000000 cifrado con RSA>\",\n  \"password\": \"<contraseña cifrada con RSA>\",\n  \"typeDocument\": \"CC\",\n  \"numberDocument\": \"1000000001\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Prueba\",\n  \"ipAddress\": \"10.0.0.1\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"otp\": \"123456\",\n  \"otpType\": \"register\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Crea un usuario en Cognito con su documento, nombre, correo y celular, después de validar el OTP y la contraseña.\n\nPágina en el visor: /security-layer/api/registro/registrar"
+          }
+        },
+        {
+          "name": "Registrar usuario por token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/token/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "token",
+                "signup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"<ana.prueba@example.test cifrado con RSA>\",\n  \"numberPhone\": \"<3000000000 cifrado con RSA>\",\n  \"password\": \"CM\",\n  \"typeDocument\": \"CC\",\n  \"numberDocument\": \"1000000001\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Prueba\",\n  \"ipAddress\": \"1.1.1.1\",\n  \"userAgent\": \"CM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Segunda ruta de registro. Ejecuta el mismo handler que Registrar usuario y responde igual.\n\nPágina en el visor: /security-layer/api/registro/registrar-por-token"
+          }
+        },
+        {
+          "name": "Actualizar etapa del registro",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/signup/stage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "signup",
+                "stage"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stage\": \"2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Guarda en la tabla de acceso la etapa del registro en que va el usuario dueño del token de identidad.\n\nPágina en el visor: /security-layer/api/registro/actualizar-etapa"
+          }
+        },
+        {
+          "name": "Consultar etapa del registro",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<idtoken>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/signup/stage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "signup",
+                "stage"
+              ]
+            },
+            "description": "Devuelve la etapa del registro guardada para el usuario dueño del token de identidad.\n\nPágina en el visor: /security-layer/api/registro/consultar-etapa"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Registro v2",
+      "item": [
+        {
+          "name": "Registrar usuario v2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/signupv2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "signupv2"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"information\": \"<1000000001#ana.prueba@example.test#3000000000 cifrado con RSA>\",\n  \"typeDocument\": \"CC\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Prueba\",\n  \"password\": \"<contraseña cifrada con RSA>\",\n  \"ipAddress\": \"10.0.0.1\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"otp\": \"123456\",\n  \"otpType\": \"register\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Registra un usuario con el documento, el correo y el celular juntos en un solo campo cifrado. Después sigue el mismo recorrido del registro.\n\nPágina en el visor: /security-layer/api/registro-v2/registrar"
+          }
+        },
+        {
+          "name": "Registrar persona jurídica",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/signupv2/legal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "signupv2",
+                "legal"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentType\": \"NIT\",\n  \"documentNumber\": \"900000001\",\n  \"firstName\": \"Comercio\",\n  \"lastName\": \"Prueba\",\n  \"email\": \"comercio.prueba@example.test\",\n  \"phoneNumber\": \"3000000000\",\n  \"password\": \"<contraseña cifrada con RSA>\",\n  \"ipAddress\": \"10.0.0.1\",\n  \"userAgent\": \"Mozilla/5.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Crea en Cognito el usuario de una persona jurídica, sin OTP, sin mensaje a la cola y sin evento de registro exitoso.\n\nPágina en el visor: /security-layer/api/registro-v2/registrar-juridica"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Renovación de token",
+      "item": [
+        {
+          "name": "Renovar token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "<Authorization>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/refresh-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "refresh-token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"<cc1000000001 cifrado con RSA>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Pide a Cognito tokens nuevos con el token de refresco y actualiza la fecha de la información del usuario en la caché.\n\nPágina en el visor: /security-layer/api/refresh-token/renovar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verificación de token",
+      "item": [
+        {
+          "name": "Verificar token de identidad",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "<Authorization>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/check-id-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "check-id-token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"<cc1000000001 cifrado con RSA>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Renueva los tokens, exige que el token de identidad traiga comercio y deja en la caché la información del usuario con ese comercio.\n\nPágina en el visor: /security-layer/api/check-id-token/validar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuarios",
+      "item": [
+        {
+          "name": "Consultar usuario",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "<Authorization>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/session/user",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "session",
+                "user"
+              ]
+            },
+            "description": "Devuelve los datos del usuario dueño del token de acceso, con los datos personales cifrados para él.\n\nPágina en el visor: /security-layer/api/usuarios/consultar-usuario"
+          }
+        },
+        {
+          "name": "Comprobar existencia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/session/user-exists",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "session",
+                "user-exists"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"<cc1000000001 cifrado con RSA>\",\n  \"email\": \"<ana.prueba@example.test cifrado con RSA>\",\n  \"phoneNumber\": \"<3000000000 cifrado con RSA>\",\n  \"usernameAndEmail\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Dice si ya hay usuarios en Cognito con un nombre de usuario, un correo o un celular, y si un usuario tiene un correo dado.\n\nPágina en el visor: /security-layer/api/usuarios/comprobar-existencia"
+          }
+        },
+        {
+          "name": "Consultar caché del usuario",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<idtoken>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/session/user-from-cache",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "session",
+                "user-from-cache"
+              ]
+            },
+            "description": "Devuelve la información del usuario guardada en la caché al iniciar la sesión, buscada con su token de identidad.\n\nPágina en el visor: /security-layer/api/usuarios/consultar-cache"
+          }
+        },
+        {
+          "name": "Actualizar correo o celular",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "<Authorization>"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/session/user",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "session",
+                "user"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana.nueva@example.test\",\n  \"numberPhone\": \"3000000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Cambia en Cognito el correo, el celular o los dos del usuario dueño del token, y actualiza la caché.\n\nPágina en el visor: /security-layer/api/usuarios/actualizar-datos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuarios públicos",
+      "item": [
+        {
+          "name": "Comprobar usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "clientid",
+                "value": "<clientid>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/public/session/user-exists",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "public",
+                "session",
+                "user-exists"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"<cc1000000001 cifrado con RSA>\",\n  \"email\": \"<ana.prueba@example.test cifrado con RSA>\",\n  \"usernameAndEmail\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Versión pública de Comprobar existencia. Exige el client id de Cognito cifrado y responde las mismas cuatro comprobaciones.\n\nPágina en el visor: /security-layer/api/usuarios-publicos/comprobar-usuario"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validación de correo",
+      "item": [
+        {
+          "name": "Validar correo del usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "clientid",
+                "value": "<clientid>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/public/session/user-email-exists",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "public",
+                "session",
+                "user-email-exists"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"<cc1000000001 cifrado con RSA>\",\n  \"email\": \"<ana.prueba@example.test cifrado con RSA>\",\n  \"usernameAndEmail\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Responde 200 si el correo que llega es el del usuario en Cognito, y 412 si no lo es.\n\nPágina en el visor: /security-layer/api/usuario-email/validar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Perfil",
+      "item": [
+        {
+          "name": "Guardar perfil",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "<Authorization>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/customer-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "customer-profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"<cc1000000001 cifrado con RSA>\",\n  \"gender\": \"F\",\n  \"dateExpeditionIdentity\": \"01/08/2010\",\n  \"dateBirth\": \"01/02/1990\",\n  \"commerceId\": \"COM-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Guarda en Cognito el género, las fechas de nacimiento y de expedición y el comercio de un usuario, y actualiza la caché.\n\nPágina en el visor: /security-layer/api/perfil/guardar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deshabilitar usuario",
+      "item": [
+        {
+          "name": "Deshabilitar usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/disable",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "disable"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"<cc1000000001 cifrado con RSA>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Deshabilita en Cognito la cuenta de un usuario, que ya no podrá iniciar sesión.\n\nPágina en el visor: /security-layer/api/deshabilitar/deshabilitar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Habilitar usuario",
+      "item": [
+        {
+          "name": "Habilitar usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/enable",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "enable"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"<cc1000000001 cifrado con RSA>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Habilita en Cognito la cuenta de un usuario que estaba deshabilitada.\n\nPágina en el visor: /security-layer/api/habilitar/habilitar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Descifrar",
+      "item": [
+        {
+          "name": "Descifrar con AES",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/security-layer/aes-decrypt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "security-layer",
+                "aes-decrypt"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": \"<token cifrado con AES>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Descifra con la llave AES del servicio el texto que llega y lo devuelve en claro.\n\nPágina en el visor: /security-layer/api/descifrar/descifrar"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}

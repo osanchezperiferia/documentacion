@@ -14,6 +14,7 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Arquitectura hexagonal | Forma de ordenar el código que deja las reglas del negocio en el centro, sin que sepan nada de HTTP, bases de datos ni colas. También se llama de puertos y adaptadores | [Visión general](/qr-management/arquitectura) |
 | ATH | Sistema externo con tres servicios que usa QR Management: consulta de usuario, QR físico y devoluciones | [Con quién se comunica](/qr-management/arquitectura/contexto) |
 | Caché | Copia de datos en un almacén rápido para no pedirlos cada vez. QR Management lee de Redis el perfil del usuario y el del comercio, y no escribe en esas cachés | [Datos](/qr-management/arquitectura/datos) |
+| Cognito | Servicio de AWS que guarda los usuarios del portal con sus contraseñas, atributos y grupos. Security Layer valida en él el usuario y la contraseña al iniciar sesión y recibe los tokens del usuario | [Datos](/security-layer/arquitectura/datos) |
 | Cola SQS | Fila de mensajes de Amazon SQS: un sistema deja un mensaje y otro lo lee después, sin esperar respuesta | [Integraciones](/qr-management/arquitectura/integraciones) |
 | Comercio | Negocio que usa el portal y cobra con un QR. En la API se identifica por su id (`idCommerce` o `commerceId`) | [Qué es el servicio](/qr-management) |
 | Core Comercios | Sistema externo que dice si un comercio existe y si ya está registrado | [Validar comercio en Core Comercios](/qr-management/api/inscripcion-qr/validar-comercio-core-comercios) |
