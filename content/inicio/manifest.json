@@ -1,0 +1,14 @@
+{
+  "id": "inicio",
+  "name": "Inicio",
+  "description": "Qué es el backend del portal de comercios, cómo leer esta documentación y un glosario de sus términos.",
+  "group": "General",
+  "order": 0,
+  "badge": "IN",
+  "start": true,
+  "pages": {
+    "": { "order": 1 },
+    "como-leer": { "order": 2 },
+    "glosario": { "order": 3 }
+  }
+}

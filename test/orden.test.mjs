@@ -31,3 +31,10 @@ test('el manifest cambia el rótulo de una sección', () => {
   const { sections } = organize({ 'guias/a.md': '# A' }, { sections: { guias: { title: 'Guías' } } })
   assert.equal(sections[0].label, 'Guías')
 })
+
+test('pone el grupo General antes que Microservicios y los grupos sin subtítulo al final', async () => {
+  const { sortByGroup } = await import('../src/domain/registry.ts')
+  const { GROUP_SUBTITLES } = await import('../src/data/constants.ts')
+  const items = [{ id: 'z', group: 'Apoyo' }, { id: 'qr', group: 'Microservicios' }, { id: 'inicio', group: 'General' }]
+  assert.deepEqual(sortByGroup(items, [...GROUP_SUBTITLES.keys()]).map((item) => item.id), ['inicio', 'qr', 'z'])
+})

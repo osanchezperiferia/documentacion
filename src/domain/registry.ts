@@ -1,11 +1,24 @@
 import content from 'virtual:content'
 import { PRINT_PATH, PRINT_SILENT, resolveMarkdownLink } from './paths.mjs'
+import { GROUP_SUBTITLES, MICROSERVICES_GROUP } from '../data/constants'
 import type { Page, Project, Section } from './types'
 
 export { resolveMarkdownLink }
 
-// Ya validado, filtrado y ordenado por scripts/content/vitePlugin.mjs.
-export const projects = content
+/**
+ * Pone primero los grupos de `order` en ese orden; los demás quedan detrás. Dentro de cada grupo
+ * conserva el orden recibido (el de vitePlugin.mjs: grupo, order y nombre).
+ */
+export function sortByGroup<T extends Pick<Project, 'group'>>(items: readonly T[], order: readonly string[]): T[] {
+  const rank = (item: T) => { const index = order.indexOf(item.group); return index === -1 ? order.length : index }
+  return [...items].sort((a, b) => rank(a) - rank(b))
+}
+
+// Ya validado y filtrado por scripts/content/vitePlugin.mjs; los grupos, en el orden de GROUP_SUBTITLES.
+export const projects = sortByGroup(content, [...GROUP_SUBTITLES.keys()])
+
+/** Proyectos del grupo Microservicios: los que cuenta la pastilla de la cabecera. */
+export const microservices = projects.filter((project) => project.group === MICROSERVICES_GROUP)
 
 /** Ruta de la URL tal como se compara con las páginas: sin codificar y sin barra final. */
 export function normalizePath(pathname: string) {

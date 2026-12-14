@@ -1,0 +1,34 @@
+---
+title: Qué es el backend del portal
+summary: Qué es el backend del portal de comercios, cómo se comunican sus microservicios y dónde guardan sus datos.
+---
+# Qué es el backend del portal
+
+El backend del portal de comercios es la parte del portal que no se ve: los programas que guardan los datos y hacen el trabajo. No es un solo programa, sino un conjunto de microservicios. Cada microservicio se encarga de una parte del negocio. Por ejemplo, QR Management se encarga del QR con el que un comercio cobra.
+
+Esta documentación explica cada microservicio por separado, a partir de su código. Si es la primera vez que la abres, lee [Cómo leer esta documentación](como-leer.md). Los términos que se usan están en el [Glosario](glosario.md).
+
+## Cómo se comunican
+
+En los servicios documentados, el trabajo llega de dos maneras:
+
+- **Por su API HTTP**: alguien llama a un endpoint, el servicio hace lo pedido y responde en ese momento, en JSON.
+- **Por colas de SQS**: alguien deja un mensaje en una cola, y el servicio lo lee y lo procesa después, sin responder a quien lo dejó.
+
+Para hacer su trabajo, el servicio llama por HTTP a otros sistemas y deja mensajes en otras colas. En QR Management, por ejemplo, la inscripción y la devolución del QR llegan por cola, y las sucursales se gestionan por la API. Ver [Con quién se comunica](/qr-management/arquitectura/contexto).
+
+## Dónde guardan sus datos
+
+En los servicios documentados, los datos van en tres lugares:
+
+| Lugar | Qué guarda | Ejemplo en QR Management |
+|---|---|---|
+| DynamoDB | Las tablas propias del servicio | Sucursales, inscripciones, devoluciones y errores de QR. Ver [Datos](/qr-management/arquitectura/datos) |
+| Redis | Datos de consulta rápida (caché) y contadores que vencen | El perfil del usuario y el del comercio, que solo lee, y el bloqueo por intentos fallidos |
+| Parameter Store | La configuración que no está en el repositorio, como las URLs de los otros sistemas | La lee al arrancar, bajo una ruta que depende del ambiente. Ver [Configuración](/qr-management/configuracion) |
+
+## Microservicios documentados
+
+| Microservicio | Qué hace | Ver |
+|---|---|---|
+| QR Management | Gestiona el QR de cobro de los comercios: inscripción, validación del comercio y sus llaves, sucursales, devoluciones y errores de QR | [QR Management](/qr-management) |

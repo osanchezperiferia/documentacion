@@ -1,0 +1,39 @@
+---
+title: Glosario
+summary: Los términos de negocio, técnicos y de sistemas externos que usa la documentación, en lenguaje simple.
+---
+# Glosario
+
+Los términos que usa la documentación, en orden alfabético y explicados en lenguaje simple. "Dónde aparece" enlaza a una página que lo usa.
+
+| Término | Qué significa | Dónde aparece |
+|---|---|---|
+| Adaptador | Pieza del código que conecta el servicio con algo de afuera, como un servicio externo o una tabla de DynamoDB. Cumple lo que pide un puerto | [Visión general](/qr-management/arquitectura) |
+| API REST | Forma de ofrecer funciones por internet: cada función tiene su dirección (ruta) y su método, como `GET` o `POST`, y los datos van y vuelven en JSON | [Introducción a la API](/qr-management/api) |
+| AppSync | Servicio de AWS al que QR Management avisa el estado de cada paso de la inscripción y de la devolución del QR | [Integraciones](/qr-management/arquitectura/integraciones) |
+| Arquitectura hexagonal | Forma de ordenar el código que deja las reglas del negocio en el centro, sin que sepan nada de HTTP, bases de datos ni colas. También se llama de puertos y adaptadores | [Visión general](/qr-management/arquitectura) |
+| ATH | Sistema externo con tres servicios que usa QR Management: consulta de usuario, QR físico y devoluciones | [Con quién se comunica](/qr-management/arquitectura/contexto) |
+| Caché | Copia de datos en un almacén rápido para no pedirlos cada vez. QR Management lee de Redis el perfil del usuario y el del comercio, y no escribe en esas cachés | [Datos](/qr-management/arquitectura/datos) |
+| Cola SQS | Fila de mensajes de Amazon SQS: un sistema deja un mensaje y otro lo lee después, sin esperar respuesta | [Integraciones](/qr-management/arquitectura/integraciones) |
+| Comercio | Negocio que usa el portal y cobra con un QR. En la API se identifica por su id (`idCommerce` o `commerceId`) | [Qué es el servicio](/qr-management) |
+| Core Comercios | Sistema externo que dice si un comercio existe y si ya está registrado | [Validar comercio en Core Comercios](/qr-management/api/inscripcion-qr/validar-comercio-core-comercios) |
+| Core Rieles | Sistema externo en el que QR Management valida el comercio | [Validar comercio en Core Rieles](/qr-management/api/inscripcion-qr/validar-comercio-rieles) |
+| Devolución | Reverso de un pago con QR que hace el comercio. Llega como un mensaje en una cola, y cada paso deja una fila con un código de estado | [Devolución del QR](/qr-management/procesos/devolucion-qr) |
+| DynamoDB | Base de datos de AWS. QR Management guarda en ella cuatro tablas: sucursales, inscripciones, devoluciones y soporte | [Datos](/qr-management/arquitectura/datos) |
+| Endpoint | Una dirección de la API a la que se llama con un método HTTP, por ejemplo `POST /v1/qr/validate-keys`. QR Management tiene 17 | [Introducción a la API](/qr-management/api) |
+| Handler | Pieza del código que atiende un caso de uso: recibe la petición o el mensaje y pide a los servicios del negocio lo que haga falta. Hay uno por caso de uso | [Visión general](/qr-management/arquitectura) |
+| Índice | Otra forma de buscar en una tabla de DynamoDB, por un dato distinto de su clave. Por ejemplo, `registry-index` busca las filas de una inscripción por el id del comercio | [Inscripción del QR](/qr-management/procesos/inscripcion-qr) |
+| Inscripción | Alta del QR de cobro de un comercio. Llega como un mensaje en una cola, y cada paso deja una fila con un código de estado | [Inscripción del QR](/qr-management/procesos/inscripcion-qr) |
+| JSON | Formato de texto para enviar datos como pares de nombre y valor. Es el formato de lo que recibe y responde la API | [Introducción a la API](/qr-management/api) |
+| Listener | Pieza del código que escucha una cola y procesa cada mensaje que llega | [Procesos asíncronos](/qr-management/procesos) |
+| Llaves | Datos del comercio que guarda un servicio externo de llaves. QR Management le pide el `MerchantID` del comercio y le pide registrar una llave para la cuenta del comercio | [Inscripción del QR (API)](/qr-management/api/inscripcion-qr) |
+| Mensaje | Pedido que un sistema deja en una cola para que otro lo procese. Por ejemplo, cada mensaje de la cola de inscripción inicia una inscripción del QR | [Integraciones](/qr-management/arquitectura/integraciones) |
+| merchantId | Identificador que asigna un servicio externo. El de una sucursal lo asigna el servicio de registro de sucursales, y con él se consulta o actualiza. El servicio de llaves también devuelve un `MerchantID` del comercio | [Sucursales](/qr-management/api/sucursales) |
+| Micronaut | Framework de Java con el que está construido QR Management. Le da el servidor HTTP, la configuración y la lectura de las colas | [Visión general](/qr-management/arquitectura) |
+| Parameter Store | Servicio de AWS del que el servicio lee al arrancar la configuración que no está en el repositorio, bajo una ruta que depende del ambiente | [Configuración](/qr-management/configuracion) |
+| Pasarela | Sistema externo que da la cuenta de pago del comercio en la inscripción | [Integraciones](/qr-management/arquitectura/integraciones) |
+| Puerto | Lo que el negocio necesita de afuera, escrito como una interfaz del código. Un adaptador lo cumple | [Visión general](/qr-management/arquitectura) |
+| QR de cobro | Código QR con el que un comercio cobra. QR Management gestiona su inscripción y sus devoluciones | [Qué es el servicio](/qr-management) |
+| Redis | Almacén de datos en memoria, rápido de consultar. QR Management lo usa para la caché de usuarios, la de comercios y el bloqueo por intentos | [Datos](/qr-management/arquitectura/datos) |
+| Sucursal | Sede de un comercio, con nombre, dirección, ciudad, cuenta bancaria y administrador propios | [Sucursales](/qr-management/api/sucursales) |
+| Usuario Aval | Persona que se busca por su banco y su documento en un servicio de ATH | [Usuario Aval](/qr-management/api/usuario-aval) |

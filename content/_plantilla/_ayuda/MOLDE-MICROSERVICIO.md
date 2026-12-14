@@ -206,6 +206,10 @@ Un aviso Por validar solo va si cumple las tres condiciones: es sobre el servici
 - Secretos: claves, tokens ni contraseñas.
 - **Regla de alcance**: la documentación es del microservicio, para el desarrollador que trabaja en él. No se documenta el despliegue: nada de Jenkins, Jenkinsfile, pipeline, CI/CD, Kubernetes, k8s, EKS, Docker, manifiestos, clústeres ni SonarQube. Los archivos de configuración del proyecto (`application.yml`, `bootstrap.yml`, `logback.xml`) sí se documentan: qué son, qué configuran y para qué sirven.
 
+## Inicio general
+
+Al documentar un servicio nuevo, se agrega una fila a la tabla "Microservicios documentados" de [Qué es el backend del portal](../../inicio/index.md), y sus términos nuevos se agregan al [Glosario](../../inicio/glosario.md), en orden alfabético y en lenguaje simple.
+
 ## Ejemplo completo
 
 [Registrar sucursal](../../qr-management/api/sucursales/registrar.md) aplica todo el molde.

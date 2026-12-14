@@ -2,7 +2,7 @@ import type { RefObject } from 'react'
 import { Link } from 'react-router'
 import styles from './Header.module.css'
 import { APP_NAME, APP_SCOPE } from '../../data/constants'
-import { pdfTitle, projects } from '../../domain/registry'
+import { microservices, pdfTitle } from '../../domain/registry'
 import type { Project } from '../../domain/types'
 import { Icon } from '../Icon/Icon'
 import { SearchBar } from '../SearchBar/SearchBar'
@@ -43,7 +43,7 @@ export function Header({ onToggleSidebar, sidebarOpen, menuButtonRef, onProjectC
           <span className={styles.name}>{APP_NAME}</span>
         </Link>
 
-        <span className={styles.count}>{projects.length} {projects.length === 1 ? 'microservicio' : 'microservicios'}</span>
+        <span className={styles.count}>{microservices.length} {microservices.length === 1 ? 'microservicio' : 'microservicios'}</span>
         <span className={styles.scope}><strong>{APP_SCOPE.highlight}</strong><span aria-hidden="true">·</span>{APP_SCOPE.detail}</span>
 
         <div className={styles.search}>
