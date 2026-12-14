@@ -184,7 +184,7 @@ Qué lee el servicio al arrancar, de dónde sale cada parámetro y qué no hace 
 4. **Evidencia compacta** enlazada al commit, no a la rama: `[Archivo.java · 32-36](https://github.com/.../blob/<commit>/...#L32-L36)`.
 5. **Por validar junto al dato**: el aviso va justo después de lo que hay que confirmar, en una línea, y solo si cumple [Cuándo usar Por validar](#cuándo-usar-por-validar).
 6. **Etiquetas encima de los ejemplos**: `**Entrada · lo que recibe**`, `**Salida · lo que responde**` y `**Estructura · lo que envía al servicio externo**`.
-7. **Frases cortas y sin secciones vacías**: si no hay nada que decir, la sección no va.
+7. **Frases cortas y sin secciones vacías**: cada oración tiene menos de 40 palabras; si pasa de ahí, se parte en varias. Si no hay nada que decir, la sección no va.
 
 ## Cuándo usar Por validar
 
