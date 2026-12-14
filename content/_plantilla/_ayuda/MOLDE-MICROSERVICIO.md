@@ -172,7 +172,7 @@ Qué lee el servicio al arrancar, de dónde sale cada parámetro y qué no hace 
 
 - **`index.md`** (title "Cómo se carga"): qué es la configuración y por qué importa; qué archivos lee el servicio al arrancar y cómo trae los parámetros externos (por ejemplo, Parameter Store). Dos `###`: **Secuencia**, diagrama de secuencia con `autonumber` y `accTitle` del arranque (servicio, archivos del repositorio, variables de entorno, almacén de parámetros, servicio listo) y su **Paso a paso del diagrama**; y **Flujo**, `flowchart TD` con `accTitle` de qué valor gana cuando una propiedad está en más de un lugar. El orden de precedencia sale del código o de la versión del framework que usa el repositorio; si no se puede comprobar, va un Por validar. Al final, `## Páginas de esta sección` con tabla `Página | Qué responde` de las otras tres.
 - **`archivos-y-variables.md`** (title "Archivos y variables"):
-  - **Archivos de configuración**: tabla `Archivo | Qué es | Qué configura | Para qué sirve | Evidencia` con cada archivo de configuración del repositorio, incluidos los de logs y los de pruebas. Un archivo que solo aplica donde se despliega el servicio lleva una sola línea que lo dice, sin explicar cómo se activa.
+  - **Archivos de configuración**: tabla `Archivo | Qué es | Qué configura | Para qué sirve | Evidencia` con cada archivo de configuración del repositorio, incluidos los de logs y los de pruebas. Un archivo que solo aplica donde se despliega el servicio, como `application-k8s.yml`, lleva solo la línea "No se usa en local; aplica solo en los ambientes donde se despliega el servicio", sin explicar cómo se activa.
   - **Variables de entorno**: tabla `Variable | Para qué sirve | Evidencia`, solo con nombres y solo las que el código o la configuración del proyecto leen y hacen falta para trabajar.
 - **`propiedades.md`** (title "Propiedades"): tablas `Propiedad | Para qué sirve | Origen | Evidencia`, con un `##` por tema: Servidor y aplicación, AWS, Clientes HTTP, Seguridad y cifrado, Servicios externos y Otras. Origen dice si sale de un archivo del repositorio, del almacén de parámetros o de una variable de entorno. Si ningún código lee una propiedad, se dice en Para qué sirve. Servicios externos es una sola línea que enlaza a Integraciones, y las tablas y la caché enlazan a Datos: no se repiten. Al final, `## Elementos`: tabla `Elemento | Qué es | Evidencia` con las clases que cargan la configuración.
 - **`inconsistencias.md`** (title "Inconsistencias"): el primer párrafo explica que es una configuración que existe pero no hace lo que parece. Tabla `Inconsistencia | Por qué importa | Evidencia`, solo de configuración del repositorio y comprobables en el código.
@@ -186,7 +186,7 @@ Qué lee el servicio al arrancar, de dónde sale cada parámetro y qué no hace 
 4. **Evidencia compacta** enlazada al commit, no a la rama: `[Archivo.java · 32-36](https://github.com/.../blob/<commit>/...#L32-L36)`.
 5. **Por validar junto al dato**: el aviso va justo después de lo que hay que confirmar, en una línea, y solo si cumple [Cuándo usar Por validar](#cuándo-usar-por-validar).
 6. **Etiquetas encima de los ejemplos**: `**Entrada · lo que recibe**`, `**Salida · lo que responde**` y `**Estructura · lo que envía al servicio externo**`.
-7. **Frases cortas y sin secciones vacías**: cada oración tiene menos de 40 palabras; si pasa de ahí, se parte en varias. Si no hay nada que decir, la sección no va.
+7. **Frases cortas y sin secciones vacías**: cada oración tiene como máximo 40 palabras; si pasa de ahí, se parte en varias. Si no hay nada que decir, la sección no va.
 
 ## Cuándo usar Por validar
 
@@ -206,7 +206,7 @@ Un aviso Por validar solo va si cumple las tres condiciones: es sobre el servici
 - Valores de ambientes: URLs, nombres de tablas, cuentas. Se nombra la propiedad de configuración, no su valor. Excepción: el nombre de una cola que fija `application.yml` o que el código pone por defecto sí va, junto a su propiedad.
 - Datos reales de comercios o personas: los ejemplos usan datos de prueba.
 - Secretos: claves, tokens ni contraseñas.
-- **Regla de alcance**: la documentación es del microservicio, para el desarrollador que trabaja en él. No se documenta el despliegue: nada de Jenkins, Jenkinsfile, pipeline, CI/CD, Kubernetes, k8s, EKS, Docker, manifiestos, clústeres ni SonarQube. Los archivos de configuración del proyecto (`application.yml`, `bootstrap.yml`, `logback.xml`) sí se documentan: qué son, qué configuran y para qué sirven.
+- **Regla de alcance**: la documentación es del microservicio, para el desarrollador que trabaja en él. No se documenta el despliegue: nada de Jenkins, Jenkinsfile, pipeline, CI/CD, Kubernetes, k8s, EKS, Docker, manifiestos, clústeres ni SonarQube. Única excepción: `application-k8s.yml`, con la línea que indica [Configuración](#configuración-configuracion). Los archivos de configuración del proyecto (`application.yml`, `bootstrap.yml`, `logback.xml`) sí se documentan: qué son, qué configuran y para qué sirven.
 
 ## Inicio general
 

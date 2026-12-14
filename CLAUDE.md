@@ -62,6 +62,7 @@ test/   pruebas de dominio con node:test
 - El código de cada microservicio está en ../repos/<repo> y es la única fuente de verdad: solo lectura.
 - La estructura y las reglas están en content/_plantilla/_ayuda/MOLDE-MICROSERVICIO.md; el ejemplo terminado es content/qr-management/.
 - Regla de alcance: no se documenta el despliegue (Jenkins, pipeline, CI/CD, Kubernetes, Docker, Sonar).
+- Se usa el comando /documentar-micro <nombre-del-repo>; su copia versionada está en content/_plantilla/_ayuda/documentar-micro.md
 
 ## Reglas de trabajo
 - Cambios pequeños y solo lo pedido en cada tarea. No agregar dependencias sin pedir permiso (permitidas: react-router, react-markdown, remark-gfm, rehype-slug, github-slugger, @fontsource-variable/jetbrains-mono, mermaid).
