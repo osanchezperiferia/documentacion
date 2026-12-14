@@ -63,6 +63,8 @@ test/   pruebas de dominio con node:test
 - La estructura y las reglas están en content/_plantilla/_ayuda/MOLDE-MICROSERVICIO.md; el ejemplo terminado es content/qr-management/.
 - Regla de alcance: no se documenta el despliegue (Jenkins, pipeline, CI/CD, Kubernetes, Docker, Sonar).
 - Se usa el comando /documentar-micro <nombre-del-repo>; su copia versionada está en content/_plantilla/_ayuda/documentar-micro.md
+- El mismo comando existe para OpenCode en .opencode/commands/documentar-micro.md (sin argument-hint y con agent: build).
+- Revisar y corregir: /revisar-micro <id>, solo en Claude. Claude tiene la última palabra sobre lo que genere otra herramienta. Su copia versionada está en content/_plantilla/_ayuda/revisar-micro.md.
 
 ## Reglas de trabajo
 - Cambios pequeños y solo lo pedido en cada tarea. No agregar dependencias sin pedir permiso (permitidas: react-router, react-markdown, remark-gfm, rehype-slug, github-slugger, @fontsource-variable/jetbrains-mono, mermaid).

@@ -1,0 +1,38 @@
+---
+description: Revisa y corrige la documentación de un microservicio generada por otra herramienta, contra el código y contra QR Management
+argument-hint: <id-del-microservicio>
+---
+
+# Revisar y corregir la documentación de $ARGUMENTS
+
+Tú tienes la última palabra. La documentación de visor/content/$ARGUMENTS/ la pudo generar otra herramienta y puede tener errores, omisiones o datos inventados. No confíes en ella: compárala.
+
+Referencias:
+- Código (la verdad): el repo en repos/ que indica el manifest de $ARGUMENTS. Si el manifest no lo indica, pregúntame cuál es.
+- Reglas: visor/content/_plantilla/_ayuda/documentar-micro.md y MOLDE-MICROSERVICIO.md.
+- Molde terminado: visor/content/qr-management/ (estructura, títulos, tono y nivel de detalle).
+
+## Fase 1. Diagnóstico (sin modificar archivos)
+1. Inventario propio desde el código, ANTES de leer la documentación: controllers, endpoints (método + ruta), colas que lee y escribe, clientes HTTP, otras integraciones, tablas e índices, Redis, Parameter Store, archivos de configuración, versión de Java y commit completo (git rev-parse HEAD).
+2. Cobertura: compara tu inventario con la documentación. Lista lo que falta y lo que sobra (documentado pero inexistente en el código).
+3. Veracidad: por cada endpoint y proceso, confirma contra el código la ruta, las cabeceras, los parámetros, los campos del body, las respuestas y sus códigos, los nombres de cola con su propiedad, las URLs (propiedad + path) y las tablas. Cada enlace de evidencia debe apuntar al commit del manifest y a líneas que contengan lo que dice. El commit del manifest debe ser el HEAD del repo.
+4. Molde, contra qr-management:
+   - mismas secciones y páginas, en el mismo orden;
+   - manifest con commit, badge, group, order y "postman": true en api;
+   - cada endpoint y proceso con Entrada, Salida, Cómo funciona (Secuencia con autonumber + Paso a paso del diagrama, Flujo y una subsección por cada llamada, cola o publicación) y Elementos;
+   - etiquetas "Entrada · lo que recibe", "Salida · lo que responde" y "Estructura · lo que envía";
+   - la colección de Postman tiene exactamente los endpoints del código.
+5. Reglas: términos de despliegue = 0 (salvo la línea de application-k8s.yml); oraciones de más de 40 palabras = 0; sin encabezados vacíos ni "No aplica"; cada Por validar es del propio servicio y el código no lo resuelve; versiones tomadas de build.gradle o pom.xml.
+6. Inicio: el servicio está en la tabla "Microservicios documentados" y el glosario solo tiene términos nuevos y correctos.
+
+Muéstrame:
+- un reporte con la tabla Hallazgo | Archivo | Gravedad (alta: dato falso o faltante; media: molde; baja: redacción) | Corrección;
+- un resumen de conteos: código vs documentación.
+Luego DETENTE y espera a que escriba "corrige".
+
+## Fase 2. Corrección
+1. Corrige todos los hallazgos. Si un dato no sale del código, no lo inventes: quítalo o, si es del propio servicio, conviértelo en Por validar.
+2. Repite la Fase 1 completa sobre el resultado: el reporte debe quedar sin hallazgos altos ni medios.
+3. Corre npm test y el build; los dos deben pasar. Regenera los PDF: npm run pdf:solo -- $ARGUMENTS y el de inicio.
+4. Commit: "Revisión de $ARGUMENTS con Claude".
+5. Entrégame una tabla con los 7 puntos de cierre (✅/❌ y la prueba), la lista de lo corregido y la lista de Por validar.
