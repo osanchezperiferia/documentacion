@@ -27,8 +27,8 @@ function contentFiles(directory, prefix = '') {
 }
 
 /**
- * Huella SHA-256 de content/<id>/: ruta relativa y contenido de cada archivo, en orden alfabético de ruta,
- * sin las carpetas que empiezan por _. null si la carpeta no existe.
+ * Huella SHA-256 de content/<id>/: ruta relativa y contenido de cada archivo (CRLF como LF), en orden
+ * alfabético de ruta, sin las carpetas que empiezan por _. null si la carpeta no existe.
  * @param {string} root carpeta del visor
  * @param {string} id
  */
@@ -38,7 +38,9 @@ export function contentHash(root, id) {
   const hash = createHash('sha256')
   const files = contentFiles(directory).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
   for (const file of files) {
-    const data = fs.readFileSync(path.join(directory, ...file.split('/')))
+    // CRLF como LF: con core.autocrlf el mismo texto puede estar en el disco con uno u otro final de línea.
+    // latin1 conserva cada byte, así que también sirve para los archivos binarios.
+    const data = Buffer.from(fs.readFileSync(path.join(directory, ...file.split('/'))).toString('latin1').replaceAll('\r\n', '\n'), 'latin1')
     hash.update(`${file}\0${data.length}\0`)
     hash.update(data)
   }

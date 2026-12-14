@@ -31,7 +31,7 @@ Para documentar un microservicio, la estructura y las reglas están en [`MOLDE-M
 
 ## Generar los PDF
 
-`npm run pdf` compila el visor y deja un PDF por proyecto en `public/pdf/<id>.pdf` (A4 horizontal, con portada, índice y todas las páginas, con el diseño de impresión del visor del frontend), y a su lado `public/pdf/<id>.json` con la huella (SHA-256) de los archivos de `content/<id>/` y la fecha. Para uno solo, sin volver a compilar: `npm run pdf:solo -- qr-management` (usa el `dist/` que haya: compila antes si cambió algo).
+`npm run pdf` compila el visor y deja un PDF por proyecto en `public/pdf/<id>.pdf` (A4 horizontal, con portada, índice y todas las páginas, con el diseño de impresión del visor del frontend), y a su lado `public/pdf/<id>.json` con la huella (SHA-256) de los archivos de `content/<id>/` (sin importar si los finales de línea son LF o CRLF) y la fecha. Para uno solo, sin volver a compilar: `npm run pdf:solo -- qr-management` (usa el `dist/` que haya: compila antes si cambió algo).
 
 Usa el Chrome o el Edge instalado, sin abrir ventanas; si no lo encuentra, indica la ruta con la variable `CHROME`.
 

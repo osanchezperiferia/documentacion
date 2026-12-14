@@ -248,6 +248,16 @@ test('la huella depende de la ruta y del contenido de cada archivo', (t) => {
   assert.equal(pdfWarning('qr-management', null, null), null)
 })
 
+test('la huella no cambia si los finales de línea pasan de LF a CRLF', (t) => {
+  const { root, content } = pdfRoot(t, null)
+  fs.writeFileSync(path.join(content, 'api', 'index.md'), '# API\n\nTexto\n')
+  const lf = contentHash(root, 'qr-management')
+  fs.writeFileSync(path.join(content, 'api', 'index.md'), '# API\r\n\r\nTexto\r\n')
+  assert.equal(contentHash(root, 'qr-management'), lf)
+  fs.writeFileSync(path.join(content, 'api', 'index.md'), '# API\r\n\r\nOtro texto\r\n')
+  assert.notEqual(contentHash(root, 'qr-management'), lf)
+})
+
 test('solo se revisan los proyectos que tienen su PDF publicado', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'visor-pdf-status-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
