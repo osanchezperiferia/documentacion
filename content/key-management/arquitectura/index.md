@@ -28,7 +28,7 @@ El código sigue una arquitectura hexagonal. Los controladores reciben HTTP, los
 
 | Anillo | Paquetes | Qué contiene |
 |---|---|---|
-| Entrada | `infraestructure/entry/points/controller` | Cuatro controladores HTTP | 
+| Entrada | `infraestructure/entry/points/controller` | Cuatro controladores HTTP |
 | Aplicación | `application/handler`, `application/factory`, `application/strategy` | Casos de uso, armado de requests y variación por banco |
 | Dominio | `domain/service`, `domain/model`, `domain/port` | Servicios, modelos y contratos externos |
 | Infraestructura | `infraestructure/adapter`, `infraestructure/configuration` | Clientes HTTP, DynamoDB, S3 y configuración |
