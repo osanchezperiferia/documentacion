@@ -26,8 +26,7 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Inscripción | Alta del QR de cobro de un comercio. Llega como un mensaje en una cola, y cada paso deja una fila con un código de estado | [Inscripción del QR](/qr-management/procesos/inscripcion-qr) |
 | JSON | Formato de texto para enviar datos como pares de nombre y valor. Es el formato de lo que recibe y responde la API | [Introducción a la API](/qr-management/api) |
 | Listener | Pieza del código que escucha una cola y procesa cada mensaje que llega | [Procesos asíncronos](/qr-management/procesos) |
-| Llaves | Datos del comercio que guarda un servicio externo de llaves. QR Management le pide el `MerchantID` del comercio y le pide registrar una llave para la cuenta del comercio | [Inscripción del QR (API)](/qr-management/api/inscripcion-qr) |
-| Key Management | Microservicio que inscribe, consulta y cambia llaves de comercios. También guarda términos, trazabilidad y resultados de notificación | [Key Management](/key-management) |
+| Llaves | Datos que identifican la cuenta de un comercio en un servicio externo de llaves. QR Management le pide el `MerchantID` del comercio y registra una llave para su cuenta. Key Management inscribe, consulta, actualiza, suspende y elimina llaves | [Inscripción del QR (API)](/qr-management/api/inscripcion-qr), [Llaves (Key Management)](/key-management/api/llaves) |
 | Mensaje | Pedido que un sistema deja en una cola para que otro lo procese. Por ejemplo, cada mensaje de la cola de inscripción inicia una inscripción del QR | [Integraciones](/qr-management/arquitectura/integraciones) |
 | merchantId | Identificador que asigna un servicio externo. El de una sucursal lo asigna el servicio de registro de sucursales, y con él se consulta o actualiza. El servicio de llaves también devuelve un `MerchantID` del comercio | [Sucursales](/qr-management/api/sucursales) |
 | Micronaut | Framework de Java con el que está construido QR Management. Le da el servidor HTTP, la configuración y la lectura de las colas | [Visión general](/qr-management/arquitectura) |
@@ -36,5 +35,6 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Puerto | Lo que el negocio necesita de afuera, escrito como una interfaz del código. Un adaptador lo cumple | [Visión general](/qr-management/arquitectura) |
 | QR de cobro | Código QR con el que un comercio cobra. QR Management gestiona su inscripción y sus devoluciones | [Qué es el servicio](/qr-management) |
 | Redis | Almacén de datos en memoria, rápido de consultar. QR Management lo usa para la caché de usuarios, la de comercios y el bloqueo por intentos | [Datos](/qr-management/arquitectura/datos) |
+| S3 | Servicio de AWS para guardar archivos. Key Management lee de él el certificado con el que llama a los bancos | [Integraciones](/key-management/arquitectura/integraciones) |
 | Sucursal | Sede de un comercio, con nombre, dirección, ciudad, cuenta bancaria y administrador propios | [Sucursales](/qr-management/api/sucursales) |
 | Usuario Aval | Persona que se busca por su banco y su documento en un servicio de ATH | [Usuario Aval](/qr-management/api/usuario-aval) |

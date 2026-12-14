@@ -1,45 +1,506 @@
 {
   "info": {
     "name": "Key Management",
-    "description": "Colección generada desde el commit 9d6dbba8e0ce72dc946ce180bb4722851e5aeef0.",
+    "description": "Endpoints HTTP de Key Management, generados desde sus controladores. Commit 9d6dbba8 (rama develop), el del manifest del visor.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" }
-  ],
   "item": [
     {
       "name": "Llaves",
       "item": [
-        { "name": "Inscribir llave", "request": { "method": "POST", "header": [{ "key": "idToken", "value": "", "disabled": false }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"documentNumber\": \"1000000001\",\n  \"documentType\": \"CC\",\n  \"key\": \"correo@ejemplo.com\",\n  \"keyType\": \"1\"\n}" }, "url": "{{baseUrl}}/v1/key/enroll", "description": "Inscribe una llave. Ver /key-management/api/llaves/inscribir." } },
-        { "name": "Consultar por identidad", "request": { "method": "POST", "header": [{ "key": "idToken", "value": "", "disabled": false }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"documentNumber\": \"1000000001\",\n  \"documentType\": \"CC\"\n}" }, "url": "{{baseUrl}}/v1/key/identKey", "description": "Consulta una llave por identidad. Ver /key-management/api/llaves/consultar-identidad." } },
-        { "name": "Consultar llave", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"key\": \"correo@ejemplo.com\",\n  \"keyType\": \"1\"\n}" }, "url": "{{baseUrl}}/v1/key", "description": "Consulta una llave. Ver /key-management/api/llaves/consultar." } },
-        { "name": "Actualizar llave", "request": { "method": "PUT", "header": [{ "key": "idToken", "value": "", "disabled": false }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"key\": \"correo@ejemplo.com\",\n  \"keyType\": \"1\",\n  \"newKey\": \"3000000000\",\n  \"newKeyType\": \"2\"\n}" }, "url": "{{baseUrl}}/v1/key/updateKey", "description": "Actualiza una llave. Ver /key-management/api/llaves/actualizar." } },
-        { "name": "Eliminar llave", "request": { "method": "PUT", "header": [{ "key": "idToken", "value": "", "disabled": false }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"key\": \"correo@ejemplo.com\",\n  \"keyType\": \"1\"\n}" }, "url": "{{baseUrl}}/v1/key/deleteKey", "description": "Elimina una llave. Ver /key-management/api/llaves/eliminar." } },
-        { "name": "Bloquear cuenta", "request": { "method": "PUT", "header": [{ "key": "idToken", "value": "", "disabled": false }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"key\": \"correo@ejemplo.com\",\n  \"keyType\": \"1\",\n  \"merchantId\": \"MERCH-001\",\n  \"actionType\": \"BLOCK\"\n}" }, "url": "{{baseUrl}}/v1/key/blockAccount", "description": "Bloquea una cuenta. Ver /key-management/api/llaves/bloquear-cuenta." } },
-        { "name": "Suspender llave", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"key\": \"correo@ejemplo.com\",\n  \"keyType\": \"1\"\n}" }, "url": "{{baseUrl}}/v1/key/suspensionKey", "description": "Suspende una llave. Ver /key-management/api/llaves/suspender." } }
+        {
+          "name": "Inscribir llave",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "idToken",
+                "value": "<idToken del comercio>",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/key/enroll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "key",
+                "enroll"
+              ]
+            },
+            "description": "Inscribe la llave de un comercio en el servicio de llaves, con la cuenta que da el servicio de cuentas de pago.\n\nPágina en el visor: /key-management/api/llaves/inscribir",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentNumber\": \"1000000001\",\n  \"documentType\": \"CC\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"key\": \"3001234567\",\n  \"keyType\": \"PHONE\",\n  \"businessName\": \"Comercio Prueba\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"requestDate\": \"2026-01-15T10:30:00.000\",\n  \"personType\": \"PN\",\n  \"bankId\": \"0023\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consultar llaves por identidad",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "idToken",
+                "value": "<idToken del comercio>",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/key/identKey",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "key",
+                "identKey"
+              ]
+            },
+            "description": "Consulta en el servicio de llaves las llaves de una persona o empresa por su documento.\n\nPágina en el visor: /key-management/api/llaves/consultar-identidad",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentNumber\": \"1000000001\",\n  \"documentType\": \"CC\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"bankId\": \"0023\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consultar llave",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/key",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "key"
+              ]
+            },
+            "description": "Consulta en el servicio de llaves los datos de una llave.\n\nPágina en el visor: /key-management/api/llaves/consultar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"3001234567\",\n  \"keyType\": \"PHONE\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"userAgent\": \"Mozilla/5.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Actualizar llave",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "idToken",
+                "value": "<idToken del comercio>",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/key/updateKey",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "key",
+                "updateKey"
+              ]
+            },
+            "description": "Cambia en el servicio de llaves una llave del comercio por otra.\n\nPágina en el visor: /key-management/api/llaves/actualizar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentNumber\": \"1000000001\",\n  \"documentType\": \"CC\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"key\": \"3001234567\",\n  \"keyType\": \"PHONE\",\n  \"businessName\": \"Comercio Prueba\",\n  \"newKey\": \"900000001\",\n  \"newKeyType\": \"NIT\",\n  \"bankId\": \"0023\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar llave",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "idToken",
+                "value": "<idToken del comercio>",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/key/deleteKey",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "key",
+                "deleteKey"
+              ]
+            },
+            "description": "Pide al servicio de llaves que elimine una llave del comercio.\n\nPágina en el visor: /key-management/api/llaves/eliminar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentNumber\": \"1000000001\",\n  \"documentType\": \"CC\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"key\": \"3001234567\",\n  \"keyType\": \"PHONE\",\n  \"bankId\": \"0023\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Bloquear cuenta",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "idToken",
+                "value": "<idToken del comercio>",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/key/blockAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "key",
+                "blockAccount"
+              ]
+            },
+            "description": "Cambia en el servicio de llaves el estado de una llave del comercio.\n\nPágina en el visor: /key-management/api/llaves/bloquear-cuenta",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentNumber\": \"1000000001\",\n  \"documentType\": \"CC\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"key\": \"3001234567\",\n  \"keyType\": \"PHONE\",\n  \"merchantId\": \"MER-001\",\n  \"actionType\": \"ESTADO-PRUEBA\",\n  \"bankId\": \"0023\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Suspender llave",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/key/suspensionKey",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "key",
+                "suspensionKey"
+              ]
+            },
+            "description": "Envía al servicio de llaves la llave que se suspende, con un GET a la URL de consulta de identidad.\n\nPágina en el visor: /key-management/api/llaves/suspender",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"3001234567\",\n  \"keyType\": \"PHONE\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"userAgent\": \"Mozilla/5.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     {
       "name": "Sugerencias y notificaciones",
       "item": [
-        { "name": "Consultar sugerencias", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"bankId\": \"0001\",\n  \"documentType\": \"CC\",\n  \"documentNumber\": \"1000000001\"\n}" }, "url": "{{baseUrl}}/v1/key/suggestionKey", "description": "Consulta sugerencias. Ver /key-management/api/sugerencias/consultar." } },
-        { "name": "Notificar llave", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"bankId\": \"0001\",\n  \"documentType\": \"CC\",\n  \"documentNumber\": \"1000000001\",\n  \"pswd\": \"1234\",\n  \"pswdStatus\": \"201\"\n}" }, "url": "{{baseUrl}}/v1/key/notificationKey", "description": "Notifica una llave. Ver /key-management/api/sugerencias/notificar." } },
-        { "name": "Consultar fallidas", "request": { "method": "GET", "header": [{ "key": "userName", "value": "CC1000000001" }], "url": "{{baseUrl}}/v1/key/save/notification/failed", "description": "Consulta notificaciones fallidas. Ver /key-management/api/sugerencias/consultar-notificaciones-fallidas." } }
+        {
+          "name": "Consultar sugerencias de llave",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/key/suggestionKey",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "key",
+                "suggestionKey"
+              ]
+            },
+            "description": "Pide al banco del comercio sugerencias de llave y responde la lista.\n\nPágina en el visor: /key-management/api/sugerencias/consultar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bankId\": \"0023\",\n  \"documentType\": \"CC\",\n  \"documentNumber\": \"1000000001\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"customerType\": \"PN\",\n  \"legalDocumentNumber\": \"1000000001\",\n  \"tokenId\": \"<idToken del comercio>\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Prueba\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Notificar llave",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/key/notificationKey",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "key",
+                "notificationKey"
+              ]
+            },
+            "description": "Avisa al banco del comercio la llave elegida y guarda si el aviso funcionó.\n\nPágina en el visor: /key-management/api/sugerencias/notificar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bankId\": \"0001\",\n  \"documentType\": \"CC\",\n  \"documentNumber\": \"1000000001\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"tokenId\": \"<idToken del comercio>\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Prueba\",\n  \"pswd\": \"3001234567\",\n  \"pswdStatus\": \"201\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consultar notificaciones fallidas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "userName",
+                "value": "CC1000000001",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/key/save/notification/failed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "key",
+                "save",
+                "notification",
+                "failed"
+              ]
+            },
+            "description": "Devuelve la última notificación de llave de una persona si falló.\n\nPágina en el visor: /key-management/api/sugerencias/consultar-notificaciones-fallidas"
+          }
+        }
       ]
     },
     {
       "name": "Términos",
       "item": [
-        { "name": "Guardar términos", "request": { "method": "POST", "header": [{ "key": "documentNumber", "value": "1000000001" }, { "key": "documentType", "value": "CC" }], "url": "{{baseUrl}}/v1/key/terms/save", "description": "Guarda aceptación. Ver /key-management/api/terminos/guardar." } },
-        { "name": "Consultar términos", "request": { "method": "GET", "header": [{ "key": "documentNumber", "value": "1000000001" }, { "key": "documentType", "value": "CC" }], "url": "{{baseUrl}}/v1/key/terms", "description": "Consulta aceptación. Ver /key-management/api/terminos/consultar." } }
+        {
+          "name": "Guardar aceptación de términos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "documentNumber",
+                "value": "1000000001",
+                "type": "text"
+              },
+              {
+                "key": "documentType",
+                "value": "CC",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/key/terms/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "key",
+                "terms",
+                "save"
+              ]
+            },
+            "description": "Guarda que una persona aceptó los términos de la llave, si no estaba guardado.\n\nPágina en el visor: /key-management/api/terminos/guardar"
+          }
+        },
+        {
+          "name": "Consultar aceptación de términos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "documentNumber",
+                "value": "1000000001",
+                "type": "text"
+              },
+              {
+                "key": "documentType",
+                "value": "CC",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/key/terms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "key",
+                "terms"
+              ]
+            },
+            "description": "Dice si una persona ya aceptó los términos de la llave.\n\nPágina en el visor: /key-management/api/terminos/consultar"
+          }
+        }
       ]
     },
     {
       "name": "Trazabilidad",
       "item": [
-        { "name": "Guardar trazabilidad", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"userName\": \"usuario.ejemplo\",\n  \"bankId\": \"0023\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Prueba\"\n}" }, "url": "{{baseUrl}}/v1/key/traceability/save", "description": "Guarda trazabilidad. Ver /key-management/api/trazabilidad/guardar." } }
+        {
+          "name": "Guardar trazabilidad",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/key/traceability/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "key",
+                "traceability",
+                "save"
+              ]
+            },
+            "description": "Guarda un registro de quién hizo una operación en la tabla de trazabilidad.\n\nPágina en el visor: /key-management/api/trazabilidad/guardar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"usuario.prueba\",\n  \"bankId\": \"0023\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Prueba\",\n  \"rqId\": \"REQ-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
       ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management) y lo activa application.yml.\n\nPágina en el visor: /key-management/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
     }
   ]
 }

@@ -1,45 +1,81 @@
 ---
 title: Consultar llave
-summary: Consulta una llave con su tipo, IP y agente de usuario.
+summary: Consulta en el servicio de llaves los datos de una llave.
 ---
 # Consultar llave
 
-Consulta una llave enviando sus datos como cabeceras al servicio configurado.
+Consulta en el servicio de llaves los datos de una llave. Solo envía cabeceras, sin body. Usa la misma URL que [Consultar llaves por identidad](consultar-identidad.md), con las cabeceras de la llave.
 
 `POST /v1/key`
 
 ## Entrada
 
+No lleva cabeceras propias ni parámetros de ruta o de consulta.
+
 ### Body
 
 | Campo | Tipo | Obligatorio | Qué es |
 |---|---|---|---|
-| `key`, `keyType` | Texto | No | Llave y tipo enviados como `X-RefId` y `X-RefType` |
-| `ipAddress`, `userAgent` | Texto | No | Cabeceras de la llamada externa |
+| `key` | Texto | Sí | La llave. Va en la cabecera `X-RefId` |
+| `keyType` | Texto | Sí | Tipo de la llave, como `PHONE`. Va en la cabecera `X-RefType` |
+| `ipAddress` | Texto | Sí | Dirección IP de quien hace la operación. Va en la cabecera `X-IPAddr` |
+| `userAgent` | Texto | Sí | Navegador o cliente de quien hace la operación. Va en la cabecera `User-Agent` |
+
+El servicio no valida el contenido de ningún campo. Los cuatro son obligatorios porque van en cabeceras: si falta uno, la llamada falla con `Internal Consumer Error`. [KeyRequestDto.java · 13-16](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/domain/model/dto/KeyRequestDto.java#L13-L16)
 
 **Entrada · lo que recibe**
 
 ```json
-{"key":"correo@ejemplo.com","keyType":"1","ipAddress":"0.0.0.0","userAgent":"Mozilla/5.0"}
+{
+  "key": "3001234567",
+  "keyType": "PHONE",
+  "ipAddress": "0.0.0.0",
+  "userAgent": "Mozilla/5.0"
+}
 ```
 
 ## Salida
 
-Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
+Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api) y de [Respuesta de los servicios de llaves](../index.md#respuesta-de-los-servicios-de-llaves).
 
 ### Respuestas
 
-| HTTP | Resultado | Cuándo ocurre |
+| HTTP | Cuerpo | Cuándo ocurre |
 |---|---|---|
-| 200 | `GeneralKeyResponse` | El cliente recibe y lee la respuesta |
-| 200 | `X-RqUID: ERROR` | Falla la llamada o la respuesta |
+| 200 | La respuesta del servicio de llaves | Respondió con éxito y un cuerpo JSON. Pasan solo los campos que conoce `GeneralKeyResponse` |
+| 200 | `X-RqUID` `ERROR`, `MsgDescription` `Service returned error: <código>` | El servicio de llaves respondió con un código de error (400 o mayor) |
+| 200 | `X-RqUID` `ERROR`, `MsgDescription` `Connection Timeout` | Se agotó el tiempo de lectura de la llamada |
+| 200 | `X-RqUID` `ERROR`, `MsgDescription` `Error parsing response` | La respuesta no se pudo leer como JSON |
+| 200 | `X-RqUID` `ERROR`, `MsgDescription` `Internal Consumer Error` | Faltaba `key`, `keyType`, `ipAddress` o `userAgent`, que van en cabeceras; o se agotó el tiempo de conexión, o la respuesta llegó sin cuerpo |
+| 400 | — | La petición llegó sin body |
+
+Cómo leer el resultado: Key Management no interpreta la respuesta del servicio de llaves ni guarda nada. Una respuesta sin `X-RqUID` `ERROR` es la del servicio de llaves.
 
 ### Ejemplos
 
-**Salida · lo que responde**
+**Salida · lo que responde** cuando el servicio de llaves contesta. Valores ficticios: qué campos llena depende de ese servicio.
 
 ```json
-{"KeyID":"KEY-001","KeyType":"1","BankId":"0023"}
+{
+  "FullName": "Comercio Prueba",
+  "KeyType": "PHONE",
+  "X-RqUID": "1768471800000",
+  "KeyID": "3001234567",
+  "BankId": "0023",
+  "xrqUID": "1768471800000"
+}
+```
+
+**Salida · lo que responde** cuando la llamada falla:
+
+```json
+{
+  "MessageInformation": {
+    "MsgDescription": "Connection Timeout"
+  },
+  "X-RqUID": "ERROR",
+  "xrqUID": "ERROR"
+}
 ```
 
 ## Cómo funciona
@@ -48,46 +84,82 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
 ```mermaid
 sequenceDiagram
-  accTitle: Consulta de llave
+  accTitle: Consultar llave
   autonumber
   participant C as Cliente
   participant S as Key Management
   participant L as Servicio de llaves
-  C->>S: POST /v1/key
-  S->>L: GET con cabeceras
-  L-->>S: GeneralKeyResponse
-  S-->>C: Respuesta
+  C->>S: POST / con la llave
+  S->>L: GET con las cabeceras de la llave
+  alt Respuesta JSON
+    L-->>S: Cuerpo de la respuesta
+    S-->>C: HTTP 200 con esa respuesta
+  else Error, tiempo agotado o cabecera sin valor
+    S-->>C: HTTP 200 con X-RqUID ERROR
+  end
 ```
 
 **Paso a paso del diagrama**
 
-1. El controlador entrega el body al handler. [KeyController.java · 43-47](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/entry/points/controller/KeyController.java#L43-L47)
-2. La factory forma las cabeceras con llave, IP y agente. [KeyRequestHeadersFactory.java · 56-71](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/application/factory/KeyRequestHeadersFactory.java#L56-L71)
-3. El cliente ejecuta GET a la URL configurada. [KeyInquiryConsumerHttp.java · 22-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/consumer/KeyInquiryConsumerHttp.java#L22-L30)
+1. El cliente envía la llave; el controlador pasa el body al handler. [KeyController.java · 43-47](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/entry/points/controller/KeyController.java#L43-L47)
+2. El handler arma las cabeceras de la llave. [KeyInquiryHandler.java · 17-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/application/handler/KeyInquiryHandler.java#L17-L22), [KeyRequestHeadersFactory.java · 56-59](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/application/factory/KeyRequestHeadersFactory.java#L56-L59), [KeyRequestHeadersFactory.java · 66-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/application/factory/KeyRequestHeadersFactory.java#L66-L72), [KeyRequestHeadersFactory.java · 74-87](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/application/factory/KeyRequestHeadersFactory.java#L74-L87)
+3. El servicio de dominio las pasa al cliente HTTP, que hace un `GET` a `key.inquiry.configUrl`, sin body. [KeyInquiryService.java · 15-18](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/domain/service/KeyInquiryService.java#L15-L18), [KeyInquiryConsumerHttp.java · 22-31](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/consumer/KeyInquiryConsumerHttp.java#L22-L31)
+4. Si el servicio de llaves responde JSON, lo devuelve con HTTP 200. [KeyServiceHttpSupport.java · 57-64](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/domain/utils/KeyServiceHttpSupport.java#L57-L64)
+5. Si la llamada falla, devuelve HTTP 200 con `X-RqUID` `ERROR` y el motivo. [KeyServiceHttpSupport.java · 66-98](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/domain/utils/KeyServiceHttpSupport.java#L66-L98)
 
 ### Flujo
 
 ```mermaid
 flowchart TD
-  accTitle: Flujo de consulta de llave
-  A["Recibe llave"] --> B["Arma cabeceras"] --> C["GET externo"]
-  C --> D{"¿Respuesta válida?"}
-  D -->|Sí| E["Devuelve datos"]
-  D -->|No| F["Devuelve ERROR"]
+  accTitle: Decisiones de consultar llave
+  A["Llega la petición"] --> B{"¿Trae body?"}
+  B -->|No| R400["HTTP 400 de Micronaut"]
+  B -->|Sí| H{"¿Las cuatro cabeceras tienen valor?"}
+  H -->|No| RICE["X-RqUID ERROR, Internal Consumer Error"]
+  H -->|Sí| I["GET al servicio de llaves"]
+  I --> J{"¿Cómo terminó la llamada?"}
+  J -->|"Código 400 o mayor"| RSE["X-RqUID ERROR, Service returned error"]
+  J -->|"Tiempo de lectura agotado"| RTO["X-RqUID ERROR, Connection Timeout"]
+  J -->|"Respuesta que no es JSON"| RJS["X-RqUID ERROR, Error parsing response"]
+  J -->|"Otro fallo"| RICE2["X-RqUID ERROR, Internal Consumer Error"]
+  J -->|"Respuesta JSON"| ROK["HTTP 200 con la respuesta del servicio de llaves"]
 ```
 
 ### Llamada al servicio de llaves
 
-- **Método y URL:** `GET` a `key.inquiry.configUrl`.
-- **Cabeceras:** `X-RefType`, `X-RefId`, `X-RqUID`, `X-ClientDt`, `User-Agent`, `X-IPAddr`, `X-API-Key`, `X-Apigw-Api-Id` y `Content-Type`.
-- **Body:** no lleva.
-- **Qué lee de la respuesta:** `GeneralKeyResponse`.
+- **Método y URL:** `GET` a la URL de la propiedad `key.inquiry.configUrl`, sin ruta ni parámetros agregados. [KeyParameters.java · 10-11](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/parameter/KeyParameters.java#L10-L11), [KeyInquiryConsumerHttp.java · 22-31](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/consumer/KeyInquiryConsumerHttp.java#L22-L31)
+- **Qué lee de la respuesta:** el cuerpo completo, como `GeneralKeyResponse`; si falla, arma la respuesta de error de [Respuesta de los servicios de llaves](../index.md#respuesta-de-los-servicios-de-llaves). [KeyServiceHttpSupport.java · 45-98](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/domain/utils/KeyServiceHttpSupport.java#L45-L98)
+- **Tiempo de espera:** los segundos de `key.integration.timeout.seconds` o, si no está configurada o no es válida, 29. [IntegrationTimeoutProperties.java · 20-46](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/configuration/httpclient/IntegrationTimeoutProperties.java#L20-L46)
 
-[KeyInquiryConsumerHttp.java · 17-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/consumer/KeyInquiryConsumerHttp.java#L17-L30), [KeyServiceHttpSupport.java · 45-97](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/domain/utils/KeyServiceHttpSupport.java#L45-L97)
+Lo que recibe el servicio de llaves:
+
+| Cabecera | Origen |
+|---|---|
+| `X-RqUID` | Generado: milisegundos desde 1970 en el momento de la llamada |
+| `X-ClientDt` | Generado: fecha y hora actuales, `yyyy-MM-dd'T'HH:mm:ss.SSS` |
+| `User-Agent` | Body: `userAgent` |
+| `X-IPAddr` | Body: `ipAddress` |
+| `X-API-Key` | Configuración: `key.apikeycore` |
+| `Content-Type` | Fijo: `application/json` |
+| `X-Apigw-Api-Id` | Configuración: `key.apigw-api-id` |
+| `X-RefType` | Body: `keyType` |
+| `X-RefId` | Body: `key` |
+
+[KeyRequestHeadersFactory.java · 56-59](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/application/factory/KeyRequestHeadersFactory.java#L56-L59), [KeyRequestHeadersFactory.java · 66-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/application/factory/KeyRequestHeadersFactory.java#L66-L72), [KeyRequestHeadersFactory.java · 74-87](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/application/factory/KeyRequestHeadersFactory.java#L74-L87)
+
+No lleva body: el `GET` se envía solo con las cabeceras.
+
+Deja en el log las cabeceras que envía, con la `X-API-Key`, el body y la respuesta. [KeyServiceHttpSupport.java · 53-62](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/domain/utils/KeyServiceHttpSupport.java#L53-L62)
 
 ## Elementos
 
 | Elemento | Qué es | Evidencia |
 |---|---|---|
-| Controlador | Recibe consulta | [KeyController.java · 43-47](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/entry/points/controller/KeyController.java#L43-L47) |
-| Cliente externo | Ejecuta GET | [KeyInquiryConsumerHttp.java · 15-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/consumer/KeyInquiryConsumerHttp.java#L15-L30) |
+| Controlador | Recibe la petición y pasa el body al handler | [KeyController.java · 43-47](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/entry/points/controller/KeyController.java#L43-L47) |
+| Handler | Arma las cabeceras y delega la llamada | [KeyInquiryHandler.java · 17-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/application/handler/KeyInquiryHandler.java#L17-L22) |
+| Armado de cabeceras | Construye las cabeceras de la llave | [KeyRequestHeadersFactory.java · 56-59](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/application/factory/KeyRequestHeadersFactory.java#L56-L59), [KeyRequestHeadersFactory.java · 66-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/application/factory/KeyRequestHeadersFactory.java#L66-L72), [KeyRequestHeadersFactory.java · 74-87](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/application/factory/KeyRequestHeadersFactory.java#L74-L87) |
+| Servicio de dominio | Pasa las cabeceras al cliente por su puerto | [KeyInquiryService.java · 15-18](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/domain/service/KeyInquiryService.java#L15-L18) |
+| Cliente externo | Implementa el puerto con `GET` a `key.inquiry.configUrl` | [KeyInquiryConsumerHttp.java · 22-31](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/consumer/KeyInquiryConsumerHttp.java#L22-L31) |
+| Soporte HTTP | Hace la llamada, la deja en el log y convierte los fallos en `X-RqUID` `ERROR` | [KeyServiceHttpSupport.java · 45-98](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/domain/utils/KeyServiceHttpSupport.java#L45-L98) |
+| Tiempo de espera | Fija cuánto espera el cliente HTTP para conectar y para leer | [IntegrationTimeoutProperties.java · 20-46](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/configuration/httpclient/IntegrationTimeoutProperties.java#L20-L46), [MicronautHttpClientTimeoutListener.java · 22-27](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/configuration/httpclient/MicronautHttpClientTimeoutListener.java#L22-L27) |
+| Servicio de llaves | Servicio externo. Su URL sale de `key.inquiry.configUrl` | [KeyParameters.java · 10-11](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/parameter/KeyParameters.java#L10-L11) |

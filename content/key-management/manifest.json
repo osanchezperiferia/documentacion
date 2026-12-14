@@ -5,7 +5,7 @@
   "group": "Microservicios",
   "order": 2,
   "repo": "https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management",
-  "version": "1.0.26",
+  "version": "1.0.0",
   "icon": "code",
   "badge": "KM",
   "tags": ["Java", "Micronaut", "DynamoDB"],

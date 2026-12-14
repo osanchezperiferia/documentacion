@@ -1,54 +1,84 @@
 ---
 title: Cómo se carga
-summary: Qué archivos y fuentes de configuración lee Key Management al arrancar.
+summary: Qué lee Key Management al arrancar, en qué orden y qué valor gana si una propiedad está en más de un lugar.
 ---
 # Cómo se carga
 
-La configuración define las conexiones, nombres y secretos que necesita el servicio. Parte está en el repositorio y el resto llega desde Parameter Store según el ambiente.
+La configuración es lo que el servicio necesita saber para conectarse con sus tablas y con los servicios externos: direcciones, nombres de tablas, claves y tiempos de espera. Una parte está escrita en el repositorio y el resto llega de fuera según el ambiente. Si falta un dato, el servicio no arranca o falla al usarlo.
+
+Esta página explica de dónde saca el servicio su configuración al arrancar y en qué orden. Las demás páginas de la sección nombran cada archivo, variable y propiedad, sin sus valores.
+
+El servicio es una aplicación Micronaut 3.6.0. Al arrancar lee primero `bootstrap.yml`, que activa la carga desde AWS Systems Manager Parameter Store y fija la ruta raíz de los parámetros con la variable `DALE_ENVIRONMENT`. Después lee `application.yml`. [bootstrap.yml · 1-14](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/resources/bootstrap.yml#L1-L14), [build.gradle · 56](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/build.gradle#L56)
+
+Parameter Store solo se consulta con el entorno `ec2` de Micronaut activo. El repositorio no lo activa: Micronaut lo detecta en una máquina de AWS, y en un equipo de desarrollo hay que activarlo a mano, como explica [Correr en local](../primeros-pasos/correr-en-local.md#configuración-mínima). Trae los parámetros de la ruta común (`<raíz>/application`) y de la propia del servicio (`<raíz>/<nombre de la aplicación>`). No busca rutas por entorno, porque `searchActiveEnvironments` está en `false`. [bootstrap.yml · 13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/resources/bootstrap.yml#L13)
+
+Que Parameter Store necesite el entorno `ec2` y lea esas dos rutas sale de `AWSParameterStoreConfigClient` y `DefaultParameterQueryProvider`, en micronaut-aws-parameter-store. El repositorio no fija su versión: la toma de la plataforma de Micronaut 3.6.0. [build.gradle · 56](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/build.gradle#L56)
 
 ### Secuencia
 
 ```mermaid
 sequenceDiagram
-  accTitle: Carga de configuración de Key Management
+  accTitle: Arranque de la configuración de Key Management
   autonumber
-  participant S as Servicio
-  participant R as Archivos
-  participant V as Variables
+  participant S as Key Management
+  participant R as Archivos del repositorio
+  participant V as Variables de entorno
   participant P as Parameter Store
   S->>R: Lee bootstrap.yml y application.yml
-  S->>V: Lee DALE_ENVIRONMENT
-  S->>P: Lee parámetros de la ruta configurada
-  P-->>S: Devuelve propiedades seguras
-  S->>S: Crea clientes y repositorios
+  R-->>S: Propiedades de los archivos y cómo llegar a Parameter Store
+  S->>V: Lee las variables de entorno
+  V-->>S: DALE_ENVIRONMENT completa la ruta raíz de Parameter Store
+  S->>P: Pide los parámetros de la ruta común y de la del servicio
+  P-->>S: Devuelve los parámetros, también los cifrados ya descifrados
+  S->>S: Junta todas las fuentes según su precedencia
+  S->>S: Calcula el tiempo de espera de las integraciones
+  S->>S: Queda listo para recibir peticiones HTTP
 ```
 
 **Paso a paso del diagrama**
 
-1. `bootstrap.yml` define el nombre y activa el cliente de configuración. [bootstrap.yml · 1-6](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/resources/bootstrap.yml#L1-L6)
-2. La variable completa la ruta raíz. [bootstrap.yml · 10-14](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/resources/bootstrap.yml#L10-L14)
-3. Parameter Store devuelve también valores seguros. [bootstrap.yml · 10-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/resources/bootstrap.yml#L10-L13)
+1. Lee los archivos de configuración de `src/main/resources`. [bootstrap.yml · 1-14](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/resources/bootstrap.yml#L1-L14), [application.yml · 1-19](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/resources/application.yml#L1-L19)
+2. `bootstrap.yml` activa la configuración distribuida y Parameter Store, con parámetros seguros y sin búsqueda por entorno. [bootstrap.yml · 4-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/resources/bootstrap.yml#L4-L13)
+3. Lee las variables de entorno. Las que importan están en [Variables de entorno](archivos-y-variables.md#variables-de-entorno).
+4. `DALE_ENVIRONMENT` completa la ruta raíz. Si no existe, se usa el valor por defecto escrito en `bootstrap.yml`, que apunta al ambiente de desarrollo. [bootstrap.yml · 14](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/resources/bootstrap.yml#L14)
+5. Pide a Parameter Store los parámetros de `<raíz>/application` y de `<raíz>/<nombre de la aplicación>`. El nombre sale de `micronaut.application.name`. [bootstrap.yml · 2-3](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/resources/bootstrap.yml#L2-L3)
+6. Con `useSecureParameters` en `true` también recibe los parámetros cifrados, ya descifrados. [bootstrap.yml · 12](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/resources/bootstrap.yml#L12)
+7. Si una propiedad está en más de una fuente, gana la de mayor precedencia. Ver [Flujo](#flujo).
+8. `IntegrationTimeoutProperties` se crea al arrancar (`@Context`). Si `key.integration.timeout.default-seconds` no es mayor que cero, el servicio no arranca. [IntegrationTimeoutProperties.java · 12-29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/configuration/httpclient/IntegrationTimeoutProperties.java#L12-L29)
+9. Micronaut atiende HTTP en su puerto por defecto, 8080, porque `application.yml` deja comentado el puerto. [application.yml · 4-5](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/resources/application.yml#L4-L5)
 
 ### Flujo
 
+Qué valor usa el servicio cuando una propiedad está en más de un lugar. Gana la fuente con mayor posición en Micronaut: argumentos de arranque (0), Parameter Store en la ruta del servicio (-98) y en la común (-99), propiedades de sistema de Java (-100), variables de entorno (-200) y `application.yml` (-300).
+
 ```mermaid
 flowchart TD
-  accTitle: Prioridad de la configuración
-  A["Busca una propiedad"] --> B{"¿Llega al arrancar?"}
-  B -->|Sí| C["Usa el argumento"]
-  B -->|No| D{"¿Está en Parameter Store?"}
-  D -->|Sí| E["Usa Parameter Store"]
-  D -->|No| F{"¿Está en variable de entorno?"}
-  F -->|Sí| G["Usa la variable"]
-  F -->|No| H["Usa application.yml o el valor por defecto"]
+  accTitle: Qué valor gana cuando una propiedad está en más de un lugar
+  inicio([El servicio necesita una propiedad]) --> arg{¿Llega como argumento al arrancar?}
+  arg -- Sí --> usaArg[Usa el argumento]
+  arg -- No --> psApp{¿Parameter Store está activo y la tiene en la ruta del servicio?}
+  psApp -- Sí --> usaPsApp[Usa Parameter Store, ruta del servicio]
+  psApp -- No --> psCom{¿La tiene Parameter Store en la ruta común?}
+  psCom -- Sí --> usaPsCom[Usa Parameter Store, ruta común]
+  psCom -- No --> sys{¿Es una propiedad de sistema de Java?}
+  sys -- Sí --> usaSys[Usa la propiedad de sistema]
+  sys -- No --> env{¿Hay una variable de entorno con ese nombre?}
+  env -- Sí --> usaEnv[Usa la variable de entorno]
+  env -- No --> app{¿La tiene application.yml?}
+  app -- Sí --> usaApp[Usa application.yml]
+  app -- No --> def{¿El código trae un valor por defecto?}
+  def -- Sí --> usaDef[Usa el valor del código]
+  def -- No --> sin[Sin valor: la pieza que la usa no se puede crear]
 ```
 
-> **Por validar.** El repositorio no fija el orden exacto entre todas las fuentes de Micronaut usadas por el proceso.
+Las posiciones salen de `CommandLinePropertySource`, `SystemPropertiesPropertySource`, `EnvironmentPropertySource` y `AbstractPropertySourceLoader`, en micronaut-inject 3.6.0, y de `DefaultParameterQueryProvider`, en micronaut-aws-parameter-store. Micronaut ordena las fuentes de menor a mayor posición y cada una pisa a la anterior. En el código, solo `key.integration.timeout.seconds` trae valor por defecto (vacío). [IntegrationTimeoutProperties.java · 21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/configuration/httpclient/IntegrationTimeoutProperties.java#L21)
+
+Si falta una propiedad sin valor por defecto, el error sale cuando Micronaut crea la pieza que la lee. Al arrancar crea las clases con `@Context`: `IntegrationTimeoutProperties` y, en la librería de cifrado, `SessionFilterConfiguration`, que trae valor por defecto. Las demás son `@Singleton` y se crean la primera vez que se usan: el servicio arranca y falla la petición que las necesita. [IntegrationTimeoutProperties.java · 12-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/configuration/httpclient/IntegrationTimeoutProperties.java#L12-L13)
 
 ## Páginas de esta sección
 
 | Página | Qué responde |
 |---|---|
-| [Archivos y variables](archivos-y-variables.md) | Archivos y variables disponibles |
-| [Propiedades](propiedades.md) | Propiedades leídas por el código |
-| [Inconsistencias](inconsistencias.md) | Configuraciones que no hacen lo que parece |
+| [Archivos y variables](archivos-y-variables.md) | Qué archivos de configuración tiene el proyecto, qué configura cada uno y qué variables de entorno hacen falta |
+| [Propiedades](propiedades.md) | Cada propiedad que lee el servicio, para qué sirve y de dónde sale, y las clases que la leen |
+| [Inconsistencias](inconsistencias.md) | Configuraciones que existen pero no hacen lo que parece |
