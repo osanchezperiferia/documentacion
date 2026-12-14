@@ -24,6 +24,13 @@ Referencias:
    - la colección de Postman tiene exactamente los endpoints del código.
 5. Reglas: términos de despliegue = 0 (salvo la línea de application-k8s.yml); oraciones de más de 40 palabras = 0; sin encabezados vacíos ni "No aplica"; cada Por validar es del propio servicio y el código no lo resuelve; versiones tomadas de build.gradle o pom.xml.
 6. Inicio: el servicio está en la tabla "Microservicios documentados" y el glosario solo tiene términos nuevos y correctos.
+7. Calidad frente a qr-management:
+   - Profundidad: compara las palabras promedio por página de endpoint y de proceso con las de qr-management y repórtalo. Cada página debe tener explicación inicial, todos los casos de error del código en Respuestas, flujos con cada decisión y cada error (no flujos lineales) y cada llamada externa completa (método, propiedad + path, cabeceras una por fila, body y qué lee de la respuesta).
+   - Ejemplos JSON con sangría de 2 espacios, nunca en una sola línea.
+   - Tablas de Cabeceras, Parámetros y Body con un campo por fila, su tipo y si es obligatorio.
+   - correr-en-local con la subsección "### Desde IntelliJ IDEA" y su tabla (SDK Java 11, módulo según settings.gradle, clase principal, directorio de trabajo y variables de entorno), y con el procedimiento de librerías internas de qr-management (dónde conseguir los jar, versión según build.gradle y, si no existe, la más reciente). Sin Por validar sobre librerías.
+   - Por validar: ninguno sobre la intención del código si el hecho ya está en Inconsistencias (en ese caso se enlaza la fila), y ninguno sobre lo que envía quien llama al servicio.
+   - Glosario sin filas de microservicios; los microservicios van solo en la tabla del Inicio.
 
 Muéstrame:
 - un reporte con la tabla Hallazgo | Archivo | Gravedad (alta: dato falso o faltante; media: molde; baja: redacción) | Corrección;
