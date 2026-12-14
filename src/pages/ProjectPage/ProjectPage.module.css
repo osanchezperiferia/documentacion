@@ -111,6 +111,43 @@
   font-size: 13px;
 }
 
+/* Colección de Postman, junto a la ficha: el mismo estilo que "Descargar PDF" de la cabecera. */
+.postman {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.hero .postman p {
+  font-size: 14px;
+}
+
+.downloadButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.downloadButton:hover {
+  background: var(--color-surface-hover);
+}
+
 .intro {
   max-width: none;
   margin-bottom: 40px;

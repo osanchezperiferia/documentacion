@@ -59,6 +59,20 @@ export function ProjectPage() {
             {facts.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
           </dl>
         )}
+        {project.postman && (
+          <div className={styles.postman}>
+            <a
+              className={styles.downloadButton}
+              href={project.postman}
+              download={`${project.id}.postman_collection.json`}
+              aria-label={`Descargar colección de Postman de ${project.name}`}
+            >
+              <Icon name="download" size={18} />
+              <span>Descargar colección de Postman</span>
+            </a>
+            <p>Para probar la API en Postman. Antes de enviar, cambia la variable baseUrl.</p>
+          </div>
+        )}
       </header>
       {index && <div className={styles.intro}><Suspense fallback={<PageLoading />}><MarkdownView project={project} page={index} content={content} /></Suspense></div>}
       {project.sections.length ? (

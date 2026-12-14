@@ -75,6 +75,8 @@ export interface Project {
   status?: string
   /** Tiene su PDF publicado en public/pdf/<id>.pdf (npm run pdf). */
   pdf: boolean
+  /** URL de la colección de Postman (content/<id>/api/<id>.postman_collection.json), si el proyecto la tiene. */
+  postman?: string
   /** Cuántos avisos pendientes tiene, por tipo. */
   pending: Record<PendingKind, number>
   /** En orden de lectura; no incluye secciones vacías. */

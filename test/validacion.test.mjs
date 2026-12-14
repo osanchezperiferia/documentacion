@@ -120,3 +120,15 @@ test('rechaza un adjunto .json que no existe', () => {
     fs.rmSync(root, { recursive: true, force: true })
   }
 })
+
+test('ofrece la colección de Postman solo si el proyecto la tiene', () => {
+  const con = enDisco({ 'index.md': '# Inicio', 'api/index.md': '# API', 'api/demo.postman_collection.json': '{}' })
+  const sin = enDisco({ 'index.md': '# Inicio', 'api/index.md': '# API', 'api/otra.postman_collection.json': '{}' })
+  try {
+    assert.equal(loadContent(con)[0].postman, 'api/demo.postman_collection.json')
+    assert.equal(loadContent(sin)[0].postman, undefined)
+  } finally {
+    fs.rmSync(con, { recursive: true, force: true })
+    fs.rmSync(sin, { recursive: true, force: true })
+  }
+})

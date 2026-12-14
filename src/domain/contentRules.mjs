@@ -15,6 +15,14 @@ export const ASSET_EXTENSIONS =/** @type {const} */ (['png', 'jpg', 'jpeg', 'gif
 // Archivos que un enlace puede adjuntar.
 export const ATTACHMENT_EXTENSIONS = /** @type {const} */ ([...ASSET_EXTENSIONS, 'pdf', 'zip', 'csv', 'txt', 'json', 'docx', 'xlsx', 'pptx'])
 
+/** Colección de Postman de un proyecto: api/<id>.postman_collection.json. Devuelve su ruta si está entre los archivos, o undefined.
+ * @param {string} id @param {Iterable<string>} files rutas relativas a content/<id>/ */
+export function postmanCollection(id, files) {
+  const target = `api/${id}.postman_collection.json`
+  for (const file of files) if (file === target) return target
+  return undefined
+}
+
 /**
  * @typedef {object} Manifest
  * @property {string} id

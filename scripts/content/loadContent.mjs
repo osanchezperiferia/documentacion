@@ -1,7 +1,7 @@
 // Lectura y comprobación de content/ en Node. La usan el validador y el plugin de Vite.
 import fs from 'node:fs'
 import path from 'node:path'
-import { ASSET_EXTENSIONS, ATTACHMENT_EXTENSIONS, contentError, readProject, resolveImage } from '../../src/domain/contentRules.mjs'
+import { ASSET_EXTENSIONS, ATTACHMENT_EXTENSIONS, contentError, postmanCollection, readProject, resolveImage } from '../../src/domain/contentRules.mjs'
 
 function listFiles(dir, prefix = '') {
   return fs.readdirSync(path.join(dir, prefix), { withFileTypes: true }).flatMap((entry) => {
@@ -51,7 +51,8 @@ function loadProject(root, folder) {
   const { manifest, pages } = readProject(folder, input, documents)
   const assets = new Set(allFiles.filter((file) => ATTACHMENT_EXTENSIONS.some((extension) => file.endsWith(`.${extension}`))))
   validateFiles(folder, pages, assets)
-  return { directory, manifest, pages }
+  // El inicio del proyecto ofrece la colección de Postman solo si existe.
+  return { directory, manifest, pages, postman: postmanCollection(manifest.id, allFiles) }
 }
 
 /** Devuelve los proyectos publicables ya validados. Las carpetas que empiezan por _ no se leen. */

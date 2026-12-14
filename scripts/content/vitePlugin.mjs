@@ -20,7 +20,7 @@ function buildModel(root) {
   const pages = []
   // PDF publicado de cada proyecto (npm run pdf): public/pdf/<id>.pdf, junto a content/.
   const pdfs = pdfDirectory(path.dirname(root))
-  const projects = loadContent(root).map(({ directory, manifest, pages: all }) => {
+  const projects = loadContent(root).map(({ directory, manifest, pages: all, postman }) => {
     const { pages: ordered, sections } = publishPages(all, manifest.sections)
     return {
       id: manifest.id,
@@ -39,6 +39,7 @@ function buildModel(root) {
       updated: manifest.updated,
       status: manifest.status,
       pdf: fs.existsSync(path.join(pdfs, `${manifest.id}.pdf`)),
+      postman: postman && path.join(directory, postman).replace(/\\/g, '/'),
       sections,
       pages: ordered.map((page) => ({ ...page, directory })),
     }
@@ -60,14 +61,21 @@ function buildModel(root) {
 }
 
 function indexModule({ projects }) {
+  // La colección de Postman se publica como archivo; la carga inicial solo lleva su URL.
+  const imports = []
   const entries = projects.map((project) => {
+    let postman = 'undefined'
+    if (project.postman) {
+      postman = `postman${imports.length}`
+      imports.push(`import ${postman} from ${JSON.stringify(`${project.postman}?url`)}`)
+    }
     const pages = project.pages.map(({ path: pagePath, source, folder, title, summary, tags, order, number }) => {
       const data = { path: pagePath, source, folder, title, summary, tags, order }
       return `{...${JSON.stringify(data)},load:()=>import(${JSON.stringify(PAGE + number)})}`
     })
-    return `{...${JSON.stringify({ ...project, pages: undefined })},pages:[${pages.join(',')}]}`
+    return `{...${JSON.stringify({ ...project, pages: undefined, postman: undefined })},postman:${postman},pages:[${pages.join(',')}]}`
   })
-  return `export default [${entries.join(',')}]\nexport const loadSearchData = () => import(${JSON.stringify(SEARCH)})\nexport const loadPendingData = () => import(${JSON.stringify(PENDING)})\n`
+  return `${imports.join('\n')}\nexport default [${entries.join(',')}]\nexport const loadSearchData = () => import(${JSON.stringify(SEARCH)})\nexport const loadPendingData = () => import(${JSON.stringify(PENDING)})\n`
 }
 
 function pendingModule({ pages }) {
