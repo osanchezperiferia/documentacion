@@ -27,6 +27,7 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | JSON | Formato de texto para enviar datos como pares de nombre y valor. Es el formato de lo que recibe y responde la API | [Introducción a la API](/qr-management/api) |
 | Listener | Pieza del código que escucha una cola y procesa cada mensaje que llega | [Procesos asíncronos](/qr-management/procesos) |
 | Llaves | Datos del comercio que guarda un servicio externo de llaves. QR Management le pide el `MerchantID` del comercio y le pide registrar una llave para la cuenta del comercio | [Inscripción del QR (API)](/qr-management/api/inscripcion-qr) |
+| Key Management | Microservicio que inscribe, consulta y cambia llaves de comercios. También guarda términos, trazabilidad y resultados de notificación | [Key Management](/key-management) |
 | Mensaje | Pedido que un sistema deja en una cola para que otro lo procese. Por ejemplo, cada mensaje de la cola de inscripción inicia una inscripción del QR | [Integraciones](/qr-management/arquitectura/integraciones) |
 | merchantId | Identificador que asigna un servicio externo. El de una sucursal lo asigna el servicio de registro de sucursales, y con él se consulta o actualiza. El servicio de llaves también devuelve un `MerchantID` del comercio | [Sucursales](/qr-management/api/sucursales) |
 | Micronaut | Framework de Java con el que está construido QR Management. Le da el servidor HTTP, la configuración y la lectura de las colas | [Visión general](/qr-management/arquitectura) |

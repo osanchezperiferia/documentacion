@@ -1,0 +1,45 @@
+{
+  "info": {
+    "name": "Key Management",
+    "description": "Colección generada desde el commit 9d6dbba8e0ce72dc946ce180bb4722851e5aeef0.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "Llaves",
+      "item": [
+        { "name": "Inscribir llave", "request": { "method": "POST", "header": [{ "key": "idToken", "value": "", "disabled": false }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"documentNumber\": \"1000000001\",\n  \"documentType\": \"CC\",\n  \"key\": \"correo@ejemplo.com\",\n  \"keyType\": \"1\"\n}" }, "url": "{{baseUrl}}/v1/key/enroll", "description": "Inscribe una llave. Ver /key-management/api/llaves/inscribir." } },
+        { "name": "Consultar por identidad", "request": { "method": "POST", "header": [{ "key": "idToken", "value": "", "disabled": false }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"documentNumber\": \"1000000001\",\n  \"documentType\": \"CC\"\n}" }, "url": "{{baseUrl}}/v1/key/identKey", "description": "Consulta una llave por identidad. Ver /key-management/api/llaves/consultar-identidad." } },
+        { "name": "Consultar llave", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"key\": \"correo@ejemplo.com\",\n  \"keyType\": \"1\"\n}" }, "url": "{{baseUrl}}/v1/key", "description": "Consulta una llave. Ver /key-management/api/llaves/consultar." } },
+        { "name": "Actualizar llave", "request": { "method": "PUT", "header": [{ "key": "idToken", "value": "", "disabled": false }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"key\": \"correo@ejemplo.com\",\n  \"keyType\": \"1\",\n  \"newKey\": \"3000000000\",\n  \"newKeyType\": \"2\"\n}" }, "url": "{{baseUrl}}/v1/key/updateKey", "description": "Actualiza una llave. Ver /key-management/api/llaves/actualizar." } },
+        { "name": "Eliminar llave", "request": { "method": "PUT", "header": [{ "key": "idToken", "value": "", "disabled": false }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"key\": \"correo@ejemplo.com\",\n  \"keyType\": \"1\"\n}" }, "url": "{{baseUrl}}/v1/key/deleteKey", "description": "Elimina una llave. Ver /key-management/api/llaves/eliminar." } },
+        { "name": "Bloquear cuenta", "request": { "method": "PUT", "header": [{ "key": "idToken", "value": "", "disabled": false }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"key\": \"correo@ejemplo.com\",\n  \"keyType\": \"1\",\n  \"merchantId\": \"MERCH-001\",\n  \"actionType\": \"BLOCK\"\n}" }, "url": "{{baseUrl}}/v1/key/blockAccount", "description": "Bloquea una cuenta. Ver /key-management/api/llaves/bloquear-cuenta." } },
+        { "name": "Suspender llave", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"key\": \"correo@ejemplo.com\",\n  \"keyType\": \"1\"\n}" }, "url": "{{baseUrl}}/v1/key/suspensionKey", "description": "Suspende una llave. Ver /key-management/api/llaves/suspender." } }
+      ]
+    },
+    {
+      "name": "Sugerencias y notificaciones",
+      "item": [
+        { "name": "Consultar sugerencias", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"bankId\": \"0001\",\n  \"documentType\": \"CC\",\n  \"documentNumber\": \"1000000001\"\n}" }, "url": "{{baseUrl}}/v1/key/suggestionKey", "description": "Consulta sugerencias. Ver /key-management/api/sugerencias/consultar." } },
+        { "name": "Notificar llave", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"bankId\": \"0001\",\n  \"documentType\": \"CC\",\n  \"documentNumber\": \"1000000001\",\n  \"pswd\": \"1234\",\n  \"pswdStatus\": \"201\"\n}" }, "url": "{{baseUrl}}/v1/key/notificationKey", "description": "Notifica una llave. Ver /key-management/api/sugerencias/notificar." } },
+        { "name": "Consultar fallidas", "request": { "method": "GET", "header": [{ "key": "userName", "value": "CC1000000001" }], "url": "{{baseUrl}}/v1/key/save/notification/failed", "description": "Consulta notificaciones fallidas. Ver /key-management/api/sugerencias/consultar-notificaciones-fallidas." } }
+      ]
+    },
+    {
+      "name": "Términos",
+      "item": [
+        { "name": "Guardar términos", "request": { "method": "POST", "header": [{ "key": "documentNumber", "value": "1000000001" }, { "key": "documentType", "value": "CC" }], "url": "{{baseUrl}}/v1/key/terms/save", "description": "Guarda aceptación. Ver /key-management/api/terminos/guardar." } },
+        { "name": "Consultar términos", "request": { "method": "GET", "header": [{ "key": "documentNumber", "value": "1000000001" }, { "key": "documentType", "value": "CC" }], "url": "{{baseUrl}}/v1/key/terms", "description": "Consulta aceptación. Ver /key-management/api/terminos/consultar." } }
+      ]
+    },
+    {
+      "name": "Trazabilidad",
+      "item": [
+        { "name": "Guardar trazabilidad", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"userName\": \"usuario.ejemplo\",\n  \"bankId\": \"0023\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Prueba\"\n}" }, "url": "{{baseUrl}}/v1/key/traceability/save", "description": "Guarda trazabilidad. Ver /key-management/api/trazabilidad/guardar." } }
+      ]
+    }
+  ]
+}

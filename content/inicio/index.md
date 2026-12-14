@@ -32,3 +32,4 @@ En los servicios documentados, los datos van en tres lugares:
 | Microservicio | Qué hace | Ver |
 |---|---|---|
 | QR Management | Gestiona el QR de cobro de los comercios: inscripción, validación del comercio y sus llaves, sucursales, devoluciones y errores de QR | [QR Management](/qr-management) |
+| Key Management | Gestiona operaciones sobre llaves de comercios: inscripción, consulta, actualización, notificación, términos y trazabilidad | [Key Management](/key-management) |
