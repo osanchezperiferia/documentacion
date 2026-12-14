@@ -16,6 +16,7 @@ import { resolveImage } from '../../domain/paths.mjs'
 import { rehypePlugins, remarkPlugins } from '../../domain/markdownTree.mjs'
 import { pageUrl, resolveMarkdownLink, sectionIndex, sectionTrail } from '../../domain/registry'
 import type { Page, PageContent, Project } from '../../domain/types'
+import { PostmanButton } from '../PostmanButton/PostmanButton'
 import styles from './MarkdownPage.module.css'
 
 interface Props {
@@ -172,6 +173,8 @@ export function MarkdownPage({ project, page, content }: Props) {
       <header className={styles.heading}>
         <span className={styles.kicker}>{section ?? project.group}</span>
         <h1 tabIndex={-1}>{page.title}</h1>
+        {/* Solo en la página que el manifest marca con "postman": true (la Introducción de la API). */}
+        {page.postman && project.postman && <PostmanButton className={styles.postman} href={project.postman} projectId={project.id} projectName={project.name} />}
         {page.summary && <p className={styles.summary}>{page.summary}</p>}
         {page.tags.length > 0 && (
           <div className={styles.chips}>

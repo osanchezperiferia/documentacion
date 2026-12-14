@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { Icon } from '../../components/Icon/Icon'
 import { lazyMarkdown } from '../../components/MarkdownPage/lazyMarkdown'
 import { PageLoading } from '../../components/MarkdownPage/PageLoading'
+import { PostmanButton } from '../../components/PostmanButton/PostmanButton'
 import { APP_NAME } from '../../data/constants'
 import { usePageContent } from '../../domain/pageContent'
 import { formatDate, pageUrl, projects, sectionEntry, sectionGroups, sectionPageCount } from '../../domain/registry'
@@ -59,20 +60,7 @@ export function ProjectPage() {
             {facts.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
           </dl>
         )}
-        {project.postman && (
-          <div className={styles.postman}>
-            <a
-              className={styles.downloadButton}
-              href={project.postman}
-              download={`${project.id}.postman_collection.json`}
-              aria-label={`Descargar colección de Postman de ${project.name}`}
-            >
-              <Icon name="download" size={18} />
-              <span>Descargar colección de Postman</span>
-            </a>
-            <p>Para probar la API en Postman. Antes de enviar, cambia la variable baseUrl.</p>
-          </div>
-        )}
+        {project.postman && <PostmanButton href={project.postman} projectId={project.id} projectName={project.name} />}
       </header>
       {index && <div className={styles.intro}><Suspense fallback={<PageLoading />}><MarkdownView project={project} page={index} content={content} /></Suspense></div>}
       {project.sections.length ? (

@@ -30,6 +30,8 @@ export interface Page {
   order?: number
   /** Carpeta del archivo .md; vacía en la raíz. */
   folder: string
+  /** Muestra el botón de la colección de Postman bajo el título (manifest: "postman": true). */
+  postman: boolean
   load: () => Promise<{ default: PageContent }>
 }
 

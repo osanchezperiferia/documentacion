@@ -97,13 +97,15 @@ Todo sistema externo, tabla y cola que aparece en una tabla Elementos de un endp
 
 Corta. Solo lleva reglas generales: no enumera qué endpoints las cumplen, eso está en la Salida de cada endpoint.
 
-- **Grupos de endpoints**: tabla `Grupo | Contenido | Endpoints | Ver`; debajo, el enlace `[Descargar colección de Postman](<id>.postman_collection.json)` y una línea que diga cómo importarla y que hay que cambiar `baseUrl` según el ambiente; después, una línea que enlaza a Procesos asíncronos.
+- **Grupos de endpoints**: tabla `Grupo | Contenido | Endpoints | Ver`; después, una línea que enlaza a Procesos asíncronos.
 - **Cómo responde la API**: las reglas comunes, una línea cada una; tabla `Caso | HTTP | Cuerpo` con los errores del framework y de los manejadores globales, y un solo ejemplo. Las páginas de endpoint remiten aquí y no las repiten.
 - **Autenticación y autorización** y **Trazabilidad**: uno o dos párrafos cortos con lo que hace el código.
 
 ## Colección de Postman (`api/<id>.postman_collection.json`)
 
-Cada servicio tiene su colección de Postman en `api/`, con el id del proyecto en el nombre. Se genera desde el código, no a mano, con estas reglas:
+La colección va en api/<id>.postman_collection.json; el botón aparece solo arriba de la Introducción de la API al marcar "postman": true en el manifest. No pongas el enlace en el texto.
+
+Se genera desde el código, no a mano, con estas reglas:
 
 - **Formato**: Postman Collection v2.1. `info` con el nombre del servicio y una descripción de una línea que dice de qué commit se generó: el `commit` del manifest.
 - **Variables**: una sola variable de colección, `baseUrl`, con `http://localhost:8080` (o el puerto del servicio). Ninguna otra variable, valor real, token ni secreto.

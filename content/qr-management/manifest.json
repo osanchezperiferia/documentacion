@@ -22,7 +22,7 @@
     "arquitectura/desviaciones": { "order": 7 },
     "arquitectura/datos": { "order": 8 },
     "arquitectura/integraciones": { "order": 9 },
-    "api": { "order": 10 },
+    "api": { "order": 10, "postman": true },
     "api/sucursales": { "order": 11 },
     "api/sucursales/registrar": { "order": 12 },
     "api/sucursales/consultar": { "order": 13 },

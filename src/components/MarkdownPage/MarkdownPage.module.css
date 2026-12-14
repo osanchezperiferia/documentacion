@@ -48,6 +48,10 @@
   outline: none;
 }
 
+.postman {
+  margin: 0 0 18px;
+}
+
 .heading .summary {
   margin: 0 0 18px;
   color: var(--color-text-muted);

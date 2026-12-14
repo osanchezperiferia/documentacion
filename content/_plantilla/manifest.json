@@ -36,7 +36,8 @@
       "order": 9
     },
     "api": {
-      "order": 10
+      "order": 10,
+      "postman": true
     },
     "api/grupo-ejemplo": {
       "order": 11

@@ -40,7 +40,7 @@ export function postmanCollection(id, files) {
  * @property {string} [commit] ficha del proyecto: commit documentado
  * @property {string} [updated] ficha del proyecto: fecha AAAA-MM-DD de la última revisión
  * @property {string} [status] ficha del proyecto: estado de la documentación
- * @property {Record<string, { order?: number, hidden?: boolean }>} [pages]
+ * @property {Record<string, { order?: number, hidden?: boolean, postman?: boolean }>} [pages] postman: la página muestra arriba el botón de la colección de Postman
  * @property {Record<string, { title: string }>} [sections] rótulo por carpeta; "" es la raíz
  */
 
@@ -57,6 +57,7 @@ export function postmanCollection(id, files) {
  * @property {() => import('./markdownTree.mjs').Analysis} analyze analiza el Markdown la primera vez que se pide
  * @property {{ href: string, path: string }[]} attachments enlaces a archivos del proyecto
  * @property {boolean} hidden
+ * @property {boolean} postman muestra arriba el botón de la colección de Postman (manifest pages.<ruta>.postman)
  */
 
 /**
@@ -206,6 +207,7 @@ function readPage(file, source, text, manifest) {
     analyze,
     attachments: [],
     hidden: options?.hidden ?? false,
+    postman: options?.postman ?? false,
   }
 }
 
@@ -278,8 +280,8 @@ export function readProject(folder, input, files) {
   if (reserved) contentError(`content/${folder}/${reserved.source}`, `ruta reservada (${PRINT_PATH})`, 'el visor usa esa dirección para la vista de impresión (PDF): renombra el archivo o la carpeta')
   for (const [path, options] of Object.entries(manifest.pages ?? {})) {
     if (!paths.has(path)) contentError(manifestFile, `página inexistente (${path})`, 'crea el archivo .md o quita la entrada de pages')
-    if (!isObject(options) || (options.order !== undefined && (typeof options.order !== 'number' || !Number.isFinite(options.order))) || (options.hidden !== undefined && typeof options.hidden !== 'boolean')) {
-      contentError(manifestFile, `configuración inválida de página (${path})`, 'usa order numérico y hidden booleano')
+    if (!isObject(options) || (options.order !== undefined && (typeof options.order !== 'number' || !Number.isFinite(options.order))) || (options.hidden !== undefined && typeof options.hidden !== 'boolean') || (options.postman !== undefined && typeof options.postman !== 'boolean')) {
+      contentError(manifestFile, `configuración inválida de página (${path})`, 'usa order numérico, y hidden y postman booleanos')
     }
   }
   const pages = files.map((file) => readPage(`content/${folder}/${file.source}`, file.source, file.text, manifest))

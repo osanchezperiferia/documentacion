@@ -132,3 +132,12 @@ test('ofrece la colección de Postman solo si el proyecto la tiene', () => {
     fs.rmSync(sin, { recursive: true, force: true })
   }
 })
+
+test('marca con postman la página que lo pide en el manifest', () => {
+  const { pages } = demo({ 'index.md': '# Inicio', 'api/index.md': '# API' }, { pages: { api: { postman: true } } })
+  assert.deepEqual(pages.map((page) => [page.path, page.postman]), [['', false], ['api', true]])
+})
+
+test('rechaza postman que no es booleano', () => {
+  assert.throws(() => demo({ 'index.md': '# Inicio', 'api/index.md': '# API' }, { pages: { api: { postman: 'sí' } } }), /hidden y postman booleanos/)
+})

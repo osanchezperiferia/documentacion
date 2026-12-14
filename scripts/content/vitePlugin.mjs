@@ -69,8 +69,8 @@ function indexModule({ projects }) {
       postman = `postman${imports.length}`
       imports.push(`import ${postman} from ${JSON.stringify(`${project.postman}?url`)}`)
     }
-    const pages = project.pages.map(({ path: pagePath, source, folder, title, summary, tags, order, number }) => {
-      const data = { path: pagePath, source, folder, title, summary, tags, order }
+    const pages = project.pages.map(({ path: pagePath, source, folder, title, summary, tags, order, postman, number }) => {
+      const data = { path: pagePath, source, folder, title, summary, tags, order, postman }
       return `{...${JSON.stringify(data)},load:()=>import(${JSON.stringify(PAGE + number)})}`
     })
     return `{...${JSON.stringify({ ...project, pages: undefined, postman: undefined })},postman:${postman},pages:[${pages.join(',')}]}`
