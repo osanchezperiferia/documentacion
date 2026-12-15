@@ -33,7 +33,7 @@ Lo que hace el servicio al leer colas de SQS no pasa por la API: está en [Proce
 
 Estas reglas valen para todos los endpoints, y sus páginas no las repiten. La Salida de cada endpoint dice qué casos le aplican.
 
-- **Errores con `ErrorCode`:** casi todos los errores responden un JSON con `statusCode`, `message` y, solo en los bloqueos, `timeRemaining`. [ErrorCode.java · 20-27](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/exception/ErrorCode.java#L20-L27)
+- **Errores con `ErrorCode`:** casi todos los errores responden un JSON con `statusCode`, `message` y, solo en los bloqueos, `timeRemaining`. [ErrorCode.java · 19-26](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/exception/ErrorCode.java#L19-L26)
 - **Error interno:** HTTP 500 con el mensaje de la excepción como texto plano, no como JSON. [GeneralExceptionHandler.java · 22-27](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/exception/GeneralExceptionHandler.java#L22-L27)
 - **Campos nulos:** no aparecen en las respuestas. Es lo que hace Micronaut 3 por defecto, y el repositorio no lo cambia.
 - **Sin cuerpo:** los endpoints que el controlador declara `void` responden HTTP 200 sin cuerpo.

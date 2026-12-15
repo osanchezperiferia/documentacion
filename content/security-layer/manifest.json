@@ -6,6 +6,7 @@
   "order": 3,
   "repo": "https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer",
   "version": "1.0.80",
+  "icon": "code",
   "badge": "SL",
   "tags": ["Java", "Micronaut", "SQS"],
   "branch": "develop",

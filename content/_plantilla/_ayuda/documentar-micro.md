@@ -50,7 +50,15 @@ Omite un subtítulo solo si el código no tiene nada para él; nunca lo dejes va
 Además:
 - manifest.json con el commit completo, el badge y "postman": true en la página api.
 - Colección de Postman generada desde el código en api/<id>.postman_collection.json (v2.1, variable baseUrl).
+- La colección de Postman incluye GET /health si el servicio lo expone.
 - En content/inicio: agrega el servicio a la tabla "Microservicios documentados" y agrega al glosario solo los términos nuevos.
+
+Calidad obligatoria (igual que qr-management):
+- Nivel de detalle de qr-management: explicación inicial, todos los casos de error del código, flujos con cada decisión y cada error, y cada llamada externa completa.
+- Ejemplos JSON con sangría de 2 espacios.
+- Tablas con un campo por fila, su tipo y si es obligatorio.
+- correr-en-local con "### Desde IntelliJ IDEA" y el procedimiento de librerías de qr-management.
+- No inventes datos: cada campo, cabecera, código HTTP, propiedad y URL sale de una línea del código que enlazas como evidencia.
 
 ## Fase 3. Verificación y cierre
 Comprueba los 7 puntos:

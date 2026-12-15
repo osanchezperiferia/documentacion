@@ -939,6 +939,23 @@
           }
         }
       ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management) y lo activa application.yml.\n\nPágina en el visor: /security-layer/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
     }
   ],
   "variable": [

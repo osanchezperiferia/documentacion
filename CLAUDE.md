@@ -66,7 +66,8 @@ test/   pruebas de dominio con node:test
 - Se usa el comando /documentar-micro <nombre-del-repo>; su copia versionada está en content/_plantilla/_ayuda/documentar-micro.md
 - El mismo comando existe para OpenCode en .opencode/commands/documentar-micro.md (sin argument-hint y con agent: build).
 - Revisar y corregir: /revisar-micro <id>, solo en Claude. Claude tiene la última palabra sobre lo que genere otra herramienta. Su copia versionada está en content/_plantilla/_ayuda/revisar-micro.md.
-- La copia de OpenCode de documentar-micro tiene además las reglas de calidad de la Fase 2; la de Claude no se cambió.
+- Las copias de Claude y de OpenCode de documentar-micro tienen las mismas reglas, incluida la calidad obligatoria de la Fase 2.
+- Revisión final de todo el visor: /revisar-visor (en Claude diagnostica y corrige; en OpenCode solo diagnostica).
 
 ## Reglas de trabajo
 - Cambios pequeños y solo lo pedido en cada tarea. No agregar dependencias sin pedir permiso (permitidas: react-router, react-markdown, remark-gfm, rehype-slug, github-slugger, @fontsource-variable/jetbrains-mono, mermaid).

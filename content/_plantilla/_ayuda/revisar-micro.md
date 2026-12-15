@@ -21,7 +21,8 @@ Referencias:
    - manifest con commit, badge, group, order y "postman": true en api;
    - cada endpoint y proceso con Entrada, Salida, Cómo funciona (Secuencia con autonumber + Paso a paso del diagrama, Flujo y una subsección por cada llamada, cola o publicación) y Elementos;
    - etiquetas "Entrada · lo que recibe", "Salida · lo que responde" y "Estructura · lo que envía";
-   - la colección de Postman tiene exactamente los endpoints del código.
+   - la colección de Postman tiene exactamente los endpoints del código;
+   - Postman incluye GET /health si el servicio lo expone.
 5. Reglas: términos de despliegue = 0 (salvo la línea de application-k8s.yml); oraciones de más de 40 palabras = 0; sin encabezados vacíos ni "No aplica"; cada Por validar es del propio servicio y el código no lo resuelve; versiones tomadas de build.gradle o pom.xml; tablas sin celdas vacías y con el mismo número de columnas que su encabezado.
 6. Inicio: el servicio está en la tabla "Microservicios documentados" y el glosario solo tiene términos nuevos y correctos.
 7. Calidad frente a qr-management:
@@ -42,8 +43,8 @@ Luego DETENTE y espera a que escriba "corrige".
 0. Punto de regreso: si en visor hay cambios sin commit de este servicio, haz primero un commit "Generado: $ARGUMENTS (antes de la revisión)" con esos archivos tal como están. Anota su hash.
 1. Corrige todos los hallazgos. Si un dato no sale del código, no lo inventes: quítalo o, si es del propio servicio, conviértelo en Por validar.
 2. Repite la Fase 1 completa sobre el resultado: el reporte debe quedar sin hallazgos altos ni medios.
-3. Corre npm test y el build; los dos deben pasar. Regenera los PDF: npm run pdf:solo -- $ARGUMENTS y el de inicio.
-4. Si usas scripts o reemplazos que cambian varios archivos a la vez, revisa el git diff de cada archivo antes de seguir.
-5. Compara el resultado contra el commit del punto 0. Reporta cada página que perdió más del 10 % de sus palabras o alguna fila de tabla, y justifícalo con un hallazgo. Si no hay hallazgo que lo justifique, es un daño: restáuralo desde ese commit.
+3. Si usas scripts o reemplazos que cambian varios archivos a la vez, revisa el git diff de cada archivo antes de seguir.
+4. Compara el resultado contra el commit del punto 0. Reporta cada página que perdió más del 10 % de sus palabras o alguna fila de tabla, y justifícalo con un hallazgo. Si no hay hallazgo que lo justifique, es un daño: restáuralo desde ese commit.
+5. Corre npm test y el build; los dos deben pasar. Regenera los PDF: npm run pdf:solo -- $ARGUMENTS y el de inicio.
 6. Commit: "Revisión de $ARGUMENTS con Claude".
 7. Entrégame una tabla con los 7 puntos de cierre (✅/❌ y la prueba), la lista de lo corregido, la lista de Por validar, el hash del commit del punto 0 y la lista de páginas que perdieron contenido, con su justificación.

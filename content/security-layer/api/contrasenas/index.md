@@ -24,7 +24,7 @@ Los tres están bajo `/v1/security-layer/pass`.
 
 ## Dónde se guarda
 
-Fichas en el diccionario de datos: [Usuarios de Cognito](../../arquitectura/datos.md#usuarios-de-cognito), [Tabla de intentos de cambio de contraseña](../../arquitectura/datos.md#tabla-de-intentos-de-cambio-de-contraseña), [Tabla de tiempo del código de recuperación](../../arquitectura/datos.md#tabla-de-tiempo-del-código-de-recuperación), [Tabla de acceso](../../arquitectura/datos.md#tabla-de-acceso), [Tabla de intentos de inicio de sesión](../../arquitectura/datos.md#tabla-de-intentos-de-inicio-de-sesión), [Tabla de contraseñas prohibidas](../../arquitectura/datos.md#tabla-de-contraseñas-prohibidas) y [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario).
+Fichas en el diccionario de datos: [Usuarios de Cognito](../../arquitectura/datos.md#usuarios-de-cognito), [Tabla de intentos de cambio de contraseña](../../arquitectura/datos.md#tabla-de-intentos-de-cambio-de-contraseña) y [Tabla de tiempo del código de recuperación](../../arquitectura/datos.md#tabla-de-tiempo-del-código-de-recuperación). También: [Tabla de acceso](../../arquitectura/datos.md#tabla-de-acceso), [Tabla de intentos de inicio de sesión](../../arquitectura/datos.md#tabla-de-intentos-de-inicio-de-sesión), [Tabla de contraseñas prohibidas](../../arquitectura/datos.md#tabla-de-contraseñas-prohibidas) y [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario).
 
 | Elemento | Qué es | Evidencia |
 |---|---|---|
