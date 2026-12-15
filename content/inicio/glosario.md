@@ -38,4 +38,5 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Redis | Almacén de datos en memoria, rápido de consultar. QR Management lo usa para la caché de usuarios, la de comercios y el bloqueo por intentos | [Datos](/qr-management/arquitectura/datos) |
 | S3 | Servicio de AWS para guardar archivos. Key Management lee de él el certificado con el que llama a los bancos | [Integraciones](/key-management/arquitectura/integraciones) |
 | Sucursal | Sede de un comercio, con nombre, dirección, ciudad, cuenta bancaria y administrador propios | [Sucursales](/qr-management/api/sucursales) |
+| Tarjeta de exhibición | Documento PDF de un comercio para el que QR Management MSC crea URL temporales de carga o consulta | [Tarjeta de exhibición](/qr-management-msc/api/tarjeta-exhibicion) |
 | Usuario Aval | Persona que se busca por su banco y su documento en un servicio de ATH | [Usuario Aval](/qr-management/api/usuario-aval) |

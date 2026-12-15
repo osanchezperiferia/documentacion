@@ -1,0 +1,118 @@
+{
+  "info": {
+    "name": "QR Management MSC",
+    "description": "Colección generada desde el commit 15bfdbc53ebeac99732ba3df800b73ad76ebcd63.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Generación de QR",
+      "item": [
+        {
+          "name": "Consultar estado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "idcommerce",
+                "value": "COM-001"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/qr/qrcode",
+            "description": "Consulta la última traza. Ver /qr-management-msc/api/generacion-qr/consultar-estado."
+          }
+        },
+        {
+          "name": "Generar QR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"LLAVE-PRUEBA\",\n  \"keyType\": \"5\",\n  \"bankId\": \"0097\",\n  \"userAgent\": \"Cliente de prueba\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"merchantId\": \"MERCH-001\"\n}"
+            },
+            "url": "{{baseUrl}}/v1/qr/qrcode/create",
+            "description": "Genera un QR. Ver /qr-management-msc/api/generacion-qr/generar."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tarjeta de exhibición",
+      "item": [
+        {
+          "name": "Crear URL de carga",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<token cifrado>"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/qr/tentcard",
+            "description": "Crea URL PUT. Ver /qr-management-msc/api/tarjeta-exhibicion/crear-url-de-carga."
+          }
+        },
+        {
+          "name": "Crear URL de consulta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<token cifrado>"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/qr/tentcard",
+            "description": "Crea URL GET. Ver /qr-management-msc/api/tarjeta-exhibicion/crear-url-de-consulta."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comprobantes de reversión",
+      "item": [
+        {
+          "name": "Crear URL de carga",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<token cifrado>"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/qr/receipts/revtx",
+            "description": "Crea URL PUT. Ver /qr-management-msc/api/comprobantes-reversion/crear-url-de-carga."
+          }
+        },
+        {
+          "name": "Crear URL de consulta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<token cifrado>"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/qr/receipts/revtx",
+            "description": "Crea URL GET. Ver /qr-management-msc/api/comprobantes-reversion/crear-url-de-consulta."
+          }
+        }
+      ]
+    }
+  ]
+}
