@@ -17,7 +17,7 @@ Cada repo es un proyecto independiente del catálogo. Contenido en content/<id>/
 - Portada del catálogo: recuadro de bienvenida navy en los dos temas (tokens --hero-*), como el del frontend, sin botones ni "Continuar leyendo": kicker "Documentación técnica", h1 "Backend del portal de comercios" con la última palabra en azul de marca, cuatro puntos de color y un texto fijo sobre la rama develop. La nota de cómo agregar un proyecto solo aparece en desarrollo (import.meta.env.DEV). Las tarjetas, en dos columnas (una en móvil) y del alto de su contenido: distintivo, nombre, "<N> páginas · <rama> <commit corto> (<updated>)" y descripción, sin etiquetas ni versión (van en la ficha). Los subtítulos de grupo están en GROUP_SUBTITLES (src/data/constants.ts), y su orden es el de los grupos en el catálogo y en el menú (sortByGroup en registry.ts): primero "General" (el proyecto content/inicio/: qué es el backend, cómo leer y glosario) y después "Microservicios".
 - Colección de Postman: components/PostmanButton ("Descargar colección de Postman", mismo estilo que "Descargar PDF", con la línea "En Postman elige Import y selecciona el archivo. Antes de enviar, cambia la variable baseUrl."); descarga content/<id>/api/<id>.postman_collection.json y solo aparece si existe (postmanCollection en contentRules.mjs; vitePlugin.mjs pasa su URL en el campo postman del proyecto). Va junto a la ficha en el inicio del proyecto y bajo el h1 de la página que el manifest marca con "postman": true (la Introducción de la API); no en el PDF ni como enlace en el Markdown.
 - Inicio del proyecto: Su index.md no lleva tabla de secciones; "Contenido" las genera en dos columnas, con el número de la sección en un círculo, el título, hasta 3 líneas del summary de su index.md (o de su primera página), el número de páginas y "Ver".
-- Validación en build: ids únicos y = carpeta, archivos existentes, enlaces entre .md sin romper; error claro.
+- Validación en build: ids únicos y = carpeta, archivos existentes, enlaces entre .md sin romper; tablas Markdown de todo content/ (carpetas _ incluidas, sin bloques de código) sin filas con la primera celda vacía ni con un número de celdas distinto al del encabezado (scripts/markdownTables.mjs); error claro.
 - Markdown: react-markdown + remark-gfm + rehype-slug. Un solo h1 por página. Los bloques `mermaid` se dibujan como diagrama.
 - Diagramas: MarkdownPage/MermaidBlock carga components/MermaidDiagram solo si la página tiene un bloque `mermaid`, y este importa mermaid (securityLevel "strict", tema según el del visor). Mermaid no puede entrar en el bundle principal. La sintaxis no se valida en el build.
 - Contenido: lo prepara en el build un plugin de Vite propio (scripts/content/vitePlugin.mjs). La carga inicial solo lleva proyectos y datos de página, sin texto; cada página (Markdown, encabezados, imágenes y adjuntos) se descarga al visitarla. Las carpetas _ y las páginas ocultas no se publican.
@@ -46,7 +46,7 @@ src/
 ├── theme/ThemeContext.ts · ThemeProvider.tsx
 └── styles/global.css (tokens) · fonts.css (@font-face) · shared.module.css (piezas repetidas)
 scripts/
-├── validate-content.mjs · themeColor.mjs · pdf.mjs · pdfProjects.mjs · pdfStatus.mjs
+├── validate-content.mjs · markdownTables.mjs · themeColor.mjs · pdf.mjs · pdfProjects.mjs · pdfStatus.mjs
 └── content/loadContent.mjs · vitePlugin.mjs · imageSize.mjs
 test/   pruebas de dominio con node:test
 ```

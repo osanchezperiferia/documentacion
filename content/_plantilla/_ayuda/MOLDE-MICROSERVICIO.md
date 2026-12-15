@@ -192,14 +192,16 @@ Qué lee el servicio al arrancar, de dónde sale cada parámetro y qué no hace 
 
 Un aviso Por validar solo va si cumple las tres condiciones: es sobre el servicio mismo; afecta cómo se entiende, se usa o se corre, y el código no lo resuelve. Si el código lo resuelve, se escribe el dato con su evidencia en lugar del aviso.
 
-| Sí es Por validar | No es Por validar |
+| Caso | ¿Va un Por validar? |
 |---|---|
-| Que un índice de DynamoDB proyecte los atributos que la consulta lee: el código no declara la proyección y, si falta, la consulta devuelve datos vacíos | Quién llama a un endpoint o quién deja los mensajes en la cola: es fuera de alcance |
-| Cómo se llega a la caché desde un equipo local: hace falta para correr el servicio y no está en el repositorio | Quién lee la cola de notificaciones o quién envía el correo: el servicio solo deja el mensaje |
-| | Qué significan los códigos de un servicio externo o qué valores acepta: es del otro sistema |
-| | Qué fila devuelve una consulta con empate, o si algún camino escribe un estado: se lee en el código y se escribe el dato |
-| | El nombre real de un servicio externo, el equipo dueño o el historial de un archivo |
-| | El valor de una propiedad en un ambiente: va la regla (lo que no está en el repositorio sale de Parameter Store), no un aviso |
+| Que un índice de DynamoDB proyecte los atributos que la consulta lee: el código no declara la proyección y, si falta, la consulta devuelve datos vacíos | Sí |
+| Cómo se llega a la caché desde un equipo local: hace falta para correr el servicio y no está en el repositorio | Sí |
+| Quién llama a un endpoint o quién deja los mensajes en la cola: es fuera de alcance | No |
+| Quién lee la cola de notificaciones o quién envía el correo: el servicio solo deja el mensaje | No |
+| Qué significan los códigos de un servicio externo o qué valores acepta: es del otro sistema | No |
+| Qué fila devuelve una consulta con empate, o si algún camino escribe un estado: se lee en el código y se escribe el dato | No |
+| El nombre real de un servicio externo, el equipo dueño o el historial de un archivo | No |
+| El valor de una propiedad en un ambiente: va la regla (lo que no está en el repositorio sale de Parameter Store), no un aviso | No |
 
 ## Qué no va en la documentación
 

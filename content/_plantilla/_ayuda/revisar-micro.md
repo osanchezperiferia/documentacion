@@ -22,7 +22,7 @@ Referencias:
    - cada endpoint y proceso con Entrada, Salida, Cómo funciona (Secuencia con autonumber + Paso a paso del diagrama, Flujo y una subsección por cada llamada, cola o publicación) y Elementos;
    - etiquetas "Entrada · lo que recibe", "Salida · lo que responde" y "Estructura · lo que envía";
    - la colección de Postman tiene exactamente los endpoints del código.
-5. Reglas: términos de despliegue = 0 (salvo la línea de application-k8s.yml); oraciones de más de 40 palabras = 0; sin encabezados vacíos ni "No aplica"; cada Por validar es del propio servicio y el código no lo resuelve; versiones tomadas de build.gradle o pom.xml.
+5. Reglas: términos de despliegue = 0 (salvo la línea de application-k8s.yml); oraciones de más de 40 palabras = 0; sin encabezados vacíos ni "No aplica"; cada Por validar es del propio servicio y el código no lo resuelve; versiones tomadas de build.gradle o pom.xml; tablas sin celdas vacías y con el mismo número de columnas que su encabezado.
 6. Inicio: el servicio está en la tabla "Microservicios documentados" y el glosario solo tiene términos nuevos y correctos.
 7. Calidad frente a qr-management:
    - Profundidad: compara las palabras promedio por página de endpoint y de proceso con las de qr-management y repórtalo. Cada página debe tener explicación inicial, todos los casos de error del código en Respuestas, flujos con cada decisión y cada error (no flujos lineales) y cada llamada externa completa (método, propiedad + path, cabeceras una por fila, body y qué lee de la respuesta).
