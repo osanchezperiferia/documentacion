@@ -26,7 +26,7 @@ Los cinco están bajo `/v1/qr/branch-office`.
 
 ## Dónde se guarda
 
-Cada sucursal es una fila de una tabla de DynamoDB. La consulta, el listado y las actualizaciones solo leen y escriben esa tabla; no llaman al servicio de registro.
+Cada sucursal es una fila de una tabla de DynamoDB. La consulta, el listado y las actualizaciones solo leen y escriben esa tabla; no llaman al servicio de registro. Ficha en el diccionario de datos: [Tabla de sucursales](../../arquitectura/datos.md#tabla-de-sucursales).
 
 | Elemento | Qué es | Evidencia |
 |---|---|---|

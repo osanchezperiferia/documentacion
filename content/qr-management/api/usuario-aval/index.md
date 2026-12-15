@@ -20,4 +20,4 @@ El banco va en la cabecera `companyId`, que el código describe como código del
 
 ## Dónde se guarda
 
-En Redis, un contador de consultas fallidas y una marca de bloqueo por documento, que vencen en una hora. Ver [Bloqueo por intentos](consultar-usuario.md#bloqueo-por-intentos).
+En Redis, un contador de consultas fallidas y una marca de bloqueo por documento, que vencen en una hora. Ver [Bloqueo por intentos](consultar-usuario.md#bloqueo-por-intentos). Ficha en el diccionario de datos: [Bloqueo por intentos](../../arquitectura/datos.md#bloqueo-por-intentos).

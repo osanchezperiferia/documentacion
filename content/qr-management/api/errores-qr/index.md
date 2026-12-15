@@ -25,7 +25,7 @@ Son independientes: el correo no lee ni escribe la tabla, y guardar el error no 
 
 ## Dónde se guarda
 
-Solo [Registrar error de QR](registrar-error.md) guarda algo: una fila por error en una tabla de DynamoDB. [QrErrorRepositoryDynamodb.java · 31-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/QrErrorRepositoryDynamodb.java#L31-L36)
+Solo [Registrar error de QR](registrar-error.md) guarda algo: una fila por error en una tabla de DynamoDB. [QrErrorRepositoryDynamodb.java · 31-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/repository/QrErrorRepositoryDynamodb.java#L31-L36) Ficha en el diccionario de datos: [Tabla de soporte](../../arquitectura/datos.md#tabla-de-soporte).
 
 | Elemento | Qué es | Evidencia |
 |---|---|---|
