@@ -1,5 +1,5 @@
 // Exporta los diagramas Mermaid de cada proyecto tal como se dibujan en pantalla (tema claro del portal),
-// en exportes/diagramas/<proyecto>/, con la numeración y el orden del PDF (scripts/diagramPaths.mjs):
+// en exportes/diagramas/<id>/, con numeración propia y continua en el orden del menú (scripts/diagramPaths.mjs):
 //   npm run diagramas                    -> todos los proyectos de content/ con diagramas
 //   npm run diagramas -- qr-management   -> solo los indicados
 // Usa el visor ya compilado (dist/) y el mismo Chrome sin ventana que npm run pdf (headlessChrome.mjs).
@@ -9,7 +9,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadContent } from './content/loadContent.mjs'
 import { publishPages } from '../src/domain/contentRules.mjs'
-import { diagramName, pageFolders, safeName } from './diagramPaths.mjs'
+import { diagramName, pageFolders } from './diagramPaths.mjs'
 import { findBrowser, launchBrowser, pause, serveDist } from './headlessChrome.mjs'
 import { pdfProjects } from './pdfProjects.mjs'
 
@@ -20,6 +20,8 @@ const output = path.join(root, 'exportes', 'diagramas')
 /** Lo que puede tardar una página en descargarse y dibujar sus diagramas. */
 const TIMEOUT = 60_000
 const SCALE = 2
+/** Dirección del visor para los enlaces de indice.html; por defecto, npm run preview. */
+const VISOR_URL = (process.env.VISOR_URL ?? 'http://localhost:4173').replace(/\/+$/, '')
 
 function fail(message) {
   console.error(message)
@@ -125,7 +127,8 @@ async function extractDiagrams() {
     for (const [name, value] of [['x', view.x], ['y', view.y], ['width', width], ['height', height], ['fill', '#ffffff']]) background.setAttribute(name, String(value))
     copy.insertBefore(background, copy.firstChild)
     copy.insertBefore(style, copy.firstChild)
-    result.push({ heading: heading?.textContent?.trim() ?? '', width, height, svg: new XMLSerializer().serializeToString(copy) })
+    const accTitle = svg.getAttribute('aria-label')?.replace(/^Diagrama:?\s*/, '').trim() ?? ''
+    result.push({ heading: heading?.textContent?.trim() ?? '', accTitle, width, height, svg: new XMLSerializer().serializeToString(copy) })
   }
   const errors = [...main.querySelectorAll('[role="alert"]')].map((item) => item.textContent?.trim() ?? '')
   return { title: main.querySelector('h1')?.textContent?.trim() ?? '', diagrams: result, errors }
@@ -178,37 +181,55 @@ async function toPng(sessionId, diagram) {
 const html = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const href = (parts) => parts.map(encodeURIComponent).join('/')
 
-/** índice.html: secciones, páginas y diagramas con enlace al SVG y vista previa. */
+/**
+ * indice.html: secciones, grupos y páginas con sus títulos reales, la carpeta de cada página, el enlace a la página
+ * del visor de donde sale y cada diagrama con su vista previa y sus enlaces al SVG y al PNG.
+ */
 function writeIndex(folder, name, entries) {
   const sections = []
   for (const entry of entries) {
-    const [section, ...rest] = entry.folders
-    let group = sections.at(-1)
-    if (group?.name !== section) sections.push(group = { name: section, pages: [] })
-    group.pages.push({ ...entry, label: rest.length ? rest.join(' / ') : section })
+    let section = sections.at(-1)
+    if (section?.folder !== entry.folders[0]) sections.push(section = { folder: entry.folders[0], title: entry.titles[0], pages: [] })
+    section.pages.push(entry)
   }
-  const body = sections.map(({ name: section, pages }) => `<section>\n<h2>${html(section)}</h2>\n${pages.map((page) => `<h3>${html(page.label)}</h3>\n<ul>\n${page.files.map((file) => {
-    const svg = href([...page.folders, `${file.name}.svg`])
-    const png = href([...page.folders, `${file.name}.png`])
-    return `<li><a href="${svg}"><img src="${svg}" alt="${html(`${page.title}: ${file.heading || 'diagrama'}`)}" loading="lazy"></a><span><a href="${svg}">${html(file.name)}.svg</a> · <a href="${png}">PNG</a></span></li>`
-  }).join('\n')}\n</ul>`).join('\n')}\n</section>`).join('\n')
+  const body = sections.map((section) => {
+    const pages = section.pages.map((page) => {
+      const label = page.titles.slice(1).join(' › ') || page.title
+      const files = page.files.map((file) => {
+        const svg = href([...page.folders, `${file.name}.svg`])
+        const png = href([...page.folders, `${file.name}.png`])
+        return `<li><a href="${svg}"><img src="${svg}" alt="${html(file.title)}" loading="lazy"></a><strong>${html(file.title)}</strong><span><a href="${svg}">${html(file.name)}.svg</a> · <a href="${png}">PNG</a></span></li>`
+      }).join('\n')
+      return `<h3>${page.number ? `<span class="n">${html(page.number)}</span> ` : ''}${html(label)}</h3>
+<p class="meta"><code>${html(page.folders.join('/'))}/</code> · <a href="${html(page.url)}">Ver en el visor</a></p>
+<ul>
+${files}
+</ul>`
+    }).join('\n')
+    return `<section>
+<h2>${html(section.title)}</h2>
+<p class="meta"><code>${html(section.folder)}/</code></p>
+${pages}
+</section>`
+  }).join('\n')
   const total = entries.reduce((sum, entry) => sum + entry.files.length, 0)
-  fs.writeFileSync(path.join(folder, 'índice.html'), `<!DOCTYPE html>
+  fs.writeFileSync(path.join(folder, 'indice.html'), `<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <title>${html(name)} · diagramas</title>
 <style>
 body{margin:32px auto;max-width:1100px;padding:0 24px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#0f172a;background:#f7f7fc}
-h1{margin-bottom:4px}h2{margin-top:40px;border-bottom:2px solid #0b7dbb;padding-bottom:4px}h3{margin:24px 0 8px;font-size:16px}
+h1{margin-bottom:4px}h2{margin:40px 0 0;border-bottom:2px solid #0b7dbb;padding-bottom:4px}h3{margin:24px 0 2px;font-size:16px}
+.n{color:#0a6597}.meta{margin:4px 0 10px;color:#475569;font-size:13px}code{font-size:12px}
 ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:0;padding:0;list-style:none}
-li{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff}
+li{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;font-size:13px}
 li img{width:100%;height:160px;object-fit:contain}a{color:#0a6597}
 </style>
 </head>
 <body>
 <h1>${html(name)}</h1>
-<p>${total} diagramas en el orden y con la numeración del PDF.</p>
+<p>${total} diagramas. Los enlaces "Ver en el visor" apuntan a ${html(VISOR_URL)} (variable VISOR_URL).</p>
 ${body}
 </body>
 </html>
@@ -217,9 +238,10 @@ ${body}
 
 async function exportProject(id) {
   const { project, directory } = projects.get(id)
-  const pages = pageFolders(project).map((entry) => ({ ...entry, expected: mermaidBlocks(fs.readFileSync(path.join(directory, entry.page.source), 'utf8')) }))
+  const counts = new Map(project.pages.map((page) => [page, mermaidBlocks(fs.readFileSync(path.join(directory, page.source), 'utf8'))]))
+  const pages = pageFolders(project, (page) => counts.get(page) ?? 0).map((entry) => ({ ...entry, expected: counts.get(entry.page) ?? 0 }))
   const expected = pages.reduce((sum, entry) => sum + entry.expected, 0)
-  const folder = path.join(output, safeName(project.name, id))
+  const folder = path.join(output, id)
   fs.rmSync(folder, { recursive: true, force: true })
   if (!expected) return { id, expected, svg: 0, png: 0, problems: [] }
 
@@ -230,9 +252,9 @@ async function exportProject(id) {
   let svgCount = 0
   let pngCount = 0
   try {
-    for (const entry of pages.filter((item) => item.expected)) {
-      const url = `${origin}/${id}${entry.page.path ? `/${entry.page.path}` : ''}`
-      await send('Page.navigate', { url }, viewer.sessionId)
+    for (const entry of pages) {
+      const pagePath = `/${id}${entry.page.path ? `/${entry.page.path}` : ''}`
+      await send('Page.navigate', { url: `${origin}${pagePath}` }, viewer.sessionId)
       const limit = Date.now() + TIMEOUT
       while (!(await evaluate(viewer.sessionId, call(pageReady, entry.expected)).catch(() => false))) {
         if (Date.now() > limit) break
@@ -247,14 +269,14 @@ async function exportProject(id) {
       fs.mkdirSync(target, { recursive: true })
       const files = []
       for (const [index, diagram] of diagrams.entries()) {
-        const name = diagramName(index + 1, diagram.heading || entry.page.title)
+        const name = diagramName(index + 1, { heading: diagram.heading, accTitle: diagram.accTitle, page: entry.page })
         fs.writeFileSync(path.join(target, `${name}.svg`), `<?xml version="1.0" encoding="UTF-8"?>\n${diagram.svg}\n`)
         svgCount++
         fs.writeFileSync(path.join(target, `${name}.png`), await toPng(render.sessionId, diagram))
         pngCount++
-        files.push({ name, heading: diagram.heading })
+        files.push({ name, title: diagram.accTitle || diagram.heading || entry.page.title })
       }
-      entries.push({ folders: entry.folders, title: entry.page.title, files })
+      entries.push({ folders: entry.folders, titles: entry.titles, number: entry.number, title: entry.page.title, url: `${VISOR_URL}${pagePath}`, files })
     }
   } finally {
     for (const tab of [viewer, render]) await send('Target.closeTarget', { targetId: tab.targetId }).catch(() => {})

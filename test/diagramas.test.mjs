@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { publishPages } from '../src/domain/contentRules.mjs'
-import { diagramName, folderNumber, HOME_FOLDER, pageFolders, safeName } from '../scripts/diagramPaths.mjs'
+import { diagramName, entryName, pageFolders, slug } from '../scripts/diagramPaths.mjs'
 import { demo } from './proyecto.mjs'
 
 function publish(files, extra) {
@@ -9,51 +9,76 @@ function publish(files, extra) {
   return { id: manifest.id, name: manifest.name, ...publishPages(pages, manifest.sections) }
 }
 
-const ALLOWED = /^[\p{L}0-9 ._-]+$/u
+/** Carpetas de las páginas con diagramas: las de `withDiagrams` tienen uno y las demás ninguno. */
+const folders = (project, withDiagrams) => pageFolders(project, (page) => (withDiagrams.includes(page.path) ? 1 : 0)).map((entry) => entry.folders.join('/'))
 
-test('los nombres solo llevan letras con tildes, dígitos, espacios, punto, guion y guion bajo', () => {
-  assert.equal(safeName('Inscripción del QR'), 'Inscripción del QR')
-  assert.equal(safeName('¿Qué / cómo?: <C4> "contexto" | *'), 'Qué cómo C4 contexto')
-  assert.equal(safeName('  Ñandú_v1.2-beta.  '), 'Ñandú_v1.2-beta')
-  assert.equal(safeName('Cifrado (AES) → JWT'), 'Cifrado AES JWT')
-  // Una tilde escrita como letra + acento combinado queda como una sola letra.
-  assert.equal(safeName('Configuración'), 'Configuración')
-  assert.equal(safeName('?*'), 'Diagrama')
-  assert.equal(safeName('...', 'otro'), 'otro')
-  for (const name of [safeName('a\\b/c:d*e?f"g<h>i|j'), safeName('Línea 1\nLínea 2\tfin')]) assert.match(name, ALLOWED)
+const ALLOWED = /^[a-z0-9.-]+$/
+
+test('los nombres van en minúsculas, sin tildes ni espacios y con las palabras unidas por guiones', () => {
+  assert.equal(slug('Inscripción del QR'), 'inscripcion-del-qr')
+  assert.equal(slug('Año / Configuración: ¿cómo?'), 'ano-configuracion-como')
+  assert.equal(slug('Cifrado (AES) → JWT_v2'), 'cifrado-aes-jwt-v2')
+  // Una tilde escrita como letra + acento combinado también se quita.
+  assert.equal(slug('Configuración'), 'configuracion')
+  assert.equal(slug('Diagrama de contexto'), 'de-contexto')
+  assert.equal(slug('?*'), '')
+  assert.equal(entryName('02.01.01', 'Registrar sucursal'), '02.01.01-registrar-sucursal')
+  for (const name of [entryName('03', 'Señales: ÚLTIMA versión'), slug('a\\b/c:d*e?f"g<h>i|j'), slug('x'.repeat(80))]) assert.match(name, ALLOWED)
+  assert.ok(slug('palabra '.repeat(20)).length <= 60)
 })
 
-test('los diagramas se numeran con dos cifras según su orden en la página', () => {
-  assert.equal(diagramName(1, 'Secuencia'), '01 Secuencia')
-  assert.equal(diagramName(2, 'Flujo: errores'), '02 Flujo errores')
-  assert.equal(diagramName(12, ''), '12 Diagrama')
-  assert.equal(folderNumber('3'), '03')
-  assert.equal(folderNumber('3.10.1'), '03.10.1')
+test('el diagrama se llama por su subtítulo; si es "Diagrama" o no hay, por su accTitle, y en las páginas C4 por su nivel', () => {
+  const endpoint = { path: 'api/sucursales/registrar', title: 'Registrar sucursal' }
+  assert.equal(diagramName(1, { heading: 'Secuencia', accTitle: 'Registro de sucursal', page: endpoint }), '01-secuencia')
+  assert.equal(diagramName(2, { heading: 'Estructura hexagonal', page: endpoint }), '02-estructura-hexagonal')
+  assert.equal(diagramName(1, { heading: 'Diagrama', accTitle: 'Validación de llaves', page: endpoint }), '01-validacion-de-llaves')
+  assert.equal(diagramName(3, { accTitle: 'Decisiones al validar', page: endpoint }), '03-decisiones-al-validar')
+  assert.equal(diagramName(1, { heading: 'Diagrama', page: endpoint }), '01-registrar-sucursal')
+  assert.equal(diagramName(1, { heading: 'Diagrama', accTitle: 'Con quién se comunica', page: { path: 'arquitectura/contexto', title: 'Con quién se comunica' } }), '01-contexto-c4')
+  assert.equal(diagramName(1, { heading: 'Diagrama', page: { path: 'arquitectura/contenedores', title: 'Piezas' } }), '01-contenedores-c4')
+  assert.equal(diagramName(1, { page: { path: 'arquitectura/componentes', title: 'Organización' } }), '01-componentes-c4')
+  // Nunca "diagrama", aunque no haya nada más.
+  assert.equal(diagramName(1, { heading: 'Diagrama', accTitle: 'Diagrama', page: { path: 'x', title: 'Diagrama' } }), '01-figura')
 })
 
-test('las carpetas siguen el orden y la numeración del PDF', () => {
+test('la numeración es continua: no cuentan las secciones ni las páginas sin diagramas', () => {
   const project = publish({
     'index.md': '# Inicio',
-    'arquitectura/index.md': '---\norder: 1\n---\n# Visión general',
-    'arquitectura/contexto.md': '---\norder: 2\n---\n# Con quién: se comunica',
-    'api/index.md': '---\norder: 3\n---\n# Introducción',
-    'api/sucursales/index.md': '---\norder: 4\n---\n# Sucursales',
-    'api/sucursales/registrar.md': '---\norder: 5\n---\n# Registrar sucursal',
-    'api/inscripcion/validar.md': '---\norder: 6\n---\n# Validar llaves',
-    'api/inscripcion/consultar.md': '---\norder: 7\n---\n# Consultar estado',
+    'primeros-pasos/correr.md': '---\norder: 1\n---\n# Correr en local',
+    'arquitectura/index.md': '---\norder: 2\n---\n# Visión general',
+    'arquitectura/contexto.md': '---\norder: 3\n---\n# Con quién se comunica',
+    'arquitectura/datos.md': '---\norder: 4\n---\n# Datos',
+    'arquitectura/componentes.md': '---\norder: 5\n---\n# Organización del código',
+    'api/index.md': '---\norder: 6\n---\n# Introducción',
+    'api/sucursales/index.md': '---\norder: 7\n---\n# Sucursales',
+    'api/sucursales/registrar.md': '---\norder: 8\n---\n# Registrar sucursal',
+    'api/sucursales/consultar.md': '---\norder: 9\n---\n# Consultar sucursal',
+    'api/sucursales/listar.md': '---\norder: 10\n---\n# Listar sucursales',
+    'api/inscripcion/validar.md': '---\norder: 11\n---\n# Validar llaves',
   }, { sections: { api: { title: 'API' }, 'api/inscripcion': { title: 'Inscripción QR' } } })
-  const folders = pageFolders(project).map((entry) => [entry.number, entry.folders.join('/')])
-  assert.deepEqual(folders, [
-    ['', HOME_FOLDER],
-    ['1.1', '01 Arquitectura/01.1 Visión general'],
-    ['1.2', '01 Arquitectura/01.2 Con quién se comunica'],
-    ['2.1', '02 API/02.1 Introducción'],
-    // El index.md del grupo va en la carpeta del grupo; sus páginas, en subcarpetas.
-    ['2.2', '02 API/02.2 Sucursales'],
-    ['2.2.1', '02 API/02.2 Sucursales/02.2.1 Registrar sucursal'],
-    // Sin index.md, el grupo toma el rótulo de su sección.
-    ['2.3.1', '02 API/02.3 Inscripción QR/02.3.1 Validar llaves'],
-    ['2.3.2', '02 API/02.3 Inscripción QR/02.3.2 Consultar estado'],
+  assert.deepEqual(folders(project, ['arquitectura/contexto', 'arquitectura/componentes', 'api/sucursales/registrar', 'api/sucursales/listar', 'api/inscripcion/validar']), [
+    // Primeros pasos no tiene diagramas: Arquitectura es la 01. Visión general y Datos no cuentan.
+    '01-arquitectura/01.01-con-quien-se-comunica',
+    '01-arquitectura/01.02-organizacion-del-codigo',
+    // La Introducción no cuenta; Sucursales es el 02.01 y Consultar no deja hueco entre 01 y 02.
+    '02-api/02.01-sucursales/02.01.01-registrar-sucursal',
+    '02-api/02.01-sucursales/02.01.02-listar-sucursales',
+    // Un grupo sin index.md toma el rótulo de su sección.
+    '02-api/02.02-inscripcion-qr/02.02.01-validar-llaves',
   ])
-  for (const [, folder] of folders) for (const part of folder.split('/')) assert.match(part, ALLOWED)
+  // El index.md de un grupo deja sus diagramas en la carpeta del grupo.
+  assert.deepEqual(folders(project, ['api/sucursales']), ['01-api/01.01-sucursales'])
+})
+
+test('dos cifras por nivel: 01.02 va antes que 01.10 al ordenar por nombre', () => {
+  const files = { 'index.md': '# Inicio' }
+  for (let index = 1; index <= 11; index++) files[`guias/pagina-${index}.md`] = `---\norder: ${index}\n---\n# Página ${index}`
+  const project = publish(files)
+  const result = folders(project, Object.keys(files).map((file) => file.replace(/\.md$/, '')).filter((file) => file !== 'index'))
+  assert.equal(result.length, 11)
+  assert.equal(result[1], '01-guias/01.02-pagina-2')
+  assert.equal(result[9], '01-guias/01.10-pagina-10')
+  // El orden alfabético (el del explorador de archivos) es el mismo que el del menú.
+  assert.deepEqual([...result].sort(), result)
+  for (const folder of result) for (const part of folder.split('/')) assert.match(part, ALLOWED)
 })
