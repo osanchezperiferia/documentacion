@@ -88,6 +88,8 @@ flowchart TD
 
 ### Escritura en la tabla de términos
 
+Ficha en el diccionario de datos: [Tabla de términos](../../arquitectura/datos.md#tabla-de-términos).
+
 - **Operación:** `putItem` en la tabla de `key.terms.table-name`, solo si la búsqueda no encontró a la persona. [KeyParameters.java · 37-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/parameter/KeyParameters.java#L37-L38), [SaveTermsDynamoRepository.java · 32-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/repository/SaveTermsDynamoRepository.java#L32-L48)
 - **Lectura previa:** consulta (`query`) del índice `username-index` por el hash. [SaveTermsDynamoRepository.java · 50-71](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/repository/SaveTermsDynamoRepository.java#L50-L71)
 

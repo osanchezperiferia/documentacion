@@ -143,6 +143,8 @@ Usa el SDK de AWS. Llama a `adminUpdateUserAttributes` con el `userPoolId` de `a
 
 ### Información actualizada en la caché
 
+Ficha en el diccionario de datos: [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario).
+
 La lectura va por la librería `dale-portal-lib-redis-utilities`, con el usuario cifrado y el comercio. La escritura va por Jedis con la clave del `userId` guardado + `-` + comercio y el vencimiento de `aws.redis.ttl.userCacheTime`. [CustomerProfileHandler.java · 71-90](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/CustomerProfileHandler.java#L71-L90), [UserInfoRedisRepository.java · 43-59](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/repository/redis/UserInfoRedisRepository.java#L43-L59)
 
 ## Elementos

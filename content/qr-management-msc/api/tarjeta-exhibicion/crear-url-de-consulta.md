@@ -129,6 +129,8 @@ flowchart TD
 
 ### Firma de la URL en S3
 
+Ficha en el diccionario de datos: [Bucket de tarjetas de exhibición](../../arquitectura/datos.md#bucket-de-tarjetas-de-exhibición).
+
 - **Operación:** `generatePresignedUrl` del SDK de AWS para Java 1 con método `GET`. Calcula la firma en el servicio y no hace una llamada a S3. [SignedUrlS3Dao.java · 60-77](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/infraestructure/adapter/dao/s3/SignedUrlS3Dao.java#L60-L77)
 - **Bucket:** el valor de `aws.s3.bucket`. [QrGetTentCardService.java · 25-26](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/domain/service/QrGetTentCardService.java#L25-L26)
 - **Clave del objeto:** el valor de `custom:commerce` más `.pdf`. [SignedUrlS3Dao.java · 70-73](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/infraestructure/adapter/dao/s3/SignedUrlS3Dao.java#L70-L73)
@@ -137,6 +139,8 @@ flowchart TD
 - **Qué devuelve:** la URL convertida a texto. [SignedUrlS3Dao.java · 74-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/infraestructure/adapter/dao/s3/SignedUrlS3Dao.java#L74-L76)
 
 ### Escritura en la tabla de trazas
+
+Ficha en el diccionario de datos: [Tabla de trazas](../../arquitectura/datos.md#tabla-de-trazas).
 
 - **Tabla:** `dale-portal_generations_qr`, con `putItem` del cliente DynamoDB Enhanced. [QrTraceGenerationRepositoryDynamodb.java · 35-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/infraestructure/adapter/repository/dynamodb/QrTraceGenerationRepositoryDynamodb.java#L35-L42)
 - **Validación previa:** el comercio no puede ser vacío (`03`) y el estado debe ser numérico (`02`). [QrTraceGenerationModel.java · 31-41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/domain/model/QrTraceGenerationModel.java#L31-L41), [ArgumentValidator.java · 18-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/domain/validation/ArgumentValidator.java#L18-L30)

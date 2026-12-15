@@ -125,6 +125,8 @@ Usa el SDK de AWS (`CognitoIdentityProviderClient`), no una URL. [CognitoConfigu
 
 ### Caché borrada
 
+Ficha en el diccionario de datos: [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario).
+
 La clave que borra es el tipo de documento tal como lo devuelve Cognito, más el número, `-` y el comercio. [Iniciar sesión](../login/login.md#información-guardada-en-la-caché) guarda la clave con el tipo de documento en minúsculas, así que las dos solo coinciden si Cognito lo guarda en minúsculas. [LogoutTemplateHandler.java · 48-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/LogoutTemplateHandler.java#L48-L57), [LoginHandler.java · 316-318](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/LoginHandler.java#L316-L318)
 
 ## Elementos

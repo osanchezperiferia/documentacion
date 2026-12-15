@@ -106,6 +106,8 @@ flowchart TD
 
 ### Lectura de la tabla de términos
 
+Ficha en el diccionario de datos: [Tabla de términos](../../arquitectura/datos.md#tabla-de-términos).
+
 - **Operación:** consulta (`query`) del índice `username-index` de la tabla de `key.terms.table-name`, por el hash; toma la primera fila. [KeyParameters.java · 37-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/parameter/KeyParameters.java#L37-L38), [SaveTermsDynamoRepository.java · 50-71](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/repository/SaveTermsDynamoRepository.java#L50-L71)
 - **Qué usa:** solo si hay fila; `dateSaveTerms` va al log. [TermsKeyHandler.java · 44-53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/application/handler/TermsKeyHandler.java#L44-L53)
 

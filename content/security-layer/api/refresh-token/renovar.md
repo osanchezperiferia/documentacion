@@ -149,6 +149,8 @@ Usa el SDK de AWS (`CognitoIdentityProviderClient`), no una URL. [CognitoConfigu
 
 ### Información actualizada en la caché
 
+Ficha en el diccionario de datos: [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario).
+
 Solo cambia `updateDate`; el resto de la información queda igual. La guarda con `SETEX` y la clave tipo de documento + número + `-` + comercio, con el vencimiento de `aws.redis.ttl.userCacheTime`. [RefreshTokenHandler.java · 95-98](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/RefreshTokenHandler.java#L95-L98), [UserInfoRedisRepository.java · 43-59](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/repository/redis/UserInfoRedisRepository.java#L43-L59)
 
 ## Elementos

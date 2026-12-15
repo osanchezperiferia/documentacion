@@ -37,6 +37,7 @@ Crea visor/content/<id>/ a partir de _plantilla, con el mismo orden de secciones
 - API: Introducción y una página por endpoint, agrupadas por controller.
 - Procesos asíncronos: una página por cola que lee.
 - Configuración: Cómo se carga, Archivos y variables, Propiedades, Inconsistencias.
+Arquitectura → Datos incluye el diccionario de datos según MOLDE-MICROSERVICIO.md: una ficha por almacén y una fila por atributo de la clase del código, con quién escribe (valor y motivo) y quién lee.
 Si el servicio no tiene un tema (por ejemplo, no lee colas), no crees esa sección.
 
 Cada endpoint y cada proceso sigue el molde completo:

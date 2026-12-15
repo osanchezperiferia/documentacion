@@ -20,6 +20,8 @@ El resultado de cada notificación se guarda, para consultar después las que fa
 
 ## Dónde se guarda
 
+Ficha en el diccionario de datos: [Tabla de notificaciones](../../arquitectura/datos.md#tabla-de-notificaciones).
+
 | Elemento | Qué es | Evidencia |
 |---|---|---|
 | Tabla de notificaciones | Tabla de DynamoDB con el último aviso de cada persona. Su nombre sale de `key.notif.table-name` | [KeyParameters.java · 40-41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/parameter/KeyParameters.java#L40-L41) |

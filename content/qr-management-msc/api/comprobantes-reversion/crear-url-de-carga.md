@@ -110,6 +110,8 @@ flowchart TD
 
 ### Firma de la URL en S3
 
+Ficha en el diccionario de datos: [Bucket de comprobantes de reversión](../../arquitectura/datos.md#bucket-de-comprobantes-de-reversión).
+
 - **Operación:** `generatePresignedUrl` del SDK de AWS para Java 1 con método `PUT`. Calcula la firma en el servicio y no hace una llamada a S3. [SignedUrlS3Dao.java · 60-77](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/infraestructure/adapter/dao/s3/SignedUrlS3Dao.java#L60-L77)
 - **Bucket:** el valor de `aws.s3.bucket.receipts.revtx`. [PutReceiptsRevService.java · 24-25](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/domain/service/PutReceiptsRevService.java#L24-L25)
 - **Clave del objeto:** el valor de `custom:commerce` más `.pdf`. [SignedUrlS3Dao.java · 70-73](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/infraestructure/adapter/dao/s3/SignedUrlS3Dao.java#L70-L73)

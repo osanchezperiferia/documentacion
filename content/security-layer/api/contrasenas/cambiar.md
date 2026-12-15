@@ -181,6 +181,8 @@ El aviso al servicio SDS ocurre antes de validar la contraseña nueva y antes de
 
 ### Bloqueo por intentos fallidos
 
+Ficha en el diccionario de datos: [Tabla de intentos de cambio de contraseña](../../arquitectura/datos.md#tabla-de-intentos-de-cambio-de-contraseña).
+
 Los intentos se guardan en la tabla de intentos de cambio, con el usuario en SHA-256 como clave. Las reglas salen de `changePassAttempts.maximumTries`, `changePassAttempts.minutesBlockade` y `changePassAttempts.minutesDoubleBlockade`. [ChangePassAttemptsParameter.java · 19-28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/configuration/aws/parameter/ChangePassAttemptsParameter.java#L19-L28)
 
 - **Cuándo llama a Cognito:** solo si no hay bloqueo vigente y los intentos no superan el máximo. [ChangePassAttemptsService.java · 78-86](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/service/password/ChangePassAttemptsService.java#L78-L86)

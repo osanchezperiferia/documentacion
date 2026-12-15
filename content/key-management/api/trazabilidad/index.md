@@ -16,6 +16,8 @@ Este endpoint guarda un registro con el usuario, el banco y el nombre de quien h
 
 ## Dónde se guarda
 
+Ficha en el diccionario de datos: [Tabla de trazabilidad](../../arquitectura/datos.md#tabla-de-trazabilidad).
+
 | Elemento | Qué es | Evidencia |
 |---|---|---|
 | Tabla de trazabilidad | Tabla de DynamoDB con una fila por llamada. Su nombre sale de `key.traceability.table-name` | [KeyParameters.java · 43-44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/parameter/KeyParameters.java#L43-L44) |

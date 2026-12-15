@@ -21,6 +21,8 @@ Los dos están bajo `/v1/qr/tentcard`.
 
 ## Dónde se guarda
 
+Fichas en el diccionario de datos: [Bucket de tarjetas de exhibición](../../arquitectura/datos.md#bucket-de-tarjetas-de-exhibición) y [Tabla de trazas](../../arquitectura/datos.md#tabla-de-trazas).
+
 | Elemento | Qué es | Evidencia |
 |---|---|---|
 | Bucket de S3 | El de la propiedad `aws.s3.bucket`. El PDF lo sube quien llama con la URL de carga | [QrPutTentCardService.java · 25-26](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/domain/service/QrPutTentCardService.java#L25-L26) |

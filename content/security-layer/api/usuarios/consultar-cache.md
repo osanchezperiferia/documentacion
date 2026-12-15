@@ -107,6 +107,8 @@ flowchart TD
 
 ### Lectura de la caché
 
+Ficha en el diccionario de datos: [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario).
+
 La lectura la hace la librería interna `dale-portal-lib-redis-utilities` con el token de identidad cifrado. El repositorio no muestra cómo la librería arma la clave de Redis a partir del token. [UserCacheLibrary.java · 22-44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/cache/UserCacheLibrary.java#L22-L44)
 
 ## Elementos

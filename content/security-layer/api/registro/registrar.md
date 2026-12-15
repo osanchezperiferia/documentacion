@@ -171,6 +171,8 @@ Si un paso falla después de `signUp`, el usuario ya existe en Cognito y no se b
 
 ### Validación del OTP
 
+Ficha en el diccionario de datos: [Tabla de OTP](../../arquitectura/datos.md#tabla-de-otp).
+
 La tabla `dale-portal_otp_validation` tiene como clave el hash del OTP y el tipo de OTP. El servicio calcula el hash con `CipherMd5Util` y la propiedad `otp.hash`, y busca la fila con ese hash y el `otpType` del body. Si no hay fila, o el tipo de la fila no es `register`, responde 400 `"12"`. No revisa la expiración de la fila. [SignupHandler.java · 192-204](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/SignupHandler.java#L192-L204), [OtpValidationTempDynamodbRepository.java · 37-71](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/repository/dynamodb/OtpValidationTempDynamodbRepository.java#L37-L71), [OtpTempFactory.java · 26-33](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/factory/OtpTempFactory.java#L26-L33)
 
 ### Llamada a Cognito
@@ -186,6 +188,8 @@ Usa el SDK de AWS (`CognitoIdentityProviderClient`), no una URL. [CognitoConfigu
 Los atributos de `signUp` son `email`, `custom:last_name`, `custom:first_name`, `custom:type_document`, `nickname` con el número de documento y `phone_number` con `+57` delante del celular. [SignupDaoCognito.java · 62-66](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/dao/cognito/SignupDaoCognito.java#L62-L66), [SignupRepositoryCognito.java · 53-89](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/repository/cognito/SignupRepositoryCognito.java#L53-L89), [UserToGroupRepositoryCognito.java · 40-47](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/repository/cognito/UserToGroupRepositoryCognito.java#L40-L47)
 
 ### Fila creada en la tabla de acceso
+
+Ficha en el diccionario de datos: [Tabla de acceso](../../arquitectura/datos.md#tabla-de-acceso).
 
 Crea una fila nueva en `dale-portal_logins` con: [SignupStoreService.java · 52-68](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/service/SignupStoreService.java#L52-L68)
 

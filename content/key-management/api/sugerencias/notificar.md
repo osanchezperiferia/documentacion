@@ -267,6 +267,8 @@ Deja en el log la URL, las cabeceras con `Authorization`, el body con la llave y
 
 ### Escritura en la tabla de notificaciones
 
+Ficha en el diccionario de datos: [Tabla de notificaciones](../../arquitectura/datos.md#tabla-de-notificaciones).
+
 Guarda una fila por persona, con `putItem`. La clave es solo `userName`, así que cada notificación reemplaza la anterior de la misma persona. [SaveNotificationDynamoRepository.java · 33-52](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/repository/SaveNotificationDynamoRepository.java#L33-L52), [SaveKeyResponseEntity.java · 24-27](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/table/SaveKeyResponseEntity.java#L24-L27)
 
 | Atributo | Valor |

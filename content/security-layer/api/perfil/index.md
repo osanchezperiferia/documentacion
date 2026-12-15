@@ -20,6 +20,8 @@ El mismo handler atiende el proceso que llega por cola. Ver [Actualizar perfil](
 
 ## Dónde se guarda
 
+Fichas en el diccionario de datos: [Usuarios de Cognito](../../arquitectura/datos.md#usuarios-de-cognito) y [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario).
+
 | Elemento | Qué es | Evidencia |
 |---|---|---|
 | Usuarios de Cognito | El grupo escribe los atributos del perfil con `AdminUpdateUserAttributes`. El pool sale de la propiedad `aws.cognito.user-pool-id` | [CustomerProfileRepositoryCognito.java · 36-56](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/repository/cognito/CustomerProfileRepositoryCognito.java#L36-L56), [CustomerProfileHandler.java · 66](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/CustomerProfileHandler.java#L66) |

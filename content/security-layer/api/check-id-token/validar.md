@@ -155,6 +155,8 @@ Usa el SDK de AWS (`CognitoIdentityProviderClient`), no una URL. [CognitoConfigu
 
 ### Información movida en la caché
 
+Ficha en el diccionario de datos: [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario).
+
 La lectura va por la librería `dale-portal-lib-redis-utilities` con el usuario cifrado y el comercio. El borrado y la escritura van por Jedis: borra la clave tipo de documento + número + `-`, con el tipo como lo devuelve Cognito, y guarda con la clave del `userId` guardado + `-` + comercio. [UserCacheLibrary.java · 47-55](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/cache/UserCacheLibrary.java#L47-L55), [CheckIdTokenHandler.java · 119-127](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/CheckIdTokenHandler.java#L119-L127), [UserInfoRedisRepository.java · 43-59](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/repository/redis/UserInfoRedisRepository.java#L43-L59)
 
 ## Elementos

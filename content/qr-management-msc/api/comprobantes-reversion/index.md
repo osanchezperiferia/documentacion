@@ -21,6 +21,8 @@ Los dos están bajo `/v1/qr/receipts/revtx`.
 
 ## Dónde se guarda
 
+Ficha en el diccionario de datos: [Bucket de comprobantes de reversión](../../arquitectura/datos.md#bucket-de-comprobantes-de-reversión).
+
 A diferencia de la tarjeta de exhibición, estos endpoints no guardan trazas ni escriben en tablas.
 
 | Elemento | Qué es | Evidencia |

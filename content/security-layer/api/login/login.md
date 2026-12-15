@@ -220,6 +220,8 @@ Si QR Management falla o no responde, el inicio de sesión sigue: el error queda
 
 ### Bloqueo por intentos fallidos
 
+Ficha en el diccionario de datos: [Tabla de intentos de inicio de sesión](../../arquitectura/datos.md#tabla-de-intentos-de-inicio-de-sesión).
+
 Los intentos fallidos se guardan en la tabla de intentos, con el usuario en SHA-256 como clave. Tres propiedades de Parameter Store fijan las reglas: `loginAttempts.maximumTries`, `loginAttempts.minutesBlockade` y `loginAttempts.minutesDoubleBlockade`. [LoginFailParameter.java · 19-28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/configuration/aws/parameter/LoginFailParameter.java#L19-L28)
 
 - **Antes de Cognito:** si los intentos superan el máximo, o lo igualan, y el bloqueo no ha vencido, responde 423 `"03"` con los milisegundos que faltan en `timeRemaining`. [UserLoginFailService.java · 174-221](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/service/UserLoginFailService.java#L174-L221)
@@ -283,6 +285,8 @@ El cuerpo es el `UserModel` que devolvió Cognito. Los atributos que Cognito no 
 - **Qué lee de la respuesta:** solo el código HTTP. Si es 200, guarda la hora en `update_data_core`. Con un error HTTP usa su código; con un tiempo de espera u otro error, usa 500. En ningún caso cambia la respuesta del login. [QrManagementConsumerImpl.java · 58-69](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/consumer/QrManagementConsumerImpl.java#L58-L69)
 
 ### Información guardada en la caché
+
+Ficha en el diccionario de datos: [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario).
 
 Guarda en Redis, con `SETEX`, un JSON con la información del usuario. La clave es tipo de documento en minúsculas + número + `-` + comercio, por ejemplo `cc1000000001-COM-001`. Vence a los segundos de `aws.redis.ttl.userCacheTime`. [UserInfoRedisRepository.java · 43-59](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/repository/redis/UserInfoRedisRepository.java#L43-L59)
 

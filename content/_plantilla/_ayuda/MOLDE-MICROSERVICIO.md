@@ -86,12 +86,26 @@ Las tres páginas C4 llevan un diagrama `flowchart` con `accTitle`, cuyas flecha
 | `contenedores.md` · Piezas del servicio (C4, nivel 2) | `flowchart LR` con lo que corre (la API HTTP y los listeners), las tablas, la caché, las colas que lee y escribe y de dónde sale la configuración. Debajo, tabla `Elemento \| Tecnología \| Qué es \| Evidencia` | Valores de ambientes |
 | `componentes.md` · Organización del código (C4, nivel 3) | `## Estructura hexagonal`: `flowchart` con un `subgraph` por anillo (Entrada, Aplicación, Dominio, Infraestructura), flechas hacia donde van las dependencias (las que rompen la regla, punteadas), su paso a paso y un enlace a Estilo de arquitectura. `## Cómo recorre una petición el código`: `flowchart TD` con las capas: filtro, controlador, listener, handler, factory, servicio de dominio, puerto, adaptador, externos y manejador de excepciones. Al final, la tabla `Capa \| Anillo \| Carpeta \| Qué hace` | Las clases de cada endpoint: van en su tabla Elementos |
 | `desviaciones.md` · Desviaciones del estilo | Primer párrafo sin jerga: qué es una desviación del estilo y por qué importa. Después, un resumen de las más importantes, cómo se comprobaron (qué `import` se buscaron y dónde) y la tabla `Desviación \| Impacto \| Por qué importa \| Evidencia` con cada violación comprobada en los `import` (si no hay ninguna, se dice) | Desviaciones sin evidencia ni afirmaciones como "100 % hexagonal" |
-| `datos.md` · Datos | Tabla `Almacén \| Tipo \| Qué guarda \| Escriben \| Leen \| Detalle`, con cada tabla y cada uso de la caché. Escriben y Leen enlazan a endpoints y procesos; Detalle, a su sección **Dónde se guarda** | Claves, índices ni atributos |
+| `datos.md` · Datos | Tabla `Almacén \| Tipo \| Qué guarda \| Escriben \| Leen \| Detalle`, con cada tabla y cada uso de la caché. Escriben y Leen enlazan a endpoints y procesos; Detalle, a su sección **Dónde se guarda**. Después, `## Diccionario de datos`, según [Diccionario de datos](#diccionario-de-datos) | En la tabla resumen, claves, índices ni atributos: van en el diccionario |
 | `integraciones.md` · Integraciones | Servicios HTTP: una frase que diga una vez que el valor base de las URL no está en el repositorio, y la tabla `Sistema \| Para qué \| Método \| URL \| Detalle`, con la URL como «valor de `<propiedad>` + `<ruta o parámetros que agrega el código>`» y su evidencia, y Detalle enlazando al `### Llamada a ...` de la página que la hace. Colas: tabla `Cola \| Nombre (propiedad y valor en application.yml si existe) \| Lee o escribe \| Para qué \| Detalle`. Otros (librerías que escriben fuera, Parameter Store) en su propia tabla | Cabeceras y cuerpos: van en el `###` enlazado. Quién usa o consume cada cosa |
 
 En `manifest.json`, `arquitectura` (su `index.md`) va primero dentro de la sección, y `arquitectura/desviaciones` va justo después de `arquitectura/componentes`.
 
 Todo sistema externo, tabla y cola que aparece en una tabla Elementos de un endpoint o de un proceso tiene que estar en Datos o en Integraciones.
+
+### Diccionario de datos
+
+Va en `arquitectura/datos.md`, después de la tabla resumen, como `## Diccionario de datos`. Empieza con un párrafo que dice qué es una ficha y qué almacenes tienen solo los campos que usa el servicio. Todo sale del código, con evidencia al commit del manifest; no se consulta AWS ni Redis.
+
+- **Una ficha por almacén**: un `### <nombre en lenguaje simple>` por cada tabla de DynamoDB y por cada uso de Redis que tenga el código. Los demás almacenes que usa el código, como Cognito o S3, también llevan ficha, con solo lo que el código usa.
+- **Tabla `Dato | Valor | Evidencia`**: el nombre real y de dónde sale (constante, propiedad o patrón), la clase que lo mapea y quién la lee o escribe, la clave de partición y la de ordenamiento. En Redis, además: el patrón de la clave por operación, el tipo de dato y el comando, el tiempo de vida, la clase en la que se convierte y cómo se conecta.
+- **Índices**: tabla `Índice | Clave de partición | Clave de ordenamiento | Qué proyecta | Lo usa | Evidencia`. Si el código no define la proyección, se dice.
+- **`#### Atributos`**: tabla `Atributo | Tipo | Qué significa | Valores posibles | Escriben (operación → valor y motivo) | Leen (operación → para qué) | Evidencia`, con una fila por cada campo que declara la clase del código: ni uno más, ni uno menos. Escriben y Leen enlazan a la operación y dicen el valor y el motivo, o para qué lo lee. Si nadie lo escribe o lo lee, se dice "Ninguna operación".
+- **Almacenes que escribe otro servicio**: en lugar de `#### Atributos`, `#### Campos que usa este servicio`, con la frase "Otros servicios pueden guardar más campos; aquí están solo los que usa este servicio." y solo los campos que usa. Debajo, una frase nombra los demás campos que declara la clase y que ningún código usa, para que el total cuadre con la clase.
+- **Almacén sin clase**, como un bucket: la ficha describe el objeto que guarda, en una fila.
+- **Coherencia con los flujos**: el significado y los valores de cada atributo coinciden con los de los endpoints, los procesos y **Dónde se guarda**. Si un flujo menciona un atributo que falta en el diccionario, se agrega.
+- **Enlaces desde los flujos**: debajo de cada **Dónde se guarda** y de cada `###` de un flujo que lee o escribe un almacén va la línea "Ficha en el diccionario de datos: [<Nombre>](<ruta>/arquitectura/datos.md#<ancla>)." No se borra ni se cambia nada de esas secciones.
+- **Al terminar**: se cuenta, por ficha, cuántos campos tiene la clase y cuántos atributos documenta la ficha. Los dos números tienen que ser iguales.
 
 ## Introducción (`api/index.md`)
 
@@ -227,3 +241,4 @@ Todo agente que escriba o cambie documentación aplica esta revisión antes de d
 3. Todo lo afirmado tiene evidencia o un Por validar que cumple [Cuándo usar Por validar](#cuándo-usar-por-validar).
 4. Cada dato está en un solo lugar; lo demás enlaza.
 5. Se nombra el estilo de arquitectura y sus desviaciones comprobadas.
+6. El diccionario de datos tiene una ficha por almacén y, en cada una, tantos atributos como campos tiene su clase.

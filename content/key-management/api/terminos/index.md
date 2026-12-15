@@ -17,6 +17,8 @@ Estos endpoints guardan y consultan si una persona aceptó los términos de la l
 
 ## Dónde se guarda
 
+Ficha en el diccionario de datos: [Tabla de términos](../../arquitectura/datos.md#tabla-de-términos).
+
 | Elemento | Qué es | Evidencia |
 |---|---|---|
 | Tabla de términos | Tabla de DynamoDB con una fila por persona que aceptó. Su nombre sale de `key.terms.table-name` | [KeyParameters.java · 37-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/parameter/KeyParameters.java#L37-L38) |

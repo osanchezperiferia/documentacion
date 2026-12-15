@@ -31,6 +31,7 @@ Referencias:
    - correr-en-local con la subsección "### Desde IntelliJ IDEA" y su tabla (SDK Java 11, módulo según settings.gradle, clase principal, directorio de trabajo y variables de entorno), y con el procedimiento de librerías internas de qr-management (dónde conseguir los jar, versión según build.gradle y, si no existe, la más reciente). Sin Por validar sobre librerías.
    - Por validar: ninguno sobre la intención del código si el hecho ya está en Inconsistencias (en ese caso se enlaza la fila), y ninguno sobre lo que envía quien llama al servicio.
    - Glosario sin filas de microservicios; los microservicios van solo en la tabla del Inicio.
+   - Diccionario de datos: una ficha por cada almacén del código; los atributos de cada ficha son exactamente los campos de su clase; los valores y motivos de Escriben salen del código; el significado y los valores coinciden con los flujos y con Dónde se guarda.
 
 Muéstrame:
 - un reporte con la tabla Hallazgo | Archivo | Gravedad (alta: dato falso o faltante; media: molde; baja: redacción) | Corrección;

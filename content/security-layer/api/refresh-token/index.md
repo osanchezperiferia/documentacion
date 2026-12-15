@@ -20,6 +20,8 @@ También marca en la caché la hora de la renovación, si encuentra la informaci
 
 ## Dónde se guarda
 
+Fichas en el diccionario de datos: [Usuarios de Cognito](../../arquitectura/datos.md#usuarios-de-cognito) y [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario).
+
 | Elemento | Qué es | Evidencia |
 |---|---|---|
 | Usuarios de Cognito | El grupo lee: renueva los tokens con el refresh token (`InitiateAuth` con `REFRESH_TOKEN_AUTH`) y consulta el usuario con `AdminGetUser`. El cliente sale de la propiedad `aws.cognito.client-id` y el pool, de `aws.cognito.user-pool-id` | [CognitoRepository.java · 87-89](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/repository/cognito/CognitoRepository.java#L87-L89), [CognitoRepository.java · 123-175](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/repository/cognito/CognitoRepository.java#L123-L175), [CognitoRepository.java · 200-221](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/repository/cognito/CognitoRepository.java#L200-L221), [RefreshTokenHandler.java · 81-92](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/RefreshTokenHandler.java#L81-L92) |

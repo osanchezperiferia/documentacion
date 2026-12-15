@@ -105,6 +105,8 @@ flowchart TD
 
 ### Escritura en la tabla de trazabilidad
 
+Ficha en el diccionario de datos: [Tabla de trazabilidad](../../arquitectura/datos.md#tabla-de-trazabilidad).
+
 - **Operación:** `putItem` en la tabla de `key.traceability.table-name`. [KeyParameters.java · 43-44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/parameter/KeyParameters.java#L43-L44), [TraceabilityDynamoRepository.java · 45](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/java/com/avaldigitallabs/commerceportal/ms/key/management/infraestructure/adapter/repository/TraceabilityDynamoRepository.java#L45)
 
 | Atributo | Valor |
