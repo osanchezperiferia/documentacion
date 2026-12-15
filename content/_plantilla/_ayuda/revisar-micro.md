@@ -38,8 +38,11 @@ Muéstrame:
 Luego DETENTE y espera a que escriba "corrige".
 
 ## Fase 2. Corrección
+0. Punto de regreso: si en visor hay cambios sin commit de este servicio, haz primero un commit "Generado: $ARGUMENTS (antes de la revisión)" con esos archivos tal como están. Anota su hash.
 1. Corrige todos los hallazgos. Si un dato no sale del código, no lo inventes: quítalo o, si es del propio servicio, conviértelo en Por validar.
 2. Repite la Fase 1 completa sobre el resultado: el reporte debe quedar sin hallazgos altos ni medios.
 3. Corre npm test y el build; los dos deben pasar. Regenera los PDF: npm run pdf:solo -- $ARGUMENTS y el de inicio.
-4. Commit: "Revisión de $ARGUMENTS con Claude".
-5. Entrégame una tabla con los 7 puntos de cierre (✅/❌ y la prueba), la lista de lo corregido y la lista de Por validar.
+4. Si usas scripts o reemplazos que cambian varios archivos a la vez, revisa el git diff de cada archivo antes de seguir.
+5. Compara el resultado contra el commit del punto 0. Reporta cada página que perdió más del 10 % de sus palabras o alguna fila de tabla, y justifícalo con un hallazgo. Si no hay hallazgo que lo justifique, es un daño: restáuralo desde ese commit.
+6. Commit: "Revisión de $ARGUMENTS con Claude".
+7. Entrégame una tabla con los 7 puntos de cierre (✅/❌ y la prueba), la lista de lo corregido, la lista de Por validar, el hash del commit del punto 0 y la lista de páginas que perdieron contenido, con su justificación.
