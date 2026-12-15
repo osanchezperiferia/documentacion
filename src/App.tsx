@@ -17,6 +17,7 @@ import { PendingPage } from './pages/PendingPage/PendingPage'
 import { PrintDocument, PrintPage } from './pages/PrintPage/PrintPage'
 import { NotFoundPage } from './pages/NotFoundPage/NotFoundPage'
 import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary'
+import { BackLink } from './components/BackLink/BackLink'
 import styles from './App.module.css'
 
 export default function App() {
@@ -143,6 +144,7 @@ export default function App() {
                   </Routes>
                 </ErrorBoundary>
               </main>
+              <BackLink />
               {showToc && <aside className={styles.pageAside} aria-label="Índice del documento" ref={(element) => { if (element) element.inert = sidebarOpen && mobile }}><TableOfContents key={documentPage.source} headings={tocHeadings} /></aside>}
             </div>
           </div>

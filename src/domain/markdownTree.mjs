@@ -4,6 +4,7 @@
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeSlug from 'rehype-slug'
+import { isEvidence, rehypeEvidence } from './evidence.mjs'
 
 /**
  * @typedef {object} TreeNode nodo del árbol HTML (hast)
@@ -122,7 +123,8 @@ function rehypeCollect(report) {
         report.images.push(String(properties.src ?? ''))
         if (searchable) section.text += String(properties.alt ?? '')
       }
-      let readable = searchable && tag !== 'pre' && properties.dataFootnoteBackref === undefined
+      // Las evidencias no se indexan: son nombres de archivo y líneas, que en pantalla pueden estar ocultos.
+      let readable = searchable && tag !== 'pre' && properties.dataFootnoteBackref === undefined && !isEvidence(node)
       if (/^h[1-6]$/.test(tag)) {
         // El encabezado de las notas al pie lo genera GFM: no es una sección del documento.
         const title = textOf(node).trim()
@@ -146,13 +148,13 @@ function rehypeCollect(report) {
 export const remarkPlugins = [remarkGfm]
 
 /** @type {import('react-markdown').Options['rehypePlugins']} */
-export const rehypePlugins = [rehypePrepare, rehypeSlug]
+export const rehypePlugins = [rehypePrepare, rehypeSlug, rehypeEvidence]
 
 /** @param {string} markdown @returns {Analysis} */
 export function analyzeMarkdown(markdown) {
   /** @type {Analysis} */
   const report = { h1Count: 0, h1Misplaced: false, h1Title: undefined, sections: [], headings: [], ids: new Set(), links: [], images: [], pending: [] }
   // Markdown es una función síncrona sin hooks: llamarla ejecuta el mismo proceso que el render.
-  ReactMarkdown({ children: markdown, remarkPlugins, rehypePlugins: [[rehypePrepare, report], rehypeSlug, [rehypeCollect, report]] })
+  ReactMarkdown({ children: markdown, remarkPlugins, rehypePlugins: [[rehypePrepare, report], rehypeSlug, rehypeEvidence, [rehypeCollect, report]] })
   return report
 }
