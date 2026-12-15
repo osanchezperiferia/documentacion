@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "QR Management MSC",
-    "description": "Colección generada desde el commit 15bfdbc53ebeac99732ba3df800b73ad76ebcd63.",
+    "description": "Endpoints de QR Management MSC, del commit 15bfdbc53ebeac99732ba3df800b73ad76ebcd63. Antes de enviar, cambia la variable baseUrl.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -21,11 +21,21 @@
             "header": [
               {
                 "key": "idcommerce",
-                "value": "COM-001"
+                "value": "MER-001"
               }
             ],
-            "url": "{{baseUrl}}/v1/qr/qrcode",
-            "description": "Consulta la última traza. Ver /qr-management-msc/api/generacion-qr/consultar-estado."
+            "url": {
+              "raw": "{{baseUrl}}/v1/qr/qrcode",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "qr",
+                "qrcode"
+              ]
+            },
+            "description": "Devuelve la última traza de generación del comercio de la cabecera idcommerce.\n\nPágina en el visor: /qr-management-msc/api/generacion-qr/consultar-estado"
           }
         },
         {
@@ -40,10 +50,26 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"key\": \"LLAVE-PRUEBA\",\n  \"keyType\": \"5\",\n  \"bankId\": \"0097\",\n  \"userAgent\": \"Cliente de prueba\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"merchantId\": \"MERCH-001\"\n}"
+              "raw": "{\n  \"key\": \"LLAVE-PRUEBA\",\n  \"keyType\": \"5\",\n  \"bankId\": \"0097\",\n  \"userAgent\": \"Cliente de prueba\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"merchantId\": \"MERCH-001\",\n  \"documentNumber\": \"1000000001\",\n  \"documentType\": \"CC\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/v1/qr/qrcode/create",
-            "description": "Genera un QR. Ver /qr-management-msc/api/generacion-qr/generar."
+            "url": {
+              "raw": "{{baseUrl}}/v1/qr/qrcode/create",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "qr",
+                "qrcode",
+                "create"
+              ]
+            },
+            "description": "Llama al servicio de generación y devuelve qrCode o errorMessage, siempre con HTTP 200.\n\nPágina en el visor: /qr-management-msc/api/generacion-qr/generar"
           }
         }
       ]
@@ -58,11 +84,21 @@
             "header": [
               {
                 "key": "idtoken",
-                "value": "<token cifrado>"
+                "value": "<idtoken cifrado con AES>"
               }
             ],
-            "url": "{{baseUrl}}/v1/qr/tentcard",
-            "description": "Crea URL PUT. Ver /qr-management-msc/api/tarjeta-exhibicion/crear-url-de-carga."
+            "url": {
+              "raw": "{{baseUrl}}/v1/qr/tentcard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "qr",
+                "tentcard"
+              ]
+            },
+            "description": "Crea una URL firmada PUT para cargar la tarjeta de exhibición y guarda la traza 18. El cuerpo de la respuesta es la URL en texto plano.\n\nPágina en el visor: /qr-management-msc/api/tarjeta-exhibicion/crear-url-de-carga"
           }
         },
         {
@@ -72,11 +108,21 @@
             "header": [
               {
                 "key": "idtoken",
-                "value": "<token cifrado>"
+                "value": "<idtoken cifrado con AES>"
               }
             ],
-            "url": "{{baseUrl}}/v1/qr/tentcard",
-            "description": "Crea URL GET. Ver /qr-management-msc/api/tarjeta-exhibicion/crear-url-de-consulta."
+            "url": {
+              "raw": "{{baseUrl}}/v1/qr/tentcard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "qr",
+                "tentcard"
+              ]
+            },
+            "description": "Crea una URL firmada GET para descargar la tarjeta de exhibición y guarda la traza 17. El cuerpo de la respuesta es la URL en texto plano.\n\nPágina en el visor: /qr-management-msc/api/tarjeta-exhibicion/crear-url-de-consulta"
           }
         }
       ]
@@ -91,11 +137,22 @@
             "header": [
               {
                 "key": "idtoken",
-                "value": "<token cifrado>"
+                "value": "<idtoken cifrado con AES>"
               }
             ],
-            "url": "{{baseUrl}}/v1/qr/receipts/revtx",
-            "description": "Crea URL PUT. Ver /qr-management-msc/api/comprobantes-reversion/crear-url-de-carga."
+            "url": {
+              "raw": "{{baseUrl}}/v1/qr/receipts/revtx",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "qr",
+                "receipts",
+                "revtx"
+              ]
+            },
+            "description": "Crea una URL firmada PUT para cargar el comprobante de reversión. El cuerpo de la respuesta es la URL en texto plano.\n\nPágina en el visor: /qr-management-msc/api/comprobantes-reversion/crear-url-de-carga"
           }
         },
         {
@@ -105,14 +162,42 @@
             "header": [
               {
                 "key": "idtoken",
-                "value": "<token cifrado>"
+                "value": "<idtoken cifrado con AES>"
               }
             ],
-            "url": "{{baseUrl}}/v1/qr/receipts/revtx",
-            "description": "Crea URL GET. Ver /qr-management-msc/api/comprobantes-reversion/crear-url-de-consulta."
+            "url": {
+              "raw": "{{baseUrl}}/v1/qr/receipts/revtx",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "qr",
+                "receipts",
+                "revtx"
+              ]
+            },
+            "description": "Crea una URL firmada GET para descargar el comprobante de reversión. El cuerpo de la respuesta es la URL en texto plano.\n\nPágina en el visor: /qr-management-msc/api/comprobantes-reversion/crear-url-de-consulta"
           }
         }
       ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde cuando el servicio está arriba. Lo publica Micronaut porque el proyecto incluye micronaut-management.\n\nPágina en el visor: /qr-management-msc/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
     }
   ]
 }

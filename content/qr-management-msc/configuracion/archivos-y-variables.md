@@ -1,24 +1,33 @@
 ---
 title: Archivos y variables
-summary: Archivos y variables que intervienen en la configuración del servicio.
+summary: Los archivos de configuración del proyecto, qué configura cada uno y las variables de entorno que hacen falta para trabajar en él.
 ---
 # Archivos y variables
 
-Esta página lista los archivos que el servicio lee y la variable que cambia la ruta de sus parámetros externos. No muestra valores propios de ambientes.
+La configuración del servicio está repartida en unos pocos archivos del repositorio y en algunas variables del sistema donde corre. Esta página dice qué es cada archivo, qué configura y para qué sirve, y qué variables hay que conocer para trabajar en el servicio.
 
 ## Archivos de configuración
 
 | Archivo | Qué es | Qué configura | Para qué sirve | Evidencia |
 |---|---|---|---|---|
-| `application.yml` | Configuración principal | Nombre, salud, SQS, endpoint AppSync y timeout por defecto | Entregar valores locales del servicio | [application.yml · 1-45](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/resources/application.yml#L1-L45) |
-| `bootstrap.yml` | Configuración de arranque | Cliente de configuración y Parameter Store | Cargar parámetros externos antes de crear el servicio | [bootstrap.yml · 1-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/resources/bootstrap.yml#L1-L13) |
-| `application-k8s.yml` | Archivo adicional de aplicación | Nombre, salud y parámetros AWS | No se usa en local; aplica solo en los ambientes donde se despliega el servicio | [application-k8s.yml · 1-16](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/resources/application-k8s.yml#L1-L16) |
-| `logback.xml` | Configuración de logs | Formato, niveles y consola | Añadir fecha, nivel y `traceId` a los logs | [logback.xml · 3-26](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/resources/logback.xml#L3-L26) |
-| `src/test/resources/application.yml` | Configuración de pruebas | Salud y timeout por defecto | Ejecutar pruebas con valores locales | [application.yml (test) · 1-27](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/test/resources/application.yml#L1-L27) |
-| `src/test/resources/bootstrap.yml` | Arranque de pruebas | Desactiva Parameter Store | Evitar llamadas a Parameter Store durante pruebas | [bootstrap.yml (test) · 1-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/test/resources/bootstrap.yml#L1-L13) |
+| `src/main/resources/bootstrap.yml` | Archivo de arranque de Micronaut. Se lee siempre, antes que los demás | Nombre de la aplicación y cómo cargar Parameter Store | Que el servicio traiga de Parameter Store los parámetros que no están en el repositorio | [bootstrap.yml · 1-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/resources/bootstrap.yml#L1-L13) |
+| `src/main/resources/application.yml` | Configuración principal del servicio. Se lee siempre | CORS, salud, SQS, pool del cliente HTTP de Micronaut, propiedades `management.*`, región de AWS, nombre de la cola de generación, ruta de AppSync, y tiempo de espera y pool de las integraciones | Fijar los valores que no cambian entre ambientes | [application.yml · 1-45](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/resources/application.yml#L1-L45) |
+| `src/main/resources/logback.xml` | Configuración de Logback, la librería de logs. Se lee siempre | Logs en consola con fecha, nivel, `traceId`, clase y línea; nivel de cada paquete | Decidir qué se escribe en el log y con qué formato | [logback.xml · 3-26](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/resources/logback.xml#L3-L26) |
+| `src/test/resources/application.yml` | Configuración de las pruebas. Solo se usa al correrlas | CORS, salud, propiedades `management.*`, y tiempo de espera y pool de las integraciones | Que las pruebas tengan valores sin depender de AWS | [application.yml (test) · 1-27](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/test/resources/application.yml#L1-L27) |
+| `src/test/resources/bootstrap.yml` | Archivo de arranque de las pruebas. Solo se usa al correrlas | Apaga la configuración distribuida y Parameter Store | Que las pruebas no se conecten a Parameter Store | [bootstrap.yml (test) · 4-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/test/resources/bootstrap.yml#L4-L13) |
+
+`src/main/resources/application-k8s.yml`: No se usa en local; aplica solo en los ambientes donde se despliega el servicio. [application-k8s.yml · 1-16](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/resources/application-k8s.yml#L1-L16)
+
+En `logback.xml`, los paquetes del servicio escriben en nivel `debug`, el cliente HTTP de Micronaut también en `debug`, la configuración distribuida y AWS de Micronaut en `trace`, y el resto en `info`. [logback.xml · 16-26](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/resources/logback.xml#L16-L26)
 
 ## Variables de entorno
 
+Solo las que el código o la configuración del proyecto leen y que hacen falta para trabajar en él. Van sin valores.
+
 | Variable | Para qué sirve | Evidencia |
 |---|---|---|
-| `DALE_ENVIRONMENT` | Selecciona la ruta raíz de Parameter Store. Sin valor usa `dale-portal-pro` en producción y `dale-portal-dev` en pruebas | [bootstrap.yml · 13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/resources/bootstrap.yml#L13), [bootstrap.yml (test) · 13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/test/resources/bootstrap.yml#L13) |
+| `DALE_ENVIRONMENT` | Completa la ruta raíz de Parameter Store. Si falta, se usa el valor por defecto de `bootstrap.yml` | [bootstrap.yml · 13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/resources/bootstrap.yml#L13) |
+| `MICRONAUT_ENVIRONMENTS` | Activa entornos de Micronaut. En un equipo de desarrollo hace falta con `ec2`, porque Parameter Store solo se carga con ese entorno activo. Equivale a la propiedad de sistema `micronaut.environments` | `DefaultEnvironment` de micronaut-inject 3.6.0 |
+| `MICRONAUT_SERVER_PORT` | Cambia el puerto HTTP, que si no vale 8080. Micronaut la convierte en `micronaut.server.port` | `EnvironmentPropertySource` de micronaut-inject 3.6.0 |
+
+Cómo usarlas para arrancar el servicio está en [Correr en local](../primeros-pasos/correr-en-local.md#configuración-mínima).

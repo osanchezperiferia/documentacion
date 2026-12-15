@@ -17,6 +17,7 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Cognito | Servicio de AWS que guarda los usuarios del portal con sus contraseñas, atributos y grupos. Security Layer valida en él el usuario y la contraseña al iniciar sesión y recibe los tokens del usuario | [Datos](/security-layer/arquitectura/datos) |
 | Cola SQS | Fila de mensajes de Amazon SQS: un sistema deja un mensaje y otro lo lee después, sin esperar respuesta | [Integraciones](/qr-management/arquitectura/integraciones) |
 | Comercio | Negocio que usa el portal y cobra con un QR. En la API se identifica por su id (`idCommerce` o `commerceId`) | [Qué es el servicio](/qr-management) |
+| Comprobante de reversión | Documento PDF de un comercio para el que QR Management MSC crea URL temporales de carga o consulta | [Comprobantes de reversión](/qr-management-msc/api/comprobantes-reversion) |
 | Core Comercios | Sistema externo que dice si un comercio existe y si ya está registrado | [Validar comercio en Core Comercios](/qr-management/api/inscripcion-qr/validar-comercio-core-comercios) |
 | Core Rieles | Sistema externo en el que QR Management valida el comercio | [Validar comercio en Core Rieles](/qr-management/api/inscripcion-qr/validar-comercio-rieles) |
 | Devolución | Reverso de un pago con QR que hace el comercio. Llega como un mensaje en una cola, y cada paso deja una fila con un código de estado | [Devolución del QR](/qr-management/procesos/devolucion-qr) |
@@ -39,4 +40,5 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | S3 | Servicio de AWS para guardar archivos. Key Management lee de él el certificado con el que llama a los bancos | [Integraciones](/key-management/arquitectura/integraciones) |
 | Sucursal | Sede de un comercio, con nombre, dirección, ciudad, cuenta bancaria y administrador propios | [Sucursales](/qr-management/api/sucursales) |
 | Tarjeta de exhibición | Documento PDF de un comercio para el que QR Management MSC crea URL temporales de carga o consulta | [Tarjeta de exhibición](/qr-management-msc/api/tarjeta-exhibicion) |
+| URL firmada | Dirección temporal de S3 que deja cargar o descargar un archivo sin credenciales de AWS, hasta que vence | [Tarjeta de exhibición](/qr-management-msc/api/tarjeta-exhibicion) |
 | Usuario Aval | Persona que se busca por su banco y su documento en un servicio de ATH | [Usuario Aval](/qr-management/api/usuario-aval) |

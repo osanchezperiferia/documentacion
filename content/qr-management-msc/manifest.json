@@ -7,7 +7,7 @@
   "repo": "https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc",
   "version": "0.1-68",
   "icon": "code",
-  "badge": "QM",
+  "badge": "QG",
   "tags": ["Java", "Micronaut", "SQS"],
   "branch": "develop",
   "commit": "15bfdbc53ebeac99732ba3df800b73ad76ebcd63",
