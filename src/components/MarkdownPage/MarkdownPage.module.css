@@ -1091,14 +1091,3 @@
 .content.printView .blockLabel {
   color: var(--slate-900);
 }
-
-/*
- * Interruptor "Ver evidencias" apagado (html[data-evidencias="ocultas"], ver EvidenceToggle): las evidencias marcadas por
- * rehypeEvidence (enlaces, sus grupos, los párrafos que solo las tienen y la columna "Evidencia") no se ven.
- * Solo en pantalla: el PDF y la impresión siempre las muestran.
- */
-@media screen {
-  :global(html[data-evidencias='ocultas']) .content:not(.printView) [data-evidence] {
-    display: none;
-  }
-}

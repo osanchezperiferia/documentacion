@@ -12,8 +12,6 @@ import { ScrollTable } from './ScrollTable'
 import { rehypePrintBlocks, rehypePrintDesign } from './printBlocks'
 import type { CodeRole } from './printBlocks'
 import { rehypeTaskLabels } from './taskLabels'
-import { EVIDENCE } from '../../domain/evidence.mjs'
-import { backState, sectionBefore } from '../../navigation/backLink'
 import { resolveImage } from '../../domain/paths.mjs'
 import { rehypePlugins, remarkPlugins } from '../../domain/markdownTree.mjs'
 import { pageUrl, resolveMarkdownLink, sectionIndex, sectionTrail } from '../../domain/registry'
@@ -42,6 +40,9 @@ const renderPlugins: NonNullable<typeof rehypePlugins> = [
   rehypePrintDesign,
   [rehypePrintBlocks, printBlockClasses],
 ]
+
+/** Enlace de evidencia: un archivo del repositorio en GitHub ("Archivo.java · 31-39"). */
+const EVIDENCE = /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\//
 
 // "Por validar" y "En desarrollo" también se reúnen en la página de pendientes (markdownTree.mjs).
 const notices: Record<string, IconName> = { Nota: 'info', Importante: 'flag', Advertencia: 'alert', 'Por validar': 'alert', 'En desarrollo': 'code' }
@@ -102,15 +103,9 @@ export function MarkdownView({ project, page, content, print }: ViewProps) {
           const resolved = resolveMarkdownLink(page.source, href)
           if (resolved) {
             const destination = project.pages.find((item) => item.source === resolved.source)
-            if (!destination) return <span className={styles.brokenLink} title="Enlace roto">{children} (enlace roto)</span>
-            const to = `${pageUrl(project, destination)}${resolved.suffix}`
-            if (print || destination.path === page.path) return <Link to={to} {...props}>{children}</Link>
-            // A otra página: la entrada nueva recuerda el origen para el botón "← Volver" (BackLink). La sección
-            // se lee al hacer clic, antes de que Link guarde el estado en el historial.
-            const state = backState(pageUrl(project, page), page.title)
-            return <Link to={to} state={state} onClick={(event) => {
-              state.volver.section = sectionBefore(event.currentTarget, event.currentTarget.closest('article') ?? document)
-            }} {...props}>{children}</Link>
+            return destination
+              ? <Link to={`${pageUrl(project, destination)}${resolved.suffix}`} {...props}>{children}</Link>
+              : <span className={styles.brokenLink} title="Enlace roto">{children} (enlace roto)</span>
           }
           const attachment = localAsset(page, content, href)
           return attachment?.url

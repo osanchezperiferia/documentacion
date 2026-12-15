@@ -4,7 +4,6 @@ import styles from './Header.module.css'
 import { APP_NAME, APP_SCOPE } from '../../data/constants'
 import { microservices, pdfTitle } from '../../domain/registry'
 import type { Project } from '../../domain/types'
-import { EvidenceToggle } from '../EvidenceToggle/EvidenceToggle'
 import { Icon } from '../Icon/Icon'
 import { SearchBar } from '../SearchBar/SearchBar'
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle'
@@ -67,7 +66,6 @@ export function Header({ onToggleSidebar, sidebarOpen, menuButtonRef, onProjectC
           </a>
         )}
 
-        <EvidenceToggle />
         <ThemeToggle />
       </div>
     </header>
