@@ -36,7 +36,7 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Pasarela | Sistema externo que da la cuenta de pago del comercio en la inscripción | [Integraciones](/qr-management/arquitectura/integraciones) |
 | Puerto | Lo que el negocio necesita de afuera, escrito como una interfaz del código. Un adaptador lo cumple | [Visión general](/qr-management/arquitectura) |
 | QR de cobro | Código QR con el que un comercio cobra. QR Management gestiona su inscripción y sus devoluciones | [Qué es el servicio](/qr-management) |
-| Redis | Almacén de datos en memoria, rápido de consultar. QR Management lo usa para la caché de usuarios, la de comercios y el bloqueo por intentos | [Datos](/qr-management/arquitectura/datos) |
+| Redis | Almacén de datos en memoria, rápido de consultar. QR Management lo usa para la caché del usuario, la de comercios y el bloqueo por intentos | [Datos](/qr-management/arquitectura/datos) |
 | S3 | Servicio de AWS para guardar archivos. Key Management lee de él el certificado con el que llama a los bancos | [Integraciones](/key-management/arquitectura/integraciones) |
 | Sucursal | Sede de un comercio, con nombre, dirección, ciudad, cuenta bancaria y administrador propios | [Sucursales](/qr-management/api/sucursales) |
 | Tarjeta de exhibición | Documento PDF de un comercio para el que QR Management MSC crea URL temporales de carga o consulta | [Tarjeta de exhibición](/qr-management-msc/api/tarjeta-exhibicion) |

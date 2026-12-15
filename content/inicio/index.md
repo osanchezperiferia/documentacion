@@ -19,13 +19,15 @@ Para hacer su trabajo, el servicio llama por HTTP a otros sistemas y deja mensaj
 
 ## Dónde guardan sus datos
 
-En los servicios documentados, los datos van en tres lugares:
+En los servicios documentados, los datos van sobre todo en tres lugares:
 
 | Lugar | Qué guarda | Ejemplo en QR Management |
 |---|---|---|
 | DynamoDB | Las tablas propias del servicio | Sucursales, inscripciones, devoluciones y errores de QR. Ver [Datos](/qr-management/arquitectura/datos) |
 | Redis | Datos de consulta rápida (caché) y contadores que vencen | El perfil del usuario y el del comercio, que solo lee, y el bloqueo por intentos fallidos |
 | Parameter Store | La configuración que no está en el repositorio, como las URLs de los otros sistemas | La lee al arrancar, bajo una ruta que depende del ambiente. Ver [Configuración](/qr-management/configuracion) |
+
+Además, Security Layer guarda los usuarios del portal en Cognito. QR Management MSC usa buckets de S3 para las tarjetas de exhibición y los comprobantes de reversión. Ver [Datos de Security Layer](/security-layer/arquitectura/datos) y [Datos de QR Management MSC](/qr-management-msc/arquitectura/datos).
 
 ## Microservicios documentados
 
