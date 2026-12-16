@@ -19,7 +19,7 @@ El valor base de cada URL no está en el repositorio: sale de Parameter Store al
 
 La cola es de SQS y el servicio escribe en ella con Micronaut JMS, a través de la librería interna de analítica.
 
-| Cola | Nombre (propiedad y valor) | Lee o escribe | Para qué | Detalle |
+| Cola | Nombre (propiedad y valor en `application.yml`) | Lee o escribe | Para qué | Detalle |
 |---|---|---|---|---|
 | Cola de analítica | `aws.sqs.analytic-queue`; no está en `application.yml` y la librería pone por defecto `dale-portal-sqs-analytics-kinesis-sender` · `AnalyticMessageQueue.class` en `dale-portal-lib-analytics-queuer-3.0.0-0.3.jar` | Escribe | Dejar un evento `GET_TRX_PRODUCT` con el resultado de cada consulta | [Consultar transacciones por producto](../api/transacciones/consultar-por-producto.md#mensaje-a-la-cola-de-analítica) |
 

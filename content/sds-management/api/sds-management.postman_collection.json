@@ -125,26 +125,21 @@
       ]
     },
     {
-      "name": "Salud",
-      "item": [
-        {
-          "name": "Estado del servicio",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "health"
-              ]
-            },
-            "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica micronaut-management.\n\nPágina en el visor: /sds-management/primeros-pasos/correr-en-local"
-          }
-        }
-      ]
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica micronaut-management.\n\nPágina en el visor: /sds-management/primeros-pasos/correr-en-local"
+      }
     }
   ],
   "variable": [

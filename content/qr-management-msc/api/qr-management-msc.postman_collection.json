@@ -1,13 +1,14 @@
 {
   "info": {
     "name": "QR Management MSC",
-    "description": "Endpoints de QR Management MSC, del commit 15bfdbc53ebeac99732ba3df800b73ad76ebcd63. Antes de enviar, cambia la variable baseUrl.",
+    "description": "Endpoints HTTP de QR Management MSC, generados desde sus controladores. Commit 15bfdbc5 (rama develop), el del manifest del visor.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080"
+      "value": "http://localhost:8080",
+      "type": "string"
     }
   ],
   "item": [
