@@ -15,7 +15,8 @@
     "test": "node --import ./test/setup.mjs --test \"test/*.test.mjs\"",
     "pdf": "node scripts/preparar.mjs --sin-build && npm run build && node scripts/pdf.mjs",
     "pdf:solo": "node scripts/preparar.mjs && node scripts/pdf.mjs",
-    "diagramas": "node scripts/preparar.mjs && node --import ./test/setup.mjs scripts/diagramas.mjs"
+    "diagramas": "node scripts/preparar.mjs && node --import ./test/setup.mjs scripts/diagramas.mjs",
+    "paquete": "node scripts/preparar.mjs && node scripts/paquete.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

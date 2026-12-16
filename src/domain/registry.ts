@@ -175,9 +175,9 @@ export function startsSheet(page: Pick<Page, 'path' | 'folder'>, previous?: Pick
   return top === 'api' && page.folder.includes('/') && previous.folder !== page.folder
 }
 
-/** Título de la vista de impresión; Chrome lo usa como nombre del PDF. */
-export function pdfTitle(project: Pick<Project, 'name' | 'updated'>) {
-  return [project.name, 'documentación', project.updated].filter(Boolean).join(' - ')
+/** Título de la vista de impresión y nombre del PDF descargado, sin fecha: Chrome lo guarda en los metadatos del PDF. */
+export function pdfTitle(project: Pick<Project, 'name'>) {
+  return `${project.name} - documentación`
 }
 
 /** Pie de cada hoja del PDF, salvo la portada. */

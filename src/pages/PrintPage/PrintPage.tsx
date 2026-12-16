@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { lazyMarkdown } from '../../components/MarkdownPage/lazyMarkdown'
 import { PageLoading } from '../../components/MarkdownPage/PageLoading'
 import { usePageContent } from '../../domain/pageContent'
-import { formatDate, menuPages, pdfTitle, printFooter, printNumbers, sectionGroups, sectionIndex, sectionPages, sectionTrail, startsSheet } from '../../domain/registry'
+import { menuPages, pdfTitle, printFooter, printNumbers, sectionGroups, sectionIndex, sectionPages, sectionTrail, startsSheet } from '../../domain/registry'
 import type { Page, Project, Section } from '../../domain/types'
 import { useTheme } from '../../theme/ThemeContext'
 import { NotFoundPage } from '../NotFoundPage/NotFoundPage'
@@ -81,13 +81,12 @@ export function PrintDocument({ project }: { project: Project }) {
   const pages = menuPages(project)
   const numbers = printNumbers(project)
   const anchor = (page: Page) => `pagina-${pages.indexOf(page) + 1}`
-  // Portada: los datos del manifest que estén definidos, en este orden.
+  // Portada: los datos del manifest que estén definidos, en este orden. Sin fecha: el PDF no la muestra.
   const facts = ([
     ['Grupo', project.group],
     ['Versión', project.version],
     ['Rama', project.branch && <code>{project.branch}</code>],
     ['Commit', project.commit && <code>{project.commit}</code>],
-    ['Actualizado', project.updated && <time dateTime={project.updated}>{formatDate(project.updated)}</time>],
     ['Estado', project.status],
   ] satisfies [string, ReactNode][]).filter(([, value]) => Boolean(value))
   // Sección de primer nivel de cada página, para su número y su rótulo.

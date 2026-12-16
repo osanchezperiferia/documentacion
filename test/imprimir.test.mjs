@@ -8,6 +8,7 @@ import { menuPages, pdfTitle, printFooter, printNumbers, startsSheet } from '../
 import { rehypePrintBlocks, rehypePrintDesign } from '../src/components/MarkdownPage/printBlocks.ts'
 import { diagramRatio, isWideDiagram } from '../src/components/MermaidDiagram/diagramShape.ts'
 import { pdfProjects } from '../scripts/pdfProjects.mjs'
+import { stripPdfDates } from '../scripts/pdfGenerate.mjs'
 import { contentHash, pdfDirectory, pdfWarning, pdfWarnings } from '../scripts/pdfStatus.mjs'
 import { demo } from './proyecto.mjs'
 
@@ -19,10 +20,30 @@ function publish(files, extra) {
 
 const paths = (project) => menuPages(project).map((page) => page.path)
 
-test('el PDF se llama "<proyecto> - documentación - <updated>" y su pie lleva el nombre del proyecto', () => {
-  assert.equal(pdfTitle({ name: 'QR Management', updated: '2026-12-10' }), 'QR Management - documentación - 2026-12-10')
+test('el PDF se llama "<proyecto> - documentación", sin fecha, y su pie lleva el nombre del proyecto', () => {
+  assert.equal(pdfTitle({ name: 'QR Management', updated: '2026-12-10' }), 'QR Management - documentación')
   assert.equal(pdfTitle({ name: 'QR Management' }), 'QR Management - documentación')
   assert.equal(printFooter({ name: 'QR Management' }), 'QR Management — Documentación técnica')
+})
+
+test('la portada del PDF no muestra la fecha: su ficha no lleva "Actualizado" ni updated', () => {
+  const source = fs.readFileSync(new URL('../src/pages/PrintPage/PrintPage.tsx', import.meta.url), 'utf8')
+  assert.doesNotMatch(source, /Actualizado/)
+  assert.doesNotMatch(source, /\.updated\b/)
+  assert.doesNotMatch(source, /formatDate/)
+})
+
+test('stripPdfDates quita CreationDate y ModDate sin mover ningún byte', () => {
+  const info = "1 0 obj\n<</Producer (Skia/PDF m140)\n/CreationDate (D:20261216141632+00'00')\n/ModDate (D:20261216141632+00'00')>>\nendobj\nxref\n"
+  const pdf = Buffer.from(`%PDF-1.4\n${info}`, 'latin1')
+  const clean = stripPdfDates(pdf)
+  assert.equal(clean.length, pdf.length)
+  const text = clean.toString('latin1')
+  assert.doesNotMatch(text, /CreationDate|ModDate|D:2026/)
+  assert.match(text, /\/Producer \(Skia\/PDF m140\)/)
+  assert.equal(text.indexOf('xref'), pdf.toString('latin1').indexOf('xref'))
+  // Paréntesis escapados dentro de la fecha tampoco la cortan.
+  assert.equal(stripPdfDates(Buffer.from('/ModDate (D:2026\\) x)>>')).toString(), `${' '.repeat(21)}>>`)
 })
 
 test('el PDF sigue el menú: inicio, raíz y cada sección con sus internas', () => {

@@ -1,0 +1,89 @@
+// Arma el paquete de entrega de cada servicio en exportes/paquetes/<id>/ (ignorada en git):
+//   <id>.pdf, <id>.postman_collection.json (si existe) y diagramas/ (estructura numerada e indice.html).
+//   npm run paquete                    -> todos los proyectos de content/ salvo los _ e inicio
+//   npm run paquete -- qr-management   -> solo los indicados
+// Genera el PDF con lo mismo que npm run pdf:solo (pdfGenerate.mjs: también actualiza public/pdf/<id>.pdf y su .json)
+// y los diagramas con lo mismo que npm run diagramas (diagramExport.mjs, en exportes/diagramas/<id>/); después
+// borra el paquete anterior y lo copia todo (paqueteFiles.mjs).
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { findBrowser, launchBrowser, serveDist } from './headlessChrome.mjs'
+import { generatePdf } from './pdfGenerate.mjs'
+import { diagramsDirectory, packageFiles, packageServices, packagesDirectory, writePackage } from './paqueteFiles.mjs'
+
+// diagramExport.mjs importa src/domain/registry.ts: primero los hooks que lo resuelven en Node.
+await import('../test/setup.mjs')
+const { createDiagramExporter } = await import('./diagramExport.mjs')
+
+const root = path.resolve(fileURLToPath(import.meta.url), '../..')
+const dist = path.join(root, 'dist')
+const contentDir = path.join(root, 'content')
+
+function fail(message) {
+  console.error(message)
+  process.exit(1)
+}
+
+if (!fs.existsSync(path.join(dist, 'index.html'))) fail('No existe dist/index.html: corre primero "npm run build".')
+
+let ids
+try {
+  ids = packageServices(contentDir, process.argv.slice(2))
+} catch (error) {
+  fail(`No se pueden armar los paquetes: ${error.message}.`)
+}
+if (!ids.length) fail('No hay servicios en content/.')
+
+const browser = findBrowser()
+if (!browser) fail('No encontré Chrome ni Edge. Indica la ruta del ejecutable con la variable CHROME.')
+
+const { server, origin } = await serveDist(dist)
+const { send, close } = launchBrowser(browser)
+const { exportProject } = createDiagramExporter({ send, origin, contentDir })
+
+const results = []
+let failures = 0
+try {
+  for (const id of ids) {
+    const started = Date.now()
+    console.log(`${id}...`)
+    try {
+      await generatePdf({ send, origin, root, id })
+      const diagrams = await exportProject(id, diagramsDirectory(root, id))
+      for (const problem of diagrams.problems) console.error(`  ${problem}`)
+      const files = packageFiles(root, id)
+      writePackage(root, id, files)
+      const count = (extension) => files.filter(({ to }) => to.startsWith('diagramas/') && to.endsWith(extension)).length
+      const result = {
+        id,
+        pdf: files.some(({ to }) => to === `${id}.pdf`),
+        postman: files.some(({ to }) => to.endsWith('.postman_collection.json')),
+        mermaid: diagrams.expected,
+        svg: count('.svg'),
+        png: count('.png'),
+        seconds: (Date.now() - started) / 1000,
+      }
+      results.push(result)
+      if (diagrams.problems.length || result.svg !== result.mermaid || result.png !== result.mermaid) failures++
+    } catch (error) {
+      failures++
+      results.push({ id, error: error.message })
+      console.error(`  ${error.message}`)
+    }
+  }
+} finally {
+  await close()
+  server.close()
+}
+
+console.log(`\nPaquetes en ${packagesDirectory(root)}`)
+for (const result of results) {
+  if (result.error) {
+    console.log(`${result.id}: ❌ ${result.error}`)
+    continue
+  }
+  const diagrams = result.svg === result.mermaid && result.png === result.mermaid ? '✅' : `❌ (${result.mermaid} bloques mermaid)`
+  console.log(`${result.id}: PDF ${result.pdf ? '✅' : '❌'}, Postman ${result.postman ? '✅' : '—'}, ${result.svg} SVG y ${result.png} PNG ${diagrams}  ${result.seconds.toFixed(1)} s`)
+}
+process.exit(failures ? 1 : 0)
