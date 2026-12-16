@@ -18,6 +18,8 @@ El código valida y traduce el producto, pero no lo envía a ATH: la consulta a 
 |---|---|---|---|
 | GET | `/product/transactions` | Consulta en ATH las transacciones del comercio en un rango de fechas y devuelve una página | [Consultar transacciones por producto](consultar-por-producto.md) |
 
-## De dónde salen los datos
+## Dónde se guarda
 
-Del usuario y del comercio en Redis, que el servicio lee por las librerías internas, y de las respuestas del servicio de selección de cuenta y de ATH. El servicio no tiene tablas propias. Ver [Datos](../../arquitectura/datos.md).
+El servicio no guarda las transacciones ni tiene tablas propias: las pide a ATH en cada consulta. Lee el usuario y el comercio en Redis por las librerías internas, y la librería guarda en la caché el comercio que no estaba. Ver [Datos](../../arquitectura/datos.md).
+
+Fichas en el diccionario de datos: [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario), [Caché de comercios](../../arquitectura/datos.md#caché-de-comercios), [Tabla de comercios](../../arquitectura/datos.md#tabla-de-comercios) y [Llave pública del usuario](../../arquitectura/datos.md#llave-pública-del-usuario).

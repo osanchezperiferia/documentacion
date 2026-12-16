@@ -30,7 +30,7 @@ Estos errores los producen Micronaut o el filtro de sesión, antes de llegar al 
 | Falta una cabecera obligatoria | 400 | JSON de Micronaut con `Required Header [<cabecera>] not specified`. La petición no llega al controlador |
 | `idtoken` que no se descifra, o descifrado con partes separadas por punto y una carga que no es JSON | 500 | JSON del [filtro de sesión](#filtro-de-sesión): `{"code":500,"message":"Internal Server Error"}` o `{"code":500,"message":"Cannot load the token information"}`. La petición no llega al controlador |
 
-El repositorio tiene manejadores para los dos primeros casos, que responderían HTTP 200 con `4100`, pero Micronaut no los usa. Usan `@Error` en clases que no son controladores, y Micronaut solo registra los métodos `@Error` de clases `@Controller`. Comprobado en `DefaultBeanContext` (micronaut-inject) y `AnnotatedMethodRouteBuilder` (micronaut-router), en la versión 3.6.0 que hay en la caché de Gradle; no se probó con una llamada. [UnsatisfiedHeaderRouteExceptionHandler.java · 21-34](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/exception/handler/UnsatisfiedHeaderRouteExceptionHandler.java#L21-L34), [UnsatisfiedQueryValueRouteExceptionHandler.java · 21-34](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/exception/handler/UnsatisfiedQueryValueRouteExceptionHandler.java#L21-L34)
+El repositorio tiene manejadores para los dos primeros casos, que responderían HTTP 200 con `4100`, pero Micronaut no los usa. Usan `@Error` en clases que no son controladores, y Micronaut solo registra los métodos `@Error` de clases `@Controller`. Comprobado en `DefaultBeanContext` (micronaut-inject) y `AnnotatedMethodRouteBuilder` (micronaut-router), en la versión 3.6.1 que usa el proyecto; no se probó con una llamada. [UnsatisfiedHeaderRouteExceptionHandler.java · 21-34](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/exception/handler/UnsatisfiedHeaderRouteExceptionHandler.java#L21-L34), [UnsatisfiedQueryValueRouteExceptionHandler.java · 21-34](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/exception/handler/UnsatisfiedQueryValueRouteExceptionHandler.java#L21-L34)
 
 Por ejemplo, la consulta sin el parámetro `startDate`:
 
@@ -56,7 +56,7 @@ Por ejemplo, la consulta sin el parámetro `startDate`:
 }
 ```
 
-> **Por validar.** El cuerpo del ejemplo sigue el formato de error por defecto de Micronaut 3; no se probó con una llamada.
+El cuerpo es el formato de error por defecto de Micronaut 3.6.1, la versión que fija el proyecto. [gradle.properties · 2](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/gradle.properties#L2)
 
 ## Autenticación y autorización
 

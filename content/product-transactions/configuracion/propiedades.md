@@ -55,17 +55,6 @@ Las librerías internas leen además estas propiedades, comprobadas en los texto
 
 El mismo tiempo de espera se usa para conectar y para leer, en los dos clientes. [HttpClientProductTransactionsConfiguration.java · 78-82](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/httpclient/HttpClientProductTransactionsConfiguration.java#L78-L82)
 
-## Integraciones
-
-| Propiedad | Para qué sirve | Origen | Evidencia |
-|---|---|---|---|
-| `ath.config.url` | URL de ATH para consultar las transacciones | Parameter Store | [ParameterStoreImpl.java · 20-21](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/parameterstore/ParameterStoreImpl.java#L20-L21) |
-| `ath.config.request-channel` | Canal que el servicio lee y guarda en la consulta, pero no envía a ATH | Parameter Store | [ParameterStoreImpl.java · 23-24](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/parameterstore/ParameterStoreImpl.java#L23-L24), [ProductTransactionService.java · 187](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/service/ProductTransactionService.java#L187) |
-| `qr.generation.requestHeaders.apigw-api-id` | Cabecera `x-apigw-api-id` de ATH | Parameter Store | [ParameterStoreImpl.java · 29-30](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/parameterstore/ParameterStoreImpl.java#L29-L30) |
-| `qr.apikeycore` | Cabecera `X-API-Key` de ATH | Parameter Store | [ParameterStoreImpl.java · 32-33](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/parameterstore/ParameterStoreImpl.java#L32-L33) |
-| `qr.account-selection.consumers.api` | URL del servicio de selección de cuenta | Parameter Store | [AccountSelectionConsumer.java · 60-61](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/portal/impl/AccountSelectionConsumer.java#L60-L61) |
-| `qr.account-selection.jwt-hash` | Clave con la que `JwtManger` lee el token de la selección de cuenta | Parameter Store | [AccountSelectionConsumer.java · 63-64](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/portal/impl/AccountSelectionConsumer.java#L63-L64), [AccountSelectionConsumer.java · 116-124](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/portal/impl/AccountSelectionConsumer.java#L116-L124) |
-
 ## Seguridad y cifrado
 
 Todas las leen las librerías internas, comprobadas en los textos `${...}` de sus `.class`.
@@ -77,3 +66,34 @@ Todas las leen las librerías internas, comprobadas en los textos `${...}` de su
 | `cipher.aes.double-way.secret-key`, `cipher.aes.transformation.frontend` | Clave y algoritmo AES con que se descifra `kpub`, la llave pública del usuario | Parameter Store | `UserInfoRedisService.class` en `dale-portal-lib-encryption-utilities-3.6.0-0.28.jar` |
 | `cipher.rsa.transformation` | Algoritmo RSA para cifrar el teléfono y el correo del pagador, y para descifrar los datos del comercio que vienen de la tabla | Parameter Store | `RSAEncryptionTransitService.class` y `RSADecryptionService.class` en `dale-portal-lib-encryption-utilities-3.6.0-0.28.jar` |
 | `cipher.rsa.private-key` | Llave RSA con que la librería de Redis descifra los datos del comercio que lee de la tabla | Parameter Store | `RSADecryptionService.class` en el mismo `.jar`, `RsaDecryptionLibrary.class` en `dale-portal-lib-redis-utilities-3.6.0-0.18.jar` |
+
+Estas otras las lee el código del servicio:
+
+| Propiedad | Para qué sirve | Origen | Evidencia |
+|---|---|---|---|
+| `qr.generation.requestHeaders.apigw-api-id` | Cabecera `x-apigw-api-id` de ATH | Parameter Store | [ParameterStoreImpl.java · 29-30](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/parameterstore/ParameterStoreImpl.java#L29-L30) |
+| `qr.apikeycore` | Cabecera `X-API-Key` de ATH | Parameter Store | [ParameterStoreImpl.java · 32-33](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/parameterstore/ParameterStoreImpl.java#L32-L33) |
+| `qr.account-selection.jwt-hash` | Clave con la que `JwtManger` lee el token de la selección de cuenta | Parameter Store | [AccountSelectionConsumer.java · 63-64](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/portal/impl/AccountSelectionConsumer.java#L63-L64), [AccountSelectionConsumer.java · 116-124](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/portal/impl/AccountSelectionConsumer.java#L116-L124) |
+
+## Servicios externos
+
+La URL de ATH (`ath.config.url`) y la del servicio de selección de cuenta (`qr.account-selection.consumers.api`) llegan de Parameter Store. Cada una, con lo que le agrega el código y su evidencia, está en [Integraciones](../arquitectura/integraciones.md).
+
+## Otras
+
+| Propiedad | Para qué sirve | Origen | Evidencia |
+|---|---|---|---|
+| `ath.config.request-channel` | Canal que el servicio lee y guarda en la consulta, pero no envía a ATH | Parameter Store | [ParameterStoreImpl.java · 23-24](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/parameterstore/ParameterStoreImpl.java#L23-L24), [ProductTransactionService.java · 187](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/service/ProductTransactionService.java#L187) |
+
+## Elementos
+
+La configuración se lee con `@Value` y `@Property` en estas clases; solo `SqsConfiguration` es `@ConfigurationProperties`.
+
+| Elemento | Qué es | Evidencia |
+|---|---|---|
+| `ParameterStoreImpl` | Lee las propiedades de ATH, de la cabecera `Application` y de las cabeceras de ATH | [ParameterStoreImpl.java · 16-34](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/parameterstore/ParameterStoreImpl.java#L16-L34) |
+| `IntegrationTimeoutProperties` | Calcula al arrancar el tiempo de espera de las integraciones | [IntegrationTimeoutProperties.java · 17-37](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/httpclient/IntegrationTimeoutProperties.java#L17-L37) |
+| `HttpClientProductTransactionsConfiguration` | Lee el pool de conexiones y arma el cliente Apache HttpClient | [HttpClientProductTransactionsConfiguration.java · 35-44](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/httpclient/HttpClientProductTransactionsConfiguration.java#L35-L44) |
+| `SqsConfiguration` | Lee el endpoint y la región del cliente de SQS | [SqsConfiguration.java · 16-26](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/queue/SqsConfiguration.java#L16-L26) |
+| `AccountSelectionConsumer` | Lee la URL y la clave del token del servicio de selección de cuenta | [AccountSelectionConsumer.java · 60-64](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/portal/impl/AccountSelectionConsumer.java#L60-L64) |
+| `ATHHttpClientConfiguration` y `SslConfig` | Leen el certificado, el pool y el grupo de hilos de un cliente que no se usa. Ver [Inconsistencias](inconsistencias.md) | [ATHHttpClientConfiguration.java · 32-42](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/provider/ath/ATHHttpClientConfiguration.java#L32-L42), [SslConfig.java · 25-29](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/SslConfig.java#L25-L29) |

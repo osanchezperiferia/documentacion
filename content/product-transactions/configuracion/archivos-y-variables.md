@@ -31,6 +31,5 @@ Solo las que el código o la configuración del proyecto leen y que hacen falta 
 | `MICRONAUT_ENVIRONMENTS` | Activa entornos de Micronaut. En un equipo de desarrollo hace falta con `ec2`, porque Parameter Store solo se carga con ese entorno activo. Equivale a la propiedad de sistema `micronaut.environments` | `DefaultEnvironment` de micronaut-inject |
 | `MICRONAUT_SERVER_PORT` | Cambia el puerto HTTP, que si no vale 8080. Micronaut la convierte en `micronaut.server.port` | `EnvironmentPropertySource` de micronaut-inject |
 | `AWS_REGION` | Región del cliente de Parameter Store, si no está en el perfil de AWS | `CredentialsAndRegionFactory` de micronaut-aws-sdk-v2 3.7.0 |
-| `TZ` | Zona horaria del proceso. Ningún código la lee por nombre; la cabecera `Date` que va a ATH se arma sin zona, con la hora del proceso | [Utils.java · 22-25](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/util/Utils.java#L22-L25) |
 
 Cómo usarlas para arrancar el servicio está en [Correr en local](../primeros-pasos/correr-en-local.md#configuración-mínima).

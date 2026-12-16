@@ -51,28 +51,28 @@ Las fechas del ejemplo son solo valores de prueba: el código no define su forma
 
 ## Salida
 
-Todas las respuestas del código son HTTP 200 con un objeto que tiene `stateCode` y, solo en el éxito, `data`. Los casos de HTTP 400 y 500 de Micronaut y del filtro de sesión están en [Cómo responde la API](../index.md#cómo-responde-la-api). [GenericData.java · 21-25](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/application/data/GenericData.java#L21-L25)
+Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). Todas las respuestas del código son HTTP 200 con un objeto que tiene `stateCode` y, solo en el éxito, `data`. Los casos de HTTP 400 y 500 de Micronaut y del filtro de sesión están en esa página. [GenericData.java · 21-25](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/application/data/GenericData.java#L21-L25)
 
 ### Respuestas
 
-| HTTP | `stateCode` | Cuándo ocurre | ¿Envía analítica? |
-|---|---|---|---|
-| 200 | `2000` | ATH devolvió transacciones y se pudieron convertir y cifrar | Sí, `2000` |
-| 200 | `4004` | ATH respondió sin transacciones: `PmtInfo.page1` vacío o ausente | Sí, `4004` |
-| 200 | `4100` | `Application` no es un valor habilitado, o una cabecera o un parámetro llegó vacío | No |
-| 200 | `4100` | Falló la selección de cuenta: respondió 401 u otro código distinto de 200, su cuerpo contiene `4004`, no respondió a tiempo, no trajo cuerpo o su token no se pudo leer | Sí, `4100` con `Bad request` |
-| 200 | `4100` | El banco de la cuenta no es `BBOG`, `BPOP`, `BOCC`, `BAVV` ni `DALE`, el producto no es válido o el filtro no dejó el usuario del token | Sí, `4100` con `Bad request` |
-| 200 | `4100` | ATH no respondió a tiempo, falló la llamada, su respuesta no trae `MsgRsHdr`, trae `MsgRsHdr.status.statusCode` igual a `600`, o le faltan `MsgRsHdr.status` o `PmtInfo` | Sí, `4100` |
-| 200 | `4100` | Una transacción de ATH no trae un bloque que el servicio lee, como `PayerInfo` o `CurAmt` | Sí, dos eventos: `2000` y `4100` |
-| 200 | `4109` | No se pudo leer la caché del usuario | No |
-| 200 | `4110` | No se pudo leer la caché de comercios ni la tabla | Sí, `4110` |
-| 200 | `4117` | No se encontró la llave pública del usuario para cifrar el teléfono o el correo | Sí, `2000` |
+| HTTP | `stateCode` | Cuándo ocurre |
+|---|---|---|
+| 200 | `2000` | ATH devolvió transacciones y se pudieron convertir y cifrar. Envía la analítica con `2000` |
+| 200 | `4004` | ATH respondió sin transacciones: `PmtInfo.page1` vacío o ausente. Envía la analítica con `4004` |
+| 200 | `4100` | `Application` no es un valor habilitado, o una cabecera o un parámetro llegó vacío. No envía analítica |
+| 200 | `4100` | Falló la selección de cuenta: respondió 401 u otro código distinto de 200, su cuerpo contiene `4004`, no respondió a tiempo, no trajo cuerpo o su token no se pudo leer. Envía la analítica con `4100` y `Bad request` |
+| 200 | `4100` | El banco de la cuenta no es `BBOG`, `BPOP`, `BOCC`, `BAVV` ni `DALE`, el producto no es válido o el filtro no dejó el usuario del token. Envía la analítica con `4100` y `Bad request` |
+| 200 | `4100` | ATH no respondió a tiempo, falló la llamada, su respuesta no trae `MsgRsHdr`, trae `MsgRsHdr.status.statusCode` igual a `600`, o le faltan `MsgRsHdr.status` o `PmtInfo`. Envía la analítica con `4100` |
+| 200 | `4100` | Una transacción de ATH no trae un bloque que el servicio lee, como `PayerInfo` o `CurAmt`. Envía dos eventos de analítica: `2000` y `4100` |
+| 200 | `4109` | No se pudo leer la caché del usuario. No envía analítica |
+| 200 | `4110` | No se pudo leer la caché de comercios ni la tabla. Envía la analítica con `4110` |
+| 200 | `4117` | No se encontró la llave pública del usuario para cifrar el teléfono o el correo. Ya envió la analítica con `2000` |
 
 [HeaderValidator.java · 30-42](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/application/validator/HeaderValidator.java#L30-L42), [RequiredValueExceptionHandler.java · 29-36](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/application/exception/handler/RequiredValueExceptionHandler.java#L29-L36), [ProductTransactionService.java · 95-153](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/service/ProductTransactionService.java#L95-L153), [ProductTransactionService.java · 205-266](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/service/ProductTransactionService.java#L205-L266), [ApplicationCodeConstant.java · 15-25](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/constant/ApplicationCodeConstant.java#L15-L25)
 
 El código tiene el `stateCode` `5006` para un error de token, pero ninguna parte del servicio lanza ese error, así que no ocurre. [ProductTransactionService.java · 118-122](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/service/ProductTransactionService.java#L118-L122)
 
-> **Por validar.** Si `4100` es el código que se busca cuando ATH no responde, cuando la selección de cuenta no trae cuerpo o cuando a ATH le falta un bloque. El código llega ahí porque un valor nulo provoca un error que atrapa el `catch` general.
+Cuando ATH no responde, cuando la selección de cuenta no trae cuerpo o cuando a ATH le falta un bloque, el código llega a `4100` porque un valor nulo provoca un error que atrapa el `catch` general. Ver la fila del `catch` general en [Inconsistencias](../../configuracion/inconsistencias.md). [ProductTransactionService.java · 142-153](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/service/ProductTransactionService.java#L142-L153)
 
 Cuando el `stateCode` es `2000`, `data` trae:
 
@@ -215,7 +215,7 @@ sequenceDiagram
 **Paso a paso del diagrama**
 
 1. El cliente envía el `GET` con los cinco parámetros y las cuatro cabeceras. Si falta alguno, Micronaut responde HTTP 400. [ProductTransactionsController.java · 74-85](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/application/controller/ProductTransactionsController.java#L74-L85)
-2. El filtro de sesión de la librería descifra `idtoken` y deja el usuario en la petición; si no puede, responde HTTP 500. Ver [Filtro de sesión](../index.md#filtro-de-sesión).
+2. El filtro de sesión de la librería descifra `idtoken` y deja el usuario en la petición; si no puede, responde HTTP 500. Ver [Filtro de sesión](../index.md#filtro-de-sesión). `SessionFilter.class` en `dale-portal-lib-encryption-utilities-3.6.0-0.28.jar`
 3. El handler revisa que `Application` sea un valor habilitado y que ninguna cabecera ni parámetro llegue en blanco; si no, responde `4100`. Arma el modelo de entrada. [ProductTransactionsHandler.java · 48-66](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/application/handler/ProductTransactionsHandler.java#L48-L66), [HeaderValidator.java · 30-42](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/application/validator/HeaderValidator.java#L30-L42), [ProductTransactionMapper.java · 21-36](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/application/mapper/ProductTransactionMapper.java#L21-L36)
 4. Pide a la librería de Redis el usuario del token. [ProductTransactionService.java · 96](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/service/ProductTransactionService.java#L96), [UserCacheAdapter.java · 30-38](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/UserCacheAdapter.java#L30-L38) Ficha en el diccionario de datos: [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario).
 5. Recibe el usuario. Si falla, responde `4109` sin enviar analítica. [ProductTransactionService.java · 124-128](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/service/ProductTransactionService.java#L124-L128)
@@ -332,7 +332,9 @@ El campo del estado se llama `status`, en minúscula, dentro de `MsgRsHdr`, y su
 
 ### Mensaje a la cola de analítica
 
-Cada consulta que llega al servicio de dominio deja un evento en la cola de `aws.sqs.analytic-queue`, salvo cuando falla la caché del usuario. Lo envía la librería de analítica con `AnalyticMessageService`, en otro hilo. Un error al enviarlo solo va al log. [AnalyticsService.java · 40-69](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/service/AnalyticsService.java#L40-L69), [AnalyticsEventQueryTransactionsByProductIntegrationAdapter.java · 39-63](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/AnalyticsEventQueryTransactionsByProductIntegrationAdapter.java#L39-L63)
+- **Cola:** propiedad `aws.sqs.analytic-queue`. Si no está definida, la librería de analítica usa `dale-portal-sqs-analytics-kinesis-sender`; `application.yml` no la define. `AnalyticMessageQueue.class` en `dale-portal-lib-analytics-queuer-3.0.0-0.3.jar`, [application.yml · 21-26](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/resources/application.yml#L21-L26)
+
+Cada consulta que llega al servicio de dominio deja un evento en esa cola, salvo cuando falla la caché del usuario. Lo envía la librería de analítica con `AnalyticMessageService`, en otro hilo. Un error al enviarlo solo va al log. [AnalyticsService.java · 40-69](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/service/AnalyticsService.java#L40-L69), [AnalyticsEventQueryTransactionsByProductIntegrationAdapter.java · 39-63](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/AnalyticsEventQueryTransactionsByProductIntegrationAdapter.java#L39-L63)
 
 | Campo | Origen |
 |---|---|
@@ -358,7 +360,7 @@ El detalle `dateRange` es a su vez una lista con `startDate` y `endDate`. El det
 
 `Audit` y `Source` omiten los campos vacíos, y la librería no llena `advisorId`, `transactionId` ni `source.rsa` si llegan nulos. Comprobado en `Audit.class`, `Source.class` y `AnalyticMessageService.class` de `dale-portal-lib-analytics-queuer-3.0.0-0.3.jar`.
 
-**Salida · lo que escribe en la cola** con el `stateCode` `2000`. Los valores son de ejemplo:
+**Estructura · lo que envía a la cola.** Con el `stateCode` `2000`. Los valores son de ejemplo:
 
 ```json
 {
@@ -369,17 +371,41 @@ El detalle `dateRange` es a su vez una lista con `startDate` y `endDate`. El det
   "timestamp": "<fecha y hora del envío>",
   "result": false,
   "details": [
-    { "key": "statusCode", "value": "2000" },
-    { "key": "commerceId", "value": "MER-001" },
-    { "key": "user", "value": "usuario.prueba" },
-    { "key": "product", "value": "QR" },
-    { "key": "page", "value": "1" },
-    { "key": "records", "value": "10" },
+    {
+      "key": "statusCode",
+      "value": "2000"
+    },
+    {
+      "key": "commerceId",
+      "value": "MER-001"
+    },
+    {
+      "key": "user",
+      "value": "usuario.prueba"
+    },
+    {
+      "key": "product",
+      "value": "QR"
+    },
+    {
+      "key": "page",
+      "value": "1"
+    },
+    {
+      "key": "records",
+      "value": "10"
+    },
     {
       "key": "dateRange",
       "value": [
-        { "key": "startDate", "value": "2026-01-01" },
-        { "key": "endDate", "value": "2026-01-31" }
+        {
+          "key": "startDate",
+          "value": "2026-01-01"
+        },
+        {
+          "key": "endDate",
+          "value": "2026-01-31"
+        }
       ]
     }
   ],
@@ -398,7 +424,7 @@ El detalle `dateRange` es a su vez una lista con `startDate` y `endDate`. El det
 }
 ```
 
-> **Por validar.** Si `result` en `false` en todos los eventos, también en los de éxito, es lo que se busca: el servicio recibe el resultado pero no lo pasa al modelo del evento.
+`result` va en `false` en todos los eventos, también en los de éxito: el servicio recibe el resultado pero no lo pasa al modelo del evento. Ver la fila de `result` en [Inconsistencias](../../configuracion/inconsistencias.md). [AnalyticsService.java · 52-64](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/java/com/avaldigitallabs/ms/domain/service/AnalyticsService.java#L52-L64)
 
 ## Elementos
 
