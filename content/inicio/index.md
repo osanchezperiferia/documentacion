@@ -37,3 +37,4 @@ Además, Security Layer guarda los usuarios del portal en Cognito. QR Management
 | Key Management | Gestiona las llaves de los comercios en el servicio de llaves: inscripción, consulta, actualización, suspensión, bloqueo y eliminación. También pide sugerencias de llave a los bancos y guarda la aceptación de términos y la trazabilidad | [Key Management](/key-management) |
 | Security Layer | Gestiona usuarios, acceso, contraseñas y sesiones; también procesa mensajes de perfil y deshabilitación | [Security Layer](/security-layer) |
 | QR Management MSC | Genera códigos QR, guarda su avance, crea URL firmadas para documentos y procesa una cola de generación | [QR Management MSC](/qr-management-msc) |
+| SDS Management | Registra usuarios en SDS, les asigna o cambia la contraseña y los autentica, por la API o por colas | [SDS Management](/sds-management) |

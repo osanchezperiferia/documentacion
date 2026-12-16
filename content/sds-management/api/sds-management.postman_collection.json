@@ -1,0 +1,157 @@
+{
+  "info": {
+    "name": "SDS Management",
+    "description": "Endpoints HTTP de SDS Management, generados desde sus controladores. Commit cb84c3b1 (rama develop), el del manifest del visor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "Autenticar usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "ipAddress",
+                "value": "0.0.0.0"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/sds-management/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sds-management",
+                "auth"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"typeDocument\": \"CC\",\n  \"numberDocument\": \"1000000001\",\n  \"pass\": \"<contraseña cifrada con RSA, en Base64>\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"sessionId\": \"e4eaaaf2-0000-4000-8000-000000000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Comprueba en SDS si el usuario tiene la contraseña que se envía y responde si la autenticación fue exitosa.\n\nPágina en el visor: /sds-management/api/autenticacion/autenticar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contraseña",
+      "item": [
+        {
+          "name": "Cambiar contraseña",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/sds-management/pass/change",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sds-management",
+                "pass",
+                "change"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"typeDocument\": \"CC\",\n  \"numberDocument\": \"1000000001\",\n  \"pass\": \"<contraseña actual cifrada con RSA, en Base64>\",\n  \"newPass\": \"<contraseña nueva cifrada con RSA, en Base64>\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"sessionId\": \"e4eaaaf2-0000-4000-8000-000000000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Pide a SDS que cambie la contraseña actual del usuario por una nueva y responde si el cambio se hizo.\n\nPágina en el visor: /sds-management/api/contrasena/cambiar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Registro",
+      "item": [
+        {
+          "name": "Registrar usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/sds-management/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sds-management",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentType\": \"CC\",\n  \"documentNumber\": \"1000000001\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Prueba\",\n  \"email\": \"ana.prueba@example.com\",\n  \"numberPhone\": \"3000000000\",\n  \"username\": \"ana.prueba\",\n  \"pass\": \"<contraseña cifrada con RSA, en Base64>\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"ipAddress\": \"0.0.0.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Consulta al usuario en SDS y, según exista o no, le asigna la contraseña o lo registra.\n\nPágina en el visor: /sds-management/api/registro/registrar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Salud",
+      "item": [
+        {
+          "name": "Estado del servicio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica micronaut-management.\n\nPágina en el visor: /sds-management/primeros-pasos/correr-en-local"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}

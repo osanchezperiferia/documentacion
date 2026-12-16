@@ -14,6 +14,7 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Arquitectura hexagonal | Forma de ordenar el código que deja las reglas del negocio en el centro, sin que sepan nada de HTTP, bases de datos ni colas. También se llama de puertos y adaptadores | [Visión general](/qr-management/arquitectura) |
 | ATH | Sistema externo con tres servicios que usa QR Management: consulta de usuario, QR físico y devoluciones | [Con quién se comunica](/qr-management/arquitectura/contexto) |
 | Caché | Copia de datos en un almacén rápido para no pedirlos cada vez. QR Management lee de Redis el perfil del usuario y el del comercio, y no escribe en esas cachés | [Datos](/qr-management/arquitectura/datos) |
+| Certificado de cliente | Archivo con las llaves con que un servicio se identifica ante otro al conectarse por HTTPS. SDS Management lo baja de S3 y lo usa en todas sus llamadas a SDS | [Datos](/sds-management/arquitectura/datos) |
 | Cognito | Servicio de AWS que guarda los usuarios del portal con sus contraseñas, atributos y grupos. Security Layer valida en él el usuario y la contraseña al iniciar sesión y recibe los tokens del usuario | [Datos](/security-layer/arquitectura/datos) |
 | Cola SQS | Fila de mensajes de Amazon SQS: un sistema deja un mensaje y otro lo lee después, sin esperar respuesta | [Integraciones](/qr-management/arquitectura/integraciones) |
 | Comercio | Negocio que usa el portal y cobra con un QR. En la API se identifica por su id (`idCommerce` o `commerceId`) | [Qué es el servicio](/qr-management) |
@@ -38,7 +39,9 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | QR de cobro | Código QR con el que un comercio cobra. QR Management gestiona su inscripción y sus devoluciones | [Qué es el servicio](/qr-management) |
 | Redis | Almacén de datos en memoria, rápido de consultar. QR Management lo usa para la caché del usuario, la de comercios y el bloqueo por intentos | [Datos](/qr-management/arquitectura/datos) |
 | S3 | Servicio de AWS para guardar archivos. Key Management lee de él el certificado con el que llama a los bancos | [Integraciones](/key-management/arquitectura/integraciones) |
+| SDS | Sistema externo de usuarios. SDS Management registra en él a los usuarios, les asigna o cambia la contraseña y los autentica | [Con quién se comunica](/sds-management/arquitectura/contexto) |
 | Sucursal | Sede de un comercio, con nombre, dirección, ciudad, cuenta bancaria y administrador propios | [Sucursales](/qr-management/api/sucursales) |
 | Tarjeta de exhibición | Documento PDF de un comercio para el que QR Management MSC crea URL temporales de carga o consulta | [Tarjeta de exhibición](/qr-management-msc/api/tarjeta-exhibicion) |
+| Token | Texto que un servicio entrega para autorizar llamadas durante un tiempo. SDS Management pide uno, lo guarda mientras no vence y lo envía en cada llamada a SDS | [Integraciones](/sds-management/arquitectura/integraciones) |
 | URL firmada | Dirección temporal de S3 que deja cargar o descargar un archivo sin credenciales de AWS, hasta que vence | [Tarjeta de exhibición](/qr-management-msc/api/tarjeta-exhibicion) |
 | Usuario Aval | Persona que se busca por su banco y su documento en un servicio de ATH | [Usuario Aval](/qr-management/api/usuario-aval) |
