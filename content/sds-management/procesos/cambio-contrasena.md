@@ -68,11 +68,11 @@ sequenceDiagram
 
 1. Un mensaje de la cola de cambio de contraseña inicia el proceso. [ChangePassSDSListener.java · 38-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/queue/ChangePassSDSListener.java#L38-L40)
 2. El listener pasa el mensaje al mismo handler que usa el endpoint. [ChangePassSDSListener.java · 41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/queue/ChangePassSDSListener.java#L41)
-3. El handler toma la fecha de compensación y cifra las dos contraseñas. Si un descifrado falla, el proceso termina con error. [UserChangePassSDSHandler.java · 26-37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/handler/UserChangePassSDSHandler.java#L26-L37)
+3. El handler toma la fecha de compensación y cifra las dos contraseñas. Si un descifrado o un cifrado falla, el proceso termina con el error `"01"`. [UserChangePassSDSHandler.java · 26-37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/handler/UserChangePassSDSHandler.java#L26-L37), [ATHAESEncryptionLibrary.java · 32-45](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/cipher/ATHAESEncryptionLibrary.java#L32-L45)
 4. Al armar las cabeceras, pide el token a la librería. [RequestHeadersFactory.java · 55-56](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L55-L56)
 5. La librería devuelve el token. Si falla, el proceso termina con el error `"01"`. [TokenManagerUtil.java · 30-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/utils/TokenManagerUtil.java#L30-L38)
-6. El handler arma las cabeceras y el body, y llama al servicio de dominio. [UserChangePassSDSHandler.java · 39-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/handler/UserChangePassSDSHandler.java#L39-L42)
-7. El servicio de dominio hace el `POST` de cambio de contraseña. Si una cabecera es nula, el proceso falla aquí. [UserChangePassSDSService.java · 28-29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/service/UserChangePassSDSService.java#L28-L29), [UserPasswordSDSConsumerHttp.java · 40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserPasswordSDSConsumerHttp.java#L40)
+6. El handler arma las cabeceras y el body, y llama al servicio de dominio. Si `typeDocument` llega nulo, el proceso falla aquí. [UserChangePassSDSHandler.java · 39-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/handler/UserChangePassSDSHandler.java#L39-L42), [RequestHeadersFactory.java · 73](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L73)
+7. El servicio de dominio hace el `POST` de cambio de contraseña. Si otra cabecera es nula, el proceso falla aquí. [UserChangePassSDSService.java · 28-29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/service/UserChangePassSDSService.java#L28-L29), [UserPasswordSDSConsumerHttp.java · 40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserPasswordSDSConsumerHttp.java#L40)
 8. SDS responde. Si no hay una respuesta que se pueda leer, el proceso termina con el error `"05"`. [SdsHttpClientExecutor.java · 37-61](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/SdsHttpClientExecutor.java#L37-L61), [UserPasswordSDSConsumerHttp.java · 48-50](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserPasswordSDSConsumerHttp.java#L48-L50)
 9. El servicio de dominio evalúa la respuesta, igual que para el endpoint, y el listener descarta el resultado. [UserChangePassSDSService.java · 30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/service/UserChangePassSDSService.java#L30), [ChangePassSDSListener.java · 41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/queue/ChangePassSDSListener.java#L41)
 
@@ -81,7 +81,7 @@ sequenceDiagram
 ```mermaid
 flowchart TD
   accTitle: Decisiones al procesar un mensaje de cambio de contraseña
-  A["Llega el mensaje"] --> B{"¿Las contraseñas que llegaron se descifraron?"}
+  A["Llega el mensaje"] --> B{"¿Las contraseñas que llegaron se descifraron y se cifraron para SDS?"}
   B -->|No| E1["Termina con error, sin llamar a SDS"]
   B -->|Sí| C{"¿Se obtuvo el token?"}
   C -->|No| E2["Termina con error 01"]
@@ -95,7 +95,52 @@ flowchart TD
 
 ### Llamada a SDS, cambio de contraseña
 
-Es la misma del endpoint, con las mismas cabeceras, el mismo body y la misma lectura de la respuesta: `POST` a `domain.consumers.host` + `domain.resource.uri.password-user`. Ver [Cambiar contraseña](../api/contrasena/cambiar.md#llamada-a-sds-cambio-de-contraseña). [UserPasswordSDSConsumerHttp.java · 36-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserPasswordSDSConsumerHttp.java#L36-L40)
+- **Método y URL:** `POST` al valor de `domain.consumers.host` seguido del de `domain.resource.uri.password-user`, pegados como texto, sin parámetros. [UserSDSParameterStore.java · 29-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/parameter/UserSDSParameterStore.java#L29-L34), [UserPasswordSDSConsumerHttp.java · 36-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserPasswordSDSConsumerHttp.java#L36-L39)
+- **Tiempo de espera:** el mismo de todas las llamadas a SDS (ver [Autenticar usuario](../api/autenticacion/autenticar.md#llamada-a-sds-autenticación)). [IntegrationTimeoutProperties.java · 20-46](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/configuration/provider/sds/IntegrationTimeoutProperties.java#L20-L46)
+- **Qué lee de la respuesta:** `MsgRsHdr`, y de él `Status.StatusCode` y `Status.StatusDesc`. [SdsResponseEvaluator.java · 24-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/service/SdsResponseEvaluator.java#L24-L38)
+
+Lo que recibe SDS:
+
+| Cabecera | Origen |
+|---|---|
+| `X-IBM-Client-Id` | Configuración: `sds.ath.client-id` |
+| `Authorization` | Generado: `<tipo> <token>` de la librería del token |
+| `X-RqUID` | Generado: UUID nuevo |
+| `X-Channel` | Fijo: `GOU` |
+| `X-CompanyId` | Fijo: `0097` |
+| `X-NextDt` | Generado: fecha de compensación, `yyyy-MM-dd'T'HH:mm:ss.SSS'Z'` con la hora local del servidor |
+| `X-Language` | Fijo: `es_CO` |
+| `X-Version` | Configuración: `sds.version` |
+| `X-Name` | Fijo: `GOU` |
+| `Content-Type` | Fijo: `application/json` |
+| `X-GovIssueIdentType` | Mensaje: `typeDocument`, en mayúsculas |
+| `X-IdentSerialNum` | Mensaje: `numberDocument` |
+| `X-IPAddr` | Mensaje: `ipAddress` |
+| `X-SessKey` | Mensaje: `sessionId` |
+
+[RequestHeadersFactory.java · 27-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L27-L34), [RequestHeadersFactory.java · 55-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L55-L76), [CommonConstant.java · 51-68](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/model/constants/CommonConstant.java#L51-L68)
+
+**Estructura · lo que envía al servicio externo**
+
+```json
+{
+  "Device": {
+    "Serial": "Mozilla/5.0"
+  },
+  "SecretList": [
+    {
+      "SecretId": "password",
+      "Secret": "<contraseña actual cifrada para SDS>"
+    },
+    {
+      "SecretId": "password",
+      "Secret": "<contraseña nueva cifrada para SDS>"
+    }
+  ]
+}
+```
+
+`SecretList` es una lista: primero la contraseña actual y después la nueva, las dos con `SecretId` `password`. Los campos sin valor no se envían. [BodySDSRequestFactory.java · 72-89](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/BodySDSRequestFactory.java#L72-L89), [ChangePassSDSRequest.java · 22-29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/request/sds/ChangePassSDSRequest.java#L22-L29)
 
 Deja en el log el mensaje recibido, con las dos contraseñas cifradas con RSA, por `@InboundTrace`. También deja las cabeceras con el token, el body que envía y la respuesta de SDS. [ChangePassSDSListener.java · 39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/queue/ChangePassSDSListener.java#L39), [UserPasswordSDSConsumerHttp.java · 43](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserPasswordSDSConsumerHttp.java#L43), [SdsHttpClientExecutor.java · 41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/SdsHttpClientExecutor.java#L41)
 

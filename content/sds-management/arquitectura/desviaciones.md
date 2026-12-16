@@ -8,7 +8,7 @@ El código de SDS Management está ordenado para que las reglas del negocio qued
 
 La estructura del código es hexagonal: las cuatro partes están separadas en paquetes y las llamadas a SDS pasan por interfaces del dominio. Pero el centro del negocio conoce el formato exacto de lo que envía y recibe de SDS. Los dos puntos más importantes son estos. Las interfaces del dominio reciben y devuelven las clases de infraestructura que se convierten en el JSON de SDS. Y los servicios del dominio deciden el resultado leyendo directamente la respuesta de SDS.
 
-Estas desviaciones se comprobaron buscando en `domain/` y `application/` los `import` de `infraestructure/`, de `application/`, de `io.micronaut.http`, de `org.apache.http` y de las librerías internas `com.avaldigitallabs.lib`.
+Estas desviaciones se comprobaron buscando en `domain/` y `application/` los `import` de `infraestructure/`, de `application/`, de `io.micronaut.http`, de `org.apache.http` y de las librerías internas `com.avaldigitallabs.lib`. La de los modelos sin uso se comprobó de otra forma: buscando en `src/main` qué clases crean esos modelos o inyectan `UserAssignPassSDSFactory`.
 
 | Desviación | Impacto | Por qué importa | Evidencia |
 |---|---|---|---|

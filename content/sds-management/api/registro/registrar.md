@@ -10,7 +10,7 @@ Deja a un usuario en SDS con una contraseña. Primero consulta si el usuario exi
 
 ## Entrada
 
-No lleva cabeceras propias ni parámetros. Si llega `idtoken`, lo lee el [filtro de sesión](../index.md#filtro-de-sesión); el endpoint no lo usa.
+No lleva cabeceras ni parámetros.
 
 ### Body
 
@@ -26,7 +26,7 @@ No lleva cabeceras propias ni parámetros. Si llega `idtoken`, lo lee el [filtro
 | `email`, `numberPhone`, `username`, `bank`, `commercialAdvisor` | Texto | No | Se aceptan pero no se usan. [UserSDSData.java · 19-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/data/UserSDSData.java#L19-L34) |
 | `bulkLoad` | Booleano | No | Se acepta pero no se usa. [UserSDSData.java · 31](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/data/UserSDSData.java#L31) |
 
-El servicio no valida el contenido de ningún campo. Los obligatorios lo son porque, si faltan, la petición falla con HTTP 500: el cliente HTTP de Micronaut rechaza una cabecera con valor nulo (ver [Autenticar usuario](../autenticacion/autenticar.md#entrada)). [UserSDSConsumerHttp.java · 56](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserSDSConsumerHttp.java#L56)
+El servicio no valida el contenido de ningún campo. Los obligatorios lo son porque, si faltan, la petición termina en un error que el servicio no maneja y Micronaut responde HTTP 500. Si falta `documentType`, falla al pasarlo a mayúsculas mientras se arman las cabeceras. Si falta `documentNumber` o `ipAddress`, falla a más tardar en el cliente HTTP de Micronaut, que rechaza una cabecera con valor nulo (comprobado en `NettyHttpHeaders` de Micronaut 3.6.0). [RequestHeadersFactory.java · 73](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L73), [UserSDSConsumerHttp.java · 56](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserSDSConsumerHttp.java#L56)
 
 **Entrada · lo que recibe**
 
@@ -62,7 +62,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | 412 | `statusCode` `"01"` | `FIND USER SDS FAILED` | La consulta a SDS falló sin una respuesta que se pudiera leer, o falló la obtención del token. [UserSDSConsumerHttp.java · 34-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserSDSConsumerHttp.java#L34-L38), [TokenManagerUtil.java · 34-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/utils/TokenManagerUtil.java#L34-L38) |
 | 412 | `statusCode` `"03"` | `ERROR SAVING USER SDS` | El registro en SDS falló sin una respuesta que se pudiera leer. [UserSDSConsumerHttp.java · 41-45](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserSDSConsumerHttp.java#L41-L45) |
 | 412 | `statusCode` `"06"` | `ERROR ASSIGNING PASSWORD TO USER SDS` | La asignación de contraseña falló sin una respuesta que se pudiera leer. [UserSDSConsumerHttp.java · 48-52](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserSDSConsumerHttp.java#L48-L52) |
-| 412 | `statusCode` `"01"` | El de la librería, como `FAILURE RSA DECRYPTION` | La contraseña no se pudo descifrar. No se llama a SDS. [RSADecryptionLibrary.java · 33-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/cipher/RSADecryptionLibrary.java#L33-L40) |
+| 412 | `statusCode` `"01"` | El de la librería, como `FAILURE RSA DECRYPTION` | La contraseña no se pudo descifrar con RSA o no se pudo cifrar para SDS. No se llama a SDS. [RSADecryptionLibrary.java · 33-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/cipher/RSADecryptionLibrary.java#L33-L40), [ATHAESEncryptionLibrary.java · 41-43](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/cipher/ATHAESEncryptionLibrary.java#L41-L43) |
 | 400 | — | — | Falta el body |
 | 500 | — | — | `documentType`, `documentNumber` o `ipAddress` llegaron nulos |
 | 500 | — | — | El usuario no existía y SDS respondió al registro con `MsgRsHdr` pero sin `Status`: leer su descripción falla. [SdsResponseEvaluator.java · 18-19](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/service/SdsResponseEvaluator.java#L18-L19) |
@@ -133,12 +133,12 @@ sequenceDiagram
 
 1. El cliente envía el body. [RegisterController.java · 20-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/entry/point/controller/RegisterController.java#L20-L22)
 2. El controlador lo pasa al handler, que toma la fecha actual como fecha de compensación. [RegisterController.java · 23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/entry/point/controller/RegisterController.java#L23), [UserSDSHandler.java · 28-29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/handler/UserSDSHandler.java#L28-L29)
-3. El handler cifra la contraseña: la descifra con RSA y la vuelve a cifrar con el cifrado de ATH. Si el descifrado falla, responde HTTP 412 con `statusCode` `"01"`. [UserSDSHandler.java · 31-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/handler/UserSDSHandler.java#L31-L34), [PasswordCipherHelper.java · 15-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/utils/PasswordCipherHelper.java#L15-L22)
+3. El handler cifra la contraseña: la descifra con RSA y la vuelve a cifrar con el cifrado de ATH. Si el descifrado o el cifrado falla, responde HTTP 412 con `statusCode` `"01"`. [UserSDSHandler.java · 31-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/handler/UserSDSHandler.java#L31-L34), [PasswordCipherHelper.java · 15-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/utils/PasswordCipherHelper.java#L15-L22), [ATHAESEncryptionLibrary.java · 32-45](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/cipher/ATHAESEncryptionLibrary.java#L32-L45)
 4. Al armar las cabeceras, pide el token a la librería. [RequestHeadersFactory.java · 55-56](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L55-L56)
 5. La librería devuelve el token. Si falla, responde HTTP 412 con `statusCode` `"01"`. [TokenManagerUtil.java · 30-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/utils/TokenManagerUtil.java#L30-L38)
-6. El handler arma las cabeceras y dos bodies, uno para registrar y otro para asignar la contraseña, y llama al servicio de dominio. [UserSDSHandler.java · 36-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/handler/UserSDSHandler.java#L36-L40)
+6. El handler arma las cabeceras y dos bodies, uno para registrar y otro para asignar la contraseña, y llama al servicio de dominio. Si `documentType` llega nulo, falla al armar las cabeceras con HTTP 500. [UserSDSHandler.java · 36-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/handler/UserSDSHandler.java#L36-L40), [RequestHeadersFactory.java · 73](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L73)
 7. El servicio de dominio consulta el usuario. [UserSDSService.java · 35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/service/UserSDSService.java#L35)
-8. El cliente HTTP hace el `GET` de consulta, sin body, con el usuario en las cabeceras. Si una cabecera es nula, falla aquí con HTTP 500. [UserSDSConsumerHttp.java · 34-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserSDSConsumerHttp.java#L34-L38), [UserSDSConsumerHttp.java · 55-56](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserSDSConsumerHttp.java#L55-L56)
+8. El cliente HTTP hace el `GET` de consulta, sin body, con el usuario en las cabeceras. Si otra cabecera es nula, falla aquí con HTTP 500. [UserSDSConsumerHttp.java · 34-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserSDSConsumerHttp.java#L34-L38), [UserSDSConsumerHttp.java · 55-56](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserSDSConsumerHttp.java#L55-L56)
 9. SDS responde. Si no hay una respuesta que se pueda leer, responde HTTP 412 con `statusCode` `"01"`. [SdsHttpClientExecutor.java · 37-61](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/SdsHttpClientExecutor.java#L37-L61)
 10. Si la respuesta trae `CustName`, el usuario existe y el servicio hace el `POST` de asignación de contraseña. [UserSDSService.java · 37-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/service/UserSDSService.java#L37-L39), [SdsResponseEvaluator.java · 64-66](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/service/SdsResponseEvaluator.java#L64-L66)
 11. Evalúa esa respuesta como un cambio de contraseña. Si falla sin respuesta, responde HTTP 412 con `statusCode` `"06"`. [UserSDSService.java · 40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/service/UserSDSService.java#L40), [UserSDSConsumerHttp.java · 48-52](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserSDSConsumerHttp.java#L48-L52)
@@ -153,7 +153,7 @@ flowchart TD
   accTitle: Decisiones al registrar un usuario
   A["Llega la petición"] --> B{"¿Trae body?"}
   B -->|No| R400["HTTP 400 de Micronaut"]
-  B -->|Sí| C{"¿La contraseña, si llegó, se descifró?"}
+  B -->|Sí| C{"¿La contraseña, si llegó, se descifró y se cifró para SDS?"}
   C -->|No| R412C["412, statusCode 01, mensaje de la librería"]
   C -->|Sí| D{"¿Se obtuvo el token?"}
   D -->|No| R412T["412, statusCode 01, FIND USER SDS FAILED"]
@@ -180,26 +180,59 @@ flowchart TD
   K4 -->|"Sí, sin Status"| R500B["HTTP 500"]
 ```
 
-Las cabeceras son las mismas en las tres llamadas: las 10 cabeceras base de [Autenticar usuario](../autenticacion/autenticar.md#llamada-a-sds-autenticación), más estas:
-
-| Cabecera | Origen |
-|---|---|
-| `X-GovIssueIdentType` | Body: `documentType`, en mayúsculas |
-| `X-IdentSerialNum` | Body: `documentNumber` |
-| `X-IPAddr` | Body: `ipAddress` |
-| `X-LegalName` | Fijo: `PasarelaAvalPay` |
-
-No lleva `X-SessKey`. El mismo `X-RqUID` y la misma fecha de compensación van en las tres llamadas, porque las cabeceras se arman una sola vez. [RequestHeadersFactory.java · 36-43](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L36-L43), [UserSDSHandler.java · 36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/handler/UserSDSHandler.java#L36), [CommonConstant.java · 55](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/model/constants/CommonConstant.java#L55)
-
 ### Llamada a SDS, consulta de usuario
 
 - **Método y URL:** `GET` al valor de `domain.consumers.host` con el de `domain.resource.uri.get-user` agregado como ruta, sin body ni parámetros. [UserSDSParameterStore.java · 38-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/parameter/UserSDSParameterStore.java#L38-L40), [UserSDSConsumerHttp.java · 34-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserSDSConsumerHttp.java#L34-L38), [UserSDSConsumerHttp.java · 69-71](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserSDSConsumerHttp.java#L69-L71)
 - **Qué lee de la respuesta:** si trae `CustName` y, si no, `MsgRsHdr.Status.StatusCode`. [SdsResponseEvaluator.java · 60-66](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/service/SdsResponseEvaluator.java#L60-L66)
 
+Lo que recibe SDS, sin body:
+
+| Cabecera | Origen |
+|---|---|
+| `X-IBM-Client-Id` | Configuración: `sds.ath.client-id` |
+| `Authorization` | Generado: `<tipo> <token>` de la librería del token |
+| `X-RqUID` | Generado: UUID nuevo |
+| `X-Channel` | Fijo: `GOU` |
+| `X-CompanyId` | Fijo: `0097` |
+| `X-NextDt` | Generado: fecha de compensación, `yyyy-MM-dd'T'HH:mm:ss.SSS'Z'` con la hora local del servidor |
+| `X-Language` | Fijo: `es_CO` |
+| `X-Version` | Configuración: `sds.version` |
+| `X-Name` | Fijo: `GOU` |
+| `Content-Type` | Fijo: `application/json` |
+| `X-GovIssueIdentType` | Body: `documentType`, en mayúsculas |
+| `X-IdentSerialNum` | Body: `documentNumber` |
+| `X-IPAddr` | Body: `ipAddress` |
+| `X-LegalName` | Fijo: `PasarelaAvalPay` |
+
+[RequestHeadersFactory.java · 36-43](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L36-L43), [RequestHeadersFactory.java · 55-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L55-L76), [CommonConstant.java · 51-68](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/model/constants/CommonConstant.java#L51-L68)
+
+No lleva `X-SessKey`. Las cabeceras se arman una sola vez, así que el registro y la asignación de contraseña llevan el mismo `X-RqUID` y la misma fecha de compensación. [UserSDSHandler.java · 36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/handler/UserSDSHandler.java#L36), [CommonConstant.java · 55](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/model/constants/CommonConstant.java#L55)
+
 ### Llamada a SDS, registro de usuario
 
 - **Método y URL:** `POST` a la misma URL de la consulta. [UserSDSConsumerHttp.java · 41-45](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserSDSConsumerHttp.java#L41-L45)
 - **Qué lee de la respuesta:** `MsgRsHdr.Status.StatusCode` y `MsgRsHdr.Status.StatusDesc`. [SdsResponseEvaluator.java · 11-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/service/SdsResponseEvaluator.java#L11-L22)
+
+Lo que recibe SDS: las mismas cabeceras de la consulta, con los mismos valores.
+
+| Cabecera | Origen |
+|---|---|
+| `X-IBM-Client-Id` | Configuración: `sds.ath.client-id` |
+| `Authorization` | Generado: `<tipo> <token>` de la librería del token |
+| `X-RqUID` | Generado: UUID nuevo |
+| `X-Channel` | Fijo: `GOU` |
+| `X-CompanyId` | Fijo: `0097` |
+| `X-NextDt` | Generado: fecha de compensación, `yyyy-MM-dd'T'HH:mm:ss.SSS'Z'` con la hora local del servidor |
+| `X-Language` | Fijo: `es_CO` |
+| `X-Version` | Configuración: `sds.version` |
+| `X-Name` | Fijo: `GOU` |
+| `Content-Type` | Fijo: `application/json` |
+| `X-GovIssueIdentType` | Body: `documentType`, en mayúsculas |
+| `X-IdentSerialNum` | Body: `documentNumber` |
+| `X-IPAddr` | Body: `ipAddress` |
+| `X-LegalName` | Fijo: `PasarelaAvalPay` |
+
+[RequestHeadersFactory.java · 36-43](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L36-L43), [RequestHeadersFactory.java · 55-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L55-L76), [CommonConstant.java · 51-68](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/model/constants/CommonConstant.java#L51-L68)
 
 **Estructura · lo que envía al servicio externo** para registrar:
 
@@ -229,6 +262,27 @@ No lleva `X-SessKey`. El mismo `X-RqUID` y la misma fecha de compensación van e
 
 - **Método y URL:** `POST` al valor de `domain.consumers.host` con el de `domain.resource.uri.password-user` agregado como ruta. Es la misma propiedad del cambio de contraseña. [UserSDSParameterStore.java · 41-43](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/parameter/UserSDSParameterStore.java#L41-L43), [UserSDSConsumerHttp.java · 48-52](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/consumer/sds/UserSDSConsumerHttp.java#L48-L52)
 - **Qué lee de la respuesta:** `MsgRsHdr`, y de él `Status.StatusCode` y `Status.StatusDesc`. [SdsResponseEvaluator.java · 24-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/service/SdsResponseEvaluator.java#L24-L38)
+
+Lo que recibe SDS: las mismas cabeceras de la consulta, con los mismos valores.
+
+| Cabecera | Origen |
+|---|---|
+| `X-IBM-Client-Id` | Configuración: `sds.ath.client-id` |
+| `Authorization` | Generado: `<tipo> <token>` de la librería del token |
+| `X-RqUID` | Generado: UUID nuevo |
+| `X-Channel` | Fijo: `GOU` |
+| `X-CompanyId` | Fijo: `0097` |
+| `X-NextDt` | Generado: fecha de compensación, `yyyy-MM-dd'T'HH:mm:ss.SSS'Z'` con la hora local del servidor |
+| `X-Language` | Fijo: `es_CO` |
+| `X-Version` | Configuración: `sds.version` |
+| `X-Name` | Fijo: `GOU` |
+| `Content-Type` | Fijo: `application/json` |
+| `X-GovIssueIdentType` | Body: `documentType`, en mayúsculas |
+| `X-IdentSerialNum` | Body: `documentNumber` |
+| `X-IPAddr` | Body: `ipAddress` |
+| `X-LegalName` | Fijo: `PasarelaAvalPay` |
+
+[RequestHeadersFactory.java · 36-43](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L36-L43), [RequestHeadersFactory.java · 55-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L55-L76), [CommonConstant.java · 51-68](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/domain/model/constants/CommonConstant.java#L51-L68)
 
 **Estructura · lo que envía al servicio externo** para asignar la contraseña:
 
