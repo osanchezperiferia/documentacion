@@ -24,6 +24,8 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Devolución | Reverso de un pago con QR que hace el comercio. Llega como un mensaje en una cola, y cada paso deja una fila con un código de estado | [Devolución del QR](/qr-management/procesos/devolucion-qr) |
 | DynamoDB | Base de datos de AWS. QR Management guarda en ella cuatro tablas: sucursales, inscripciones, devoluciones y soporte | [Datos](/qr-management/arquitectura/datos) |
 | Endpoint | Una dirección de la API a la que se llama con un método HTTP, por ejemplo `POST /v1/qr/validate-keys`. QR Management tiene 17 | [Introducción a la API](/qr-management/api) |
+| Evento de analítica | Registro de lo que pasó en una operación, que un servicio deja en una cola de SQS. Product Transactions deja uno por cada consulta de transacciones | [Consultar transacciones por producto](/product-transactions/api/transacciones/consultar-por-producto#mensaje-a-la-cola-de-analítica) |
+| Filtro de sesión | Pieza de una librería interna que revisa cada petición antes que el servicio: descifra el token `idtoken` y guarda en la petición el usuario y el comercio | [Filtro de sesión](/product-transactions/api#filtro-de-sesión) |
 | Handler | Pieza del código que atiende un caso de uso: recibe la petición o el mensaje y pide a los servicios del negocio lo que haga falta. Hay uno por caso de uso | [Visión general](/qr-management/arquitectura) |
 | Índice | Otra forma de buscar en una tabla de DynamoDB, por un dato distinto de su clave. Por ejemplo, `registry-index` busca las filas de una inscripción por el id del comercio | [Inscripción del QR](/qr-management/procesos/inscripcion-qr) |
 | Inscripción | Alta del QR de cobro de un comercio. Llega como un mensaje en una cola, y cada paso deja una fila con un código de estado | [Inscripción del QR](/qr-management/procesos/inscripcion-qr) |
@@ -33,15 +35,20 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Mensaje | Pedido que un sistema deja en una cola para que otro lo procese. Por ejemplo, cada mensaje de la cola de inscripción inicia una inscripción del QR | [Integraciones](/qr-management/arquitectura/integraciones) |
 | merchantId | Identificador que asigna un servicio externo. El de una sucursal lo asigna el servicio de registro de sucursales, y con él se consulta o actualiza. El servicio de llaves también devuelve un `MerchantID` del comercio | [Sucursales](/qr-management/api/sucursales) |
 | Micronaut | Framework de Java con el que está construido QR Management. Le da el servidor HTTP, la configuración y la lectura de las colas | [Visión general](/qr-management/arquitectura) |
+| Paginación | Forma de entregar una lista larga por partes: quien llama pide una página y cuántos registros quiere en ella | [Consultar transacciones por producto](/product-transactions/api/transacciones/consultar-por-producto) |
 | Parameter Store | Servicio de AWS del que el servicio lee al arrancar la configuración que no está en el repositorio, bajo una ruta que depende del ambiente | [Configuración](/qr-management/configuracion) |
 | Pasarela | Sistema externo que da la cuenta de pago del comercio en la inscripción | [Integraciones](/qr-management/arquitectura/integraciones) |
+| Producto | Medio con el que el comercio cobra: la pasarela de pagos, el link de pagos o el QR. Product Transactions consulta las transacciones de uno | [Transacciones](/product-transactions/api/transacciones) |
 | Puerto | Lo que el negocio necesita de afuera, escrito como una interfaz del código. Un adaptador lo cumple | [Visión general](/qr-management/arquitectura) |
 | QR de cobro | Código QR con el que un comercio cobra. QR Management gestiona su inscripción y sus devoluciones | [Qué es el servicio](/qr-management) |
 | Redis | Almacén de datos en memoria, rápido de consultar. QR Management lo usa para la caché del usuario, la de comercios y el bloqueo por intentos | [Datos](/qr-management/arquitectura/datos) |
 | S3 | Servicio de AWS para guardar archivos. Key Management lee de él el certificado con el que llama a los bancos | [Integraciones](/key-management/arquitectura/integraciones) |
 | SDS | Sistema externo de usuarios. SDS Management registra en él a los usuarios, les asigna o cambia la contraseña y los autentica | [Con quién se comunica](/sds-management/arquitectura/contexto) |
+| Selección de cuenta | Servicio externo que da la cuenta del comercio para un producto. Product Transactions toma de ella el banco | [Integraciones](/product-transactions/arquitectura/integraciones) |
+| stateCode | Campo de la respuesta de Product Transactions que dice el resultado: `2000` es éxito y los demás, errores, aunque la respuesta sea HTTP 200 | [Cómo responde la API](/product-transactions/api#cómo-responde-la-api) |
 | Sucursal | Sede de un comercio, con nombre, dirección, ciudad, cuenta bancaria y administrador propios | [Sucursales](/qr-management/api/sucursales) |
 | Tarjeta de exhibición | Documento PDF de un comercio para el que QR Management MSC crea URL temporales de carga o consulta | [Tarjeta de exhibición](/qr-management-msc/api/tarjeta-exhibicion) |
 | Token | Texto que un servicio entrega para autorizar llamadas durante un tiempo. SDS Management pide uno, lo guarda mientras no vence y lo envía en cada llamada a SDS | [Integraciones](/sds-management/arquitectura/integraciones) |
+| Transacción | Pago que recibió un comercio por uno de sus productos. Product Transactions las consulta en ATH | [Transacciones](/product-transactions/api/transacciones) |
 | URL firmada | Dirección temporal de S3 que deja cargar o descargar un archivo sin credenciales de AWS, hasta que vence | [Tarjeta de exhibición](/qr-management-msc/api/tarjeta-exhibicion) |
 | Usuario Aval | Persona que se busca por su banco y su documento en un servicio de ATH | [Usuario Aval](/qr-management/api/usuario-aval) |

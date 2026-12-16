@@ -1,0 +1,51 @@
+{
+  "id": "product-transactions",
+  "name": "Product Transactions",
+  "description": "Consulta las transacciones de un producto del comercio en ATH y las devuelve paginadas, con los datos del pagador cifrados.",
+  "group": "Microservicios",
+  "order": 6,
+  "repo": "https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions",
+  "version": "0.39.41-0",
+  "icon": "code",
+  "badge": "PT",
+  "tags": ["Java", "Micronaut", "SQS"],
+  "branch": "develop",
+  "commit": "c5d10e91a477bec496a7145e14ae2da649ce6be0",
+  "updated": "2026-12-16",
+  "status": "En revisión",
+  "pages": {
+    "": { "order": 1 },
+    "primeros-pasos/correr-en-local": { "order": 2 },
+    "arquitectura": { "order": 3 },
+    "arquitectura/contexto": { "order": 4 },
+    "arquitectura/contenedores": { "order": 5 },
+    "arquitectura/componentes": { "order": 6 },
+    "arquitectura/desviaciones": { "order": 7 },
+    "arquitectura/datos": { "order": 8 },
+    "arquitectura/integraciones": { "order": 9 },
+    "api": { "order": 10, "postman": true },
+    "api/transacciones": { "order": 11 },
+    "api/transacciones/consultar-por-producto": { "order": 12 },
+    "configuracion": { "order": 13 },
+    "configuracion/archivos-y-variables": { "order": 14 },
+    "configuracion/propiedades": { "order": 15 },
+    "configuracion/inconsistencias": { "order": 16 }
+  },
+  "sections": {
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "api": {
+      "title": "API"
+    },
+    "api/transacciones": {
+      "title": "Transacciones"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
+  }
+}

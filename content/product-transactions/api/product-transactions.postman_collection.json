@@ -1,0 +1,104 @@
+{
+  "info": {
+    "name": "Product Transactions",
+    "description": "Endpoints HTTP de Product Transactions, generados desde su controlador. Commit c5d10e91 (rama develop), el del manifest del visor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Transacciones",
+      "item": [
+        {
+          "name": "Consultar transacciones por producto",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Token del usuario cifrado con AES. Obligatorio"
+              },
+              {
+                "key": "x-request-id",
+                "value": "d290f1ee-6c54-4b01-90e6-d701748f0851",
+                "description": "Identificador de la petición. Obligatorio"
+              },
+              {
+                "key": "Application",
+                "value": "<aplicación habilitada>",
+                "description": "Uno de los valores de validate-header.application. Obligatorio"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer <token>",
+                "description": "Se reenvía al servicio de selección de cuenta. Obligatorio"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/product/transactions?startDate=2026-01-01&endDate=2026-01-31&page=1&records=10&product=QR",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "product",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2026-01-01",
+                  "description": "Fecha inicial del rango. Obligatorio"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2026-01-31",
+                  "description": "Fecha final del rango. Obligatorio"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Página. Obligatorio"
+                },
+                {
+                  "key": "records",
+                  "value": "10",
+                  "description": "Registros por página. Obligatorio"
+                },
+                {
+                  "key": "product",
+                  "value": "QR",
+                  "description": "Pasarela, Link o QR. Obligatorio"
+                }
+              ]
+            },
+            "description": "Consulta en ATH las transacciones del comercio para un producto en un rango de fechas y devuelve una página. Siempre responde HTTP 200 con stateCode.\n\nPágina en el visor: /product-transactions/api/transacciones/consultar-por-producto"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management) y lo activa application.yml.\n\nPágina en el visor: /product-transactions/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}
