@@ -4,7 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { pdfProjects } from './pdfProjects.mjs'
-import { pdfDirectory } from './pdfStatus.mjs'
+import { contentHash, pdfDirectory } from './pdfStatus.mjs'
 
 /** Proyecto de content/ que no es un servicio: no lleva paquete. */
 export const NOT_A_SERVICE = 'inicio'
@@ -44,6 +44,25 @@ export function postmanCollection(contentDir, id) {
   const found = find(path.join(contentDir, id)).sort()
   if (found.length > 1) throw new Error(`${id} tiene más de una colección de Postman: ${found.map((file) => path.relative(contentDir, file)).join(', ')}`)
   return found[0] ?? null
+}
+
+/**
+ * true si public/pdf/<id>.pdf existe y su .json tiene la misma huella (contentHash de pdfStatus.mjs) que el
+ * contenido actual de content/<id>/: entonces npm run paquete lo copia tal cual, sin generarlo de nuevo.
+ * @param {string} root carpeta del visor
+ * @param {string} id
+ */
+export function pdfUpToDate(root, id) {
+  const directory = pdfDirectory(root)
+  if (!fs.existsSync(path.join(directory, `${id}.pdf`))) return false
+  let recorded
+  try {
+    recorded = JSON.parse(fs.readFileSync(path.join(directory, `${id}.json`), 'utf8'))
+  } catch {
+    return false
+  }
+  const current = contentHash(root, id)
+  return current !== null && recorded?.contentHash === current
 }
 
 /** Archivos de una carpeta con su ruta relativa separada por /, en orden. @param {string} directory @returns {string[]} */

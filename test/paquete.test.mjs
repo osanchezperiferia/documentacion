@@ -3,8 +3,8 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { diagramsDirectory, packageFiles, packageServices, packagesDirectory, writePackage } from '../scripts/paqueteFiles.mjs'
-import { pdfDirectory } from '../scripts/pdfStatus.mjs'
+import { diagramsDirectory, packageFiles, packageServices, packagesDirectory, pdfUpToDate, writePackage } from '../scripts/paqueteFiles.mjs'
+import { contentHash, pdfDirectory } from '../scripts/pdfStatus.mjs'
 
 /** Visor de prueba: content/ con los proyectos indicados, su PDF publicado y sus diagramas exportados. */
 function visor(t, files) {
@@ -91,4 +91,31 @@ test('writePackage borra el paquete anterior antes de copiar', (t) => {
   assert.equal(fs.existsSync(old), false)
   assert.equal(fs.readFileSync(path.join(folder, 'qr-management.pdf'), 'utf8'), '%PDF')
   assert.ok(fs.existsSync(path.join(folder, 'diagramas', '02-api', '02.01-introduccion', '01-flujo.png')))
+})
+
+test('el PDF se reutiliza solo si su .json tiene la huella del contenido actual', (t) => {
+  const root = visor(t, { 'content/km/manifest.json': '{}', 'content/km/index.md': '# Inicio\n' })
+  const pdf = path.join(pdfDirectory(root), 'km.pdf')
+  const json = path.join(pdfDirectory(root), 'km.json')
+  // Sin PDF: hay que generarlo.
+  assert.equal(pdfUpToDate(root, 'km'), false)
+  // PDF sin .json, o con un .json ilegible o del formato viejo: hay que generarlo.
+  fs.mkdirSync(pdfDirectory(root), { recursive: true })
+  fs.writeFileSync(pdf, '%PDF')
+  assert.equal(pdfUpToDate(root, 'km'), false)
+  fs.writeFileSync(json, 'no es json')
+  assert.equal(pdfUpToDate(root, 'km'), false)
+  fs.writeFileSync(json, JSON.stringify({ commit: 'abc1234' }))
+  assert.equal(pdfUpToDate(root, 'km'), false)
+  // Misma huella que el contenido actual: se copia tal cual.
+  fs.writeFileSync(json, JSON.stringify({ contentHash: contentHash(root, 'km'), generated: '2026-12-16T00:00:00.000Z' }))
+  assert.equal(pdfUpToDate(root, 'km'), true)
+  // El contenido cambió después: está desactualizado.
+  fs.writeFileSync(path.join(root, 'content', 'km', 'index.md'), '# Inicio cambiado\n')
+  assert.equal(pdfUpToDate(root, 'km'), false)
+  // El .json está al día pero falta el PDF: hay que generarlo.
+  fs.writeFileSync(json, JSON.stringify({ contentHash: contentHash(root, 'km') }))
+  assert.equal(pdfUpToDate(root, 'km'), true)
+  fs.rmSync(pdf)
+  assert.equal(pdfUpToDate(root, 'km'), false)
 })
