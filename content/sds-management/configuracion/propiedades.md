@@ -34,7 +34,7 @@ En Origen, "Parameter Store" quiere decir que la propiedad no está en ningún a
 | `aws.sqs.concurrency` | Cuántos mensajes atiende a la vez cada listener: `1-10` | Archivo del repo (`application.yml`) | [application.yml · 46](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/resources/application.yml#L46) |
 | `aws.sqs.user-sds-queue`, `aws.sqs.change-pass-sds-queue` | Nombres de la cola de registro de usuarios y de la de cambio de contraseña. Ver [Integraciones](../arquitectura/integraciones.md#colas) | Parameter Store | [UserSDSListener.java · 38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/queue/UserSDSListener.java#L38), [ChangePassSDSListener.java · 38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/queue/ChangePassSDSListener.java#L38) |
 
-## Cliente HTTP de SDS
+## Clientes HTTP
 
 | Propiedad | Para qué sirve | Origen | Evidencia |
 |---|---|---|---|

@@ -99,6 +99,8 @@ flowchart TD
 9. El adaptador hace la llamada HTTP. [AthQrGenerationConsumer.java · 53-59](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/infraestructure/adapter/consumer/AthQrGenerationConsumer.java#L53-L59)
 10. Si algo lanza una excepción, la responde el manejador de su tipo o el general. Solo aplica a peticiones HTTP. [GeneralExceptionHandler.java · 19-31](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/application/handler/exception/GeneralExceptionHandler.java#L19-L31)
 
+## Capas
+
 | Capa | Anillo | Carpeta | Qué hace |
 |---|---|---|---|
 | Filtro | Entrada | `infraestructure/configuration/events` | Toma o genera el `traceId` de cada petición HTTP |

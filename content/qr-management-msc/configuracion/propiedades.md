@@ -41,7 +41,7 @@ La librería de analítica lee además `aws.sqs.analytic-queue`, la cola donde d
 
 La librería `dale-portal-lib-error-event-logs` lee también parámetros directo de Parameter Store, sin pasar por Micronaut. Lee el bucket y la región de su archivo bajo la ruta de `commons.path-error-event-logs`; ver [Integraciones](../arquitectura/integraciones.md#otros). Comprobado en `AwsConfig.class` de `dale-portal-lib-error-event-logs-1.0.12.jar`. [ErrorEventLogManager.java · 27-28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/infraestructure/adapter/lib/erroreventlog/ErrorEventLogManager.java#L27-L28)
 
-## Tiempos de espera y conexiones
+## Clientes HTTP
 
 | Propiedad | Para qué sirve | Origen | Evidencia |
 |---|---|---|---|
