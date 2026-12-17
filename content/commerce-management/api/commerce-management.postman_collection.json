@@ -1,0 +1,567 @@
+{
+  "info": {
+    "name": "Commerce Management",
+    "description": "Endpoints HTTP de Commerce Management, generados desde sus controladores. Commit f89a8223 (rama develop), el del manifest del visor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Comercio",
+      "item": [
+        {
+          "name": "Registrar comercio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/commerce/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "commerce",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"<usuario cifrado con RSA>\",\n  \"department\": \"CUNDINAMARCA\",\n  \"municipality\": \"CHIA\",\n  \"municipalityCode\": \"25175\",\n  \"address\": \"Calle 10 # 5-20\",\n  \"businessName\": \"Tienda Prueba\",\n  \"documentType\": \"CC\",\n  \"documentNumber\": \"1000000001\",\n  \"phone\": \"3000000000\",\n  \"email\": \"admin@ejemplo.com\",\n  \"legalName\": \"Tienda Prueba SAS\",\n  \"bank\": \"0023\",\n  \"dateExpeditionIdentity\": \"15/03/2010\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Registra un comercio en la tabla de comercios y devuelve su id.\n\nPágina en el visor: /commerce-management/api/comercio/registrar"
+          }
+        },
+        {
+          "name": "Listar bancos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "personType",
+                "value": "PN"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/commerce/bank",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "commerce",
+                "bank"
+              ]
+            },
+            "description": "Devuelve la lista de bancos para el tipo de persona PN o PJ.\n\nPágina en el visor: /commerce-management/api/comercio/listar-bancos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nombre del comercio",
+      "item": [
+        {
+          "name": "Validar nombre",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "commerceName",
+                "value": "Tienda Prueba"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/commerce/validate-name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "commerce",
+                "validate-name"
+              ]
+            },
+            "description": "Valida que el nombre no tenga palabras bloqueadas.\n\nPágina en el visor: /commerce-management/api/nombre-comercio/validar-nombre"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Perfil del comercio",
+      "item": [
+        {
+          "name": "Crear perfil",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado con AES>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/commerce-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "commerce-profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"Q2lmcmFkb1JTQURlUHJ1ZWJh\",\n  \"address\": \"Calle 123 45 67\",\n  \"department\": \"Cundinamarca\",\n  \"municipality\": \"Bogota\",\n  \"municipalityCode\": \"11001\",\n  \"businessName\": \"Tienda Prueba\",\n  \"typeDocument\": \"CC\",\n  \"numberDocument\": \"1000000001\",\n  \"loadType\": \"SINGLE\",\n  \"legalName\": \"Tienda Prueba SAS\",\n  \"verificationCode\": \"7\",\n  \"bussinessAdvisor\": \"Asesor Prueba\",\n  \"bank\": \"0023\",\n  \"dateExpeditionIdentity\": \"15/03/2010\",\n  \"gender\": \"F\",\n  \"dateBirth\": \"20/05/1990\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Crea el perfil del comercio del usuario.\n\nPágina en el visor: /commerce-management/api/perfil-comercio/crear"
+          }
+        },
+        {
+          "name": "Actualizar perfil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado con AES>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/commerce-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "commerce-profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"commerceId\": \"5f0c2a9e8b7d4c1fa3e2b1c0d9e8f7a6\",\n  \"shippingAddress\": \"Carrera 7 80 20\",\n  \"personType\": \"PN\",\n  \"businessName\": \"Tienda Prueba Norte\",\n  \"adminEmail\": \"admin.prueba@example.com\",\n  \"adminPhoneNumber\": \"3000000001\",\n  \"shippingDpto\": \"Cundinamarca\",\n  \"shippingMpio\": \"Bogota\",\n  \"shippingCodMpio\": \"11001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Actualiza el perfil del comercio.\n\nPágina en el visor: /commerce-management/api/perfil-comercio/actualizar"
+          }
+        },
+        {
+          "name": "Consultar perfil por id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/commerce-profile/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "commerce-profile",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "COMMERCE-001"
+                }
+              ]
+            },
+            "description": "Devuelve el perfil de un comercio por su id.\n\nPágina en el visor: /commerce-management/api/perfil-comercio/consultar-por-id"
+          }
+        },
+        {
+          "name": "Consultar perfil por usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/commerce-profile/find",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "commerce-profile",
+                "find"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentType\": \"CC\",\n  \"documentNumber\": \"1000000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Devuelve el perfil del comercio de un usuario por tipo y número de documento.\n\nPágina en el visor: /commerce-management/api/perfil-comercio/consultar-por-usuario"
+          }
+        },
+        {
+          "name": "Subir imagen",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado con AES>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/commerce-profile/upload-image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "commerce-profile",
+                "upload-image"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imageName\": \"logo-comercio-prueba.png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Devuelve una URL prefirmada para subir la imagen del comercio.\n\nPágina en el visor: /commerce-management/api/perfil-comercio/subir-imagen"
+          }
+        },
+        {
+          "name": "Consultar imagen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado con AES>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/commerce-profile/image-url",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "commerce-profile",
+                "image-url"
+              ]
+            },
+            "description": "Devuelve la URL de la imagen del comercio.\n\nPágina en el visor: /commerce-management/api/perfil-comercio/consultar-imagen"
+          }
+        },
+        {
+          "name": "Consultar datos del QR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado con AES>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/commerce-profile/qr-image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "commerce-profile",
+                "qr-image"
+              ]
+            },
+            "description": "Devuelve los datos del QR del comercio.\n\nPágina en el visor: /commerce-management/api/perfil-comercio/consultar-datos-qr"
+          }
+        },
+        {
+          "name": "Consultar imagen del QR",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado con AES>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/commerce-profile/qr-image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "commerce-profile",
+                "qr-image"
+              ]
+            },
+            "description": "Devuelve la URL de la imagen del QR del comercio.\n\nPágina en el visor: /commerce-management/api/perfil-comercio/consultar-imagen-qr"
+          }
+        },
+        {
+          "name": "URL de carga del QR",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado con AES>"
+              },
+              {
+                "key": "pretty",
+                "value": "false"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/commerce-profile/qr-image/presigned-url",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "commerce-profile",
+                "qr-image",
+                "presigned-url"
+              ]
+            },
+            "description": "Devuelve una URL prefirmada para subir la imagen del QR.\n\nPágina en el visor: /commerce-management/api/perfil-comercio/url-carga-qr"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Correo del QR",
+      "item": [
+        {
+          "name": "Enviar correo del QR",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado con AES>"
+              },
+              {
+                "key": "email",
+                "value": "comercio@ejemplo.com"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/qr/email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "qr",
+                "email"
+              ]
+            },
+            "description": "Deja en la cola de notificaciones el correo con el QR del comercio.\n\nPágina en el visor: /commerce-management/api/correo-qr/enviar-correo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Regiones públicas",
+      "item": [
+        {
+          "name": "Listar departamentos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "clientid",
+                "value": "<clientid cifrado con RSA>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/regions/public/departments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "regions",
+                "public",
+                "departments"
+              ]
+            },
+            "description": "Devuelve los departamentos si el clientid es válido.\n\nPágina en el visor: /commerce-management/api/regiones-publicas/listar-departamentos"
+          }
+        },
+        {
+          "name": "Listar municipios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "clientid",
+                "value": "<clientid cifrado con RSA>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/regions/public/municipality/:departmentCode",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "regions",
+                "public",
+                "municipality",
+                ":departmentCode"
+              ],
+              "variable": [
+                {
+                  "key": "departmentCode",
+                  "value": "JSON_DEPT1"
+                }
+              ]
+            },
+            "description": "Devuelve los municipios de un departamento si el clientid es válido.\n\nPágina en el visor: /commerce-management/api/regiones-publicas/listar-municipios"
+          }
+        },
+        {
+          "name": "Consultar ciudad",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "cityid",
+                "value": "11001"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/regions/public/queryCity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "regions",
+                "public",
+                "queryCity"
+              ]
+            },
+            "description": "Devuelve la ciudad del código DANE de la cabecera cityid.\n\nPágina en el visor: /commerce-management/api/regiones-publicas/consultar-ciudad"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Regiones",
+      "item": [
+        {
+          "name": "Listar departamentos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/regions/departments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "regions",
+                "departments"
+              ]
+            },
+            "description": "Devuelve los departamentos.\n\nPágina en el visor: /commerce-management/api/regiones/listar-departamentos"
+          }
+        },
+        {
+          "name": "Listar municipios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/regions/municipality/:departmentCode",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "regions",
+                "municipality",
+                ":departmentCode"
+              ],
+              "variable": [
+                {
+                  "key": "departmentCode",
+                  "value": "JSON_DEPT1"
+                }
+              ]
+            },
+            "description": "Devuelve los municipios de un departamento.\n\nPágina en el visor: /commerce-management/api/regiones/listar-municipios"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management), activo por defecto.\n\nPágina en el visor: /commerce-management/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}

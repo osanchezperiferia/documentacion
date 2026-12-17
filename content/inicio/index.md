@@ -39,3 +39,4 @@ Además, Security Layer guarda los usuarios del portal en Cognito. QR Management
 | QR Management MSC | Genera códigos QR, guarda su avance, crea URL firmadas para documentos y procesa una cola de generación | [QR Management MSC](/qr-management-msc) |
 | SDS Management | Registra usuarios en SDS, les asigna o cambia la contraseña y los autentica, por la API o por colas | [SDS Management](/sds-management) |
 | Product Transactions | Consulta en ATH las transacciones de un producto del comercio por rango de fechas y páginas, con los datos del pagador cifrados | [Product Transactions](/product-transactions) |
+| Commerce Management | Gestiona el perfil del comercio: registro, actualización, imagen y QR. Valida el nombre del comercio y entrega departamentos, municipios y bancos; también procesa cuatro colas que actualizan el perfil | [Commerce Management](/commerce-management) |
