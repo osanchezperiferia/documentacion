@@ -20,3 +20,5 @@ Los mismos departamentos y municipios de Colombia que entrega [Regiones pública
 ## Dónde se guarda
 
 En la [tabla de regiones](../../arquitectura/datos.md#tabla-de-regiones), con copias en la [caché de departamentos](../../arquitectura/datos.md#caché-de-departamentos) y la [caché de municipios](../../arquitectura/datos.md#caché-de-municipios).
+
+Ficha en el diccionario de datos: [Tabla de regiones](../../arquitectura/datos.md#tabla-de-regiones), [Caché de departamentos](../../arquitectura/datos.md#caché-de-departamentos), [Caché de municipios](../../arquitectura/datos.md#caché-de-municipios).

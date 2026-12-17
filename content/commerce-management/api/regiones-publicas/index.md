@@ -21,3 +21,5 @@ Los departamentos y municipios de Colombia que usa el portal en sus formularios.
 ## Dónde se guarda
 
 En la [tabla de regiones](../../arquitectura/datos.md#tabla-de-regiones), con copias en la [caché de departamentos](../../arquitectura/datos.md#caché-de-departamentos) y la [caché de municipios](../../arquitectura/datos.md#caché-de-municipios). Los endpoints solo escriben en la caché cuando no encuentran el dato.
+
+Ficha en el diccionario de datos: [Tabla de regiones](../../arquitectura/datos.md#tabla-de-regiones), [Caché de departamentos](../../arquitectura/datos.md#caché-de-departamentos), [Caché de municipios](../../arquitectura/datos.md#caché-de-municipios).

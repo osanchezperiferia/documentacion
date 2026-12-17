@@ -73,7 +73,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 |---|---|---|
 | 200 | — | Se actualizó la tabla. Sin cuerpo |
 | 400 | — | Falta la cabecera `idtoken` o la petición llegó sin body. Respuesta de Micronaut |
-| 500 | — | `idtoken` no se pudo descifrar o no es un JWT. Lo responde el [filtro de sesión](../index.md#filtro-de-sesión), antes del controlador |
+| 500 | — | `idtoken` no se pudo descifrar, o ya descifrado tiene dos o más partes separadas por punto y la segunda no es JSON. Lo responde el [filtro de sesión](../index.md#filtro-de-sesión), antes del controlador |
 | 500 | — | `shippingAddress` llegó nula. Texto del manejador general |
 | 412 | `"12"` | `shippingAddress` no cumple la expresión regular. `message`: `ERROR ADDRESS VALIDATION` |
 | 500 | `"14"` | `personType` trae un valor distinto de `PJ` y `PN`. `message`: `PERSON TYPE NOT VALID` |
@@ -82,12 +82,13 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 500 | `"12"` | La librería no pudo leer la caché o la tabla. `message`: `DISABLED CACHE`, `ERROR DATABASE` o `ERROR DATA LIBRARY` |
 | 500 | — | Falló la lectura o el guardado en la tabla, o el perfil combinado no pasa las validaciones del comercio. Texto `Error, please wait a few minutes before you try again.null`. No se guarda nada |
 | 400 | `"10"` | La tabla ya se actualizó, pero un dato no se pudo descifrar al armar la caché. `message`: `FAILURE RSA DECRYPTION` |
+| 500 | — | La tabla ya se actualizó, pero Redis falló al escribir la caché con un error que no es de conexión. Texto del manejador general |
 
 [AddressValidationExceptionHandler.java · 29-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/AddressValidationExceptionHandler.java#L29-L34), [DataCommerceExceptionHandler.java · 30-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/DataCommerceExceptionHandler.java#L30-L35), [RequiredValueExceptionHandler.java · 30-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/RequiredValueExceptionHandler.java#L30-L35), [CipherExceptionHandler.java · 29-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/CipherExceptionHandler.java#L29-L34), [GeneralExceptionHandler.java · 29-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/GeneralExceptionHandler.java#L29-L39), [CommerceProfileExceptionState.java · 27-32](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/exception/CommerceProfileExceptionState.java#L27-L32), [CommonState.java · 21-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/exception/CommonState.java#L21-L23)
 
 El texto de los errores de guardado termina en `null` porque `CommerceException` no lleva mensaje y el manejador general lo concatena. [CommerceException.java · 20-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/exception/CommerceException.java#L20-L23)
 
-Los errores de la caché al final no cambian la respuesta: se registran en el log y la petición responde HTTP 200. Los errores del evento de analítica tampoco.
+Al escribir la caché al final, `UpdateCacheHandler` solo atrapa `DataCommerceException`. Un error de conexión de Redis o de la librería se registra en el log y la petición responde HTTP 200. Un dato que no se descifra responde HTTP 400 `"10"`, y otro error de Redis, HTTP 500 del manejador general. En esos dos casos la tabla ya quedó actualizada. Los errores del evento de analítica no cambian la respuesta. [UpdateCacheHandler.java · 55-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/UpdateCacheHandler.java#L55-L72), [SaveCommerceProfileCacheService.java · 49-58](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/SaveCommerceProfileCacheService.java#L49-L58), [SaveCommerceProfileRedisRepository.java · 45-59](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/redis/SaveCommerceProfileRedisRepository.java#L45-L59)
 
 ### Ejemplos
 
@@ -164,7 +165,7 @@ flowchart TD
   accTitle: Decisiones al actualizar el perfil de un comercio
   A["Llega la petición"] --> B{"¿Trae body e idtoken?"}
   B -->|No| R400M["HTTP 400 de Micronaut"]
-  B -->|Sí| F{"¿idtoken se descifra?"}
+  B -->|Sí| F{"¿El filtro descifra idtoken y lee su carga?"}
   F -->|No| R500F["HTTP 500 del filtro de sesión"]
   F -->|Sí| C{"¿shippingAddress es nula?"}
   C -->|Sí| R500N["HTTP 500"]
@@ -183,7 +184,9 @@ flowchart TD
   J -->|Sí| K["Evento de éxito"]
   K --> L{"¿Se descifró todo para la caché?"}
   L -->|No| R400C["HTTP 400, statusCode 10, tabla ya actualizada"]
-  L -->|Sí| R200["Guarda en la caché si puede y responde HTTP 200"]
+  L -->|Sí| W{"¿Redis guardó?"}
+  W -->|"Error que no es de conexión"| R500W["HTTP 500 general, tabla ya actualizada"]
+  W -->|"Sí, o error de conexión"| R200["HTTP 200"]
 ```
 
 ### Llamada al servicio de sesión
@@ -203,6 +206,26 @@ flowchart TD
 - **Evento:** código `330000`, nombre `Update commerce profile`, nemónico `UPDATE_COMMERCE`; `result` `true` en el éxito y `false` en el fallo. Aplicación `COMMERCE_MANAGEMENT`, canal `PORTAL`, versión `1.0`. [application.yml · 55-68](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/resources/application.yml#L55-L68)
 - **Detalles:** `commerceId`, `department`, `municipality` y `address` del comercio antes del cambio, y `shippingAddress` del body. El evento de fallo agrega `error` con `CAN NOT SAVE COMMERCE`. [UpdateCommerceProfileHandler.java · 164-228](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/UpdateCommerceProfileHandler.java#L164-L228)
 - **Auditoría:** igual que en [Crear perfil del comercio](crear.md#mensaje-a-la-cola-de-analítica). [AnalyticEventLibrary.java · 51-89](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/analytic/AnalyticEventLibrary.java#L51-L89)
+
+| Campo | Tipo | Qué es |
+|---|---|---|
+| `version` | Texto | `analytics-logging.version` (`1.0`) |
+| `eventCode` | Número | `330000` |
+| `eventName` | Texto | `Update commerce profile` |
+| `eventMnemonic` | Texto | `UPDATE_COMMERCE` |
+| `timestamp` | Fecha | Momento del envío |
+| `result` | Booleano | `false` en el fallo, `true` en el éxito |
+| `details` | Lista | Pares `key` y `value`: `commerceId`, `department`, `municipality` y `address` del comercio antes del cambio, y `shippingAddress` del body. En el fallo, además `error` con `CAN NOT SAVE COMMERCE` |
+| `audit.application` | Texto | `analytics-logging.application-name` (`COMMERCE_MANAGEMENT`) |
+| `audit.clientIdType` | Texto | Los dos primeros caracteres de `userId` de la sesión, en mayúsculas |
+| `audit.clientId` | Texto | `userId` de la sesión sin sus dos primeros caracteres |
+| `audit.channel` | Texto | `analytics-logging.channel` (`PORTAL`) |
+| `audit.requestId` | Texto | UUID nuevo |
+| `audit.ipAddress` | Texto | `ipAddress` de la sesión |
+| `audit.sessionId` | Texto | `sessionId` de la sesión |
+| `source.userAgent` | Texto | `userAgent` de la sesión |
+
+[AnalyticEventLibrary.java · 51-89](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/analytic/AnalyticEventLibrary.java#L51-L89), [application.yml · 55-68](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/resources/application.yml#L55-L68), [UpdateCommerceProfileHandler.java · 164-228](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/UpdateCommerceProfileHandler.java#L164-L228)
 
 Los detalles se arman con `Map.of`, que no acepta nulos. Si el comercio no tenía departamento, municipio o dirección, el evento no se envía y el error solo va al log.
 

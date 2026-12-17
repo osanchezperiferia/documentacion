@@ -45,7 +45,7 @@ No lleva parámetros de ruta ni de consulta.
 
 Los símbolos prohibidos son, entre otros, `$`, `%`, `&`, `/`, `(`, `)`, `=`, `?`, `,`, `;`, `:`, `+`, `*`, `<` y `>`, más comillas, llaves, corchetes y barras. [ArgumentValidator.java · 126-143](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/validation/ArgumentValidator.java#L126-L143)
 
-Las validaciones corren en este orden y la petición responde con la primera que falla: `address` contra la expresión regular, descifrado de `username`, campos del comercio (en el orden de la tabla de [Respuestas](#respuestas)) y, al final, `dateExpeditionIdentity`. `validateRequired` solo rechaza nulos y textos vacíos: un texto con solo espacios pasa. [CommerceProfileHandler.java · 102-106](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/CommerceProfileHandler.java#L102-L106), [CommerceProfileModel.java · 107-142](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/CommerceProfileModel.java#L107-L142), [CustomerProfileModel.java · 31-47](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/CustomerProfileModel.java#L31-L47), [ArgumentValidator.java · 44-49](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/validation/ArgumentValidator.java#L44-L49)
+Las validaciones corren en este orden y la petición responde con la primera que falla: `address` contra la expresión regular, descifrado de `username`, campos del comercio y, al final, `dateExpeditionIdentity`. Los campos del comercio se validan uno por uno: `username` (`"01"`), `department` (`"02"` y luego `"12"`), `municipality` (`"03"`, `"12"`), `address` (`"04"`, `"12"`) y `businessName` (`"06"`, `"12"`). Siguen `typeDocument` (`"14"`), `numberDocument` (`"15"`), `loadType` (`"16"`), `legalName` (`"18"`), `verificationCode` (`"19"`), `bussinessAdvisor` (`"20"`) y `bank` (`"21"`). `validateRequired` solo rechaza nulos y textos vacíos: un texto con solo espacios pasa. [CommerceProfileHandler.java · 102-106](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/CommerceProfileHandler.java#L102-L106), [CommerceProfileModel.java · 107-142](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/CommerceProfileModel.java#L107-L142), [CustomerProfileModel.java · 31-47](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/CustomerProfileModel.java#L31-L47), [ArgumentValidator.java · 44-49](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/validation/ArgumentValidator.java#L44-L49)
 
 La expresión regular no está en el repositorio: sale de Parameter Store. [AddressValidationService.java · 22-33](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/AddressValidationService.java#L22-L33)
 
@@ -82,7 +82,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 |---|---|---|
 | 200 | — | Se guardó el comercio y se envió el perfil del cliente. El cuerpo es el `id` del comercio, como texto |
 | 400 | — | Falta la cabecera `idtoken` o la petición llegó sin body. Respuesta de Micronaut |
-| 500 | — | `idtoken` no se pudo descifrar o no es un JWT. Lo responde el [filtro de sesión](../index.md#filtro-de-sesión), antes del controlador |
+| 500 | — | `idtoken` no se pudo descifrar, o ya descifrado tiene dos o más partes separadas por punto y la segunda no es JSON. Lo responde el [filtro de sesión](../index.md#filtro-de-sesión), antes del controlador |
 | 500 | — | `address` llegó nula. Texto del manejador general |
 | 412 | `"12"` | `address` no cumple la expresión regular. `message`: `ERROR ADDRESS VALIDATION` |
 | 400 | `"10"` | `username` no se pudo descifrar con RSA. `message`: `FAILURE RSA DECRYPTION` |
@@ -101,13 +101,18 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 412 | `"21"` | `bank` pasa de 4 caracteres o no es numérico. `message`: `BANK IS NOT VALID` |
 | 400 | `"02"` | `dateExpeditionIdentity` no tiene 10 caracteres o no es una fecha `dd/MM/yyyy` real. `message`: `DATE EXPEDITION IDENTITY IS INVALID` |
 | 400 | `"02"` | `dateExpeditionIdentity` es una fecha futura. `message`: `DATE EXPEDITION IS GREATER THAN THE CURRENT ONE` |
-| 500 | — | Falló la búsqueda, el cifrado o el guardado en la tabla. Texto `Error, please wait a few minutes before you try again.null`. No se guarda nada |
+| 500 | — | `dateExpeditionIdentity` tiene 10 caracteres y empieza con una fecha real, pero el resto no lo es, como `15/03/201a`. Texto del manejador general. Ver la nota de abajo |
+| 500 | — | Falló la búsqueda, el cifrado o el guardado en la tabla. Texto `Error, please wait a few minutes before you try again.null`. No se guarda nada. Ver la salvedad de abajo |
 | 500 | — | Falló el envío a la cola de perfil de cliente. Texto del manejador general. El comercio ya quedó guardado |
 | 500 | — | El servicio de sesión respondió vacío o sin `userId`, o falló el envío del evento de analítica. Texto del manejador general. El comercio quedó guardado y el mensaje del cliente, enviado |
 
 [AddressValidationExceptionHandler.java · 29-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/AddressValidationExceptionHandler.java#L29-L34), [CipherExceptionHandler.java · 29-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/CipherExceptionHandler.java#L29-L34), [RequiredValueExceptionHandler.java · 30-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/RequiredValueExceptionHandler.java#L30-L35), [InvalidValueExceptionHandler.java · 37-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/InvalidValueExceptionHandler.java#L37-L42), [DateFormatExceptionHandler.java · 29-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/DateFormatExceptionHandler.java#L29-L34), [GeneralExceptionHandler.java · 29-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/GeneralExceptionHandler.java#L29-L39), [CommerceProfileExceptionState.java · 16-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/exception/CommerceProfileExceptionState.java#L16-L36), [CommonState.java · 28-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/exception/CommonState.java#L28-L35), [CustomerProfileState.java · 15-16](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/exception/CustomerProfileState.java#L15-L16)
 
 El texto de los errores de guardado termina en `null` porque `CommerceException` no lleva mensaje y el manejador general lo concatena. [CommerceException.java · 20-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/exception/CommerceException.java#L20-L23)
+
+Salvedad: si la sesión vino vacía (`userId` nulo) y falla el guardado, el `Map.of` del evento de fallo lanza `NullPointerException` antes del `CommerceException`. El evento de fallo no se envía y el 500 lleva el mensaje de esa `NullPointerException`. [CommerceProfileHandler.java · 128-131](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/CommerceProfileHandler.java#L128-L131), [CommerceProfileHandler.java · 161-173](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/CommerceProfileHandler.java#L161-L173)
+
+`SimpleDateFormat.parse` no exige leer todo el texto: con `15/03/201a` lee `15/03/201` y no falla. Después, `LocalDate.parse` sí exige el texto completo y lanza `DateTimeParseException`, que no tiene manejador propio y termina en el HTTP 500 general. [ArgumentValidator.java · 57-83](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/validation/ArgumentValidator.java#L57-L83)
 
 Cómo leer el resultado: un HTTP 500 no garantiza que el comercio no se haya guardado. Solo los errores de búsqueda, cifrado o guardado ocurren antes de escribir en la tabla.
 
@@ -190,7 +195,7 @@ flowchart TD
   accTitle: Decisiones al crear el perfil de un comercio
   A["Llega la petición"] --> B{"¿Trae body e idtoken?"}
   B -->|No| R400M["HTTP 400 de Micronaut"]
-  B -->|Sí| F{"¿idtoken se descifra?"}
+  B -->|Sí| F{"¿El filtro descifra idtoken y lee su carga?"}
   F -->|No| R500F["HTTP 500 del filtro de sesión"]
   F -->|Sí| C{"¿address es nula?"}
   C -->|Sí| R500A["HTTP 500"]
@@ -203,6 +208,7 @@ flowchart TD
   G -->|"Valor inválido"| R412V["HTTP 412, statusCode 12, 14, 15, 16, 18, 19, 20 o 21"]
   G -->|Sí| H{"¿Fecha de expedición válida y no futura?"}
   H -->|No| R400D["HTTP 400, statusCode 02"]
+  H -->|"Válida solo al inicio, como 15/03/201a"| R500DT["HTTP 500 general"]
   H -->|Sí| I["Pide la sesión, sin cortar si falla"]
   I --> J{"¿Ya hay comercio con ese usuario?"}
   J -->|No| K1["id nuevo"]
@@ -261,6 +267,26 @@ flowchart TD
 - **Evento:** código `310000`, nombre `Save commerce`, nemónico `SAVE_COMMERCE`; `result` `true` en el éxito y `false` en el fallo. Aplicación `COMMERCE_MANAGEMENT`, canal `PORTAL`, versión `1.0`. [application.yml · 55-62](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/resources/application.yml#L55-L62), [CommerceAnalyticEventFactory.java · 69-81](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/factory/CommerceAnalyticEventFactory.java#L69-L81)
 - **Detalles:** `username` (el `userId` de la sesión), `business name`, `department`, `municipality` y `address`. El evento de fallo agrega `error` con `CAN NOT SAVE COMMERCE`. [CommerceProfileHandler.java · 135-174](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/CommerceProfileHandler.java#L135-L174)
 - **Auditoría:** `clientIdType` son los dos primeros caracteres del `userId` en mayúsculas y `clientId`, el resto. Lleva además `ipAddress`, `sessionId`, un `requestId` nuevo y `userAgent`. [AnalyticEventLibrary.java · 51-89](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/analytic/AnalyticEventLibrary.java#L51-L89)
+
+| Campo | Tipo | Qué es |
+|---|---|---|
+| `version` | Texto | `analytics-logging.version` (`1.0`) |
+| `eventCode` | Número | `310000` |
+| `eventName` | Texto | `Save commerce` |
+| `eventMnemonic` | Texto | `SAVE_COMMERCE` |
+| `timestamp` | Fecha | Momento del envío |
+| `result` | Booleano | `false` en el fallo, `true` en el éxito |
+| `details` | Lista | Pares `key` y `value`: `username` (el `userId` de la sesión), `business name`, `department`, `municipality` y `address`. En el fallo, además `error` con `CAN NOT SAVE COMMERCE` |
+| `audit.application` | Texto | `analytics-logging.application-name` (`COMMERCE_MANAGEMENT`) |
+| `audit.clientIdType` | Texto | Los dos primeros caracteres de `userId` de la sesión, en mayúsculas |
+| `audit.clientId` | Texto | `userId` de la sesión sin sus dos primeros caracteres |
+| `audit.channel` | Texto | `analytics-logging.channel` (`PORTAL`) |
+| `audit.requestId` | Texto | UUID nuevo |
+| `audit.ipAddress` | Texto | `ipAddress` de la sesión |
+| `audit.sessionId` | Texto | `sessionId` de la sesión |
+| `source.userAgent` | Texto | `userAgent` de la sesión |
+
+[AnalyticEventLibrary.java · 51-89](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/analytic/AnalyticEventLibrary.java#L51-L89), [application.yml · 55-62](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/resources/application.yml#L55-L62), [CommerceProfileHandler.java · 135-174](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/CommerceProfileHandler.java#L135-L174)
 
 Los detalles se arman con `Map.of`, que no acepta valores nulos. Si la sesión no trajo `userId`, el armado falla y la petición responde HTTP 500 aunque el comercio ya quedó guardado. [CommerceProfileHandler.java · 142-150](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/CommerceProfileHandler.java#L142-L150)
 

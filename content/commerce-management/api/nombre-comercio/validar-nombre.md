@@ -16,7 +16,7 @@ No lleva parámetros de ruta ni body.
 
 | Nombre | Dónde | Qué es | Ejemplo |
 |---|---|---|---|
-| `commerceName` | Cabecera | Nombre del comercio que se quiere validar. Obligatoria: si falta, Micronaut responde HTTP 400 | `Tienda Prueba` |
+| `commerceName` | Cabecera | Nombre del comercio que se quiere validar. Obligatoria: si falta, Micronaut responde HTTP 400. Micronaut también la acepta como `Commerce-Name`: `@Header` sin nombre busca el del parámetro y, si no está, su forma con guiones. [CommerceNameController.java · 21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/entry/points/controller/CommerceNameController.java#L21) | `Tienda Prueba` |
 
 [CommerceNameController.java · 19-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/entry/points/controller/CommerceNameController.java#L19-L23)
 
@@ -154,7 +154,8 @@ Lo que conviene saber de la comparación:
 
 - La comparación es palabra por palabra. Una entrada de la lista con espacios, como una frase de dos palabras, nunca coincide con nada.
 - La normalización borra los guiones y demás símbolos sin dejar espacio. `Mega-Apuestas` queda como `megaapuestas`, una sola palabra.
-- Las tildes se quitan en los dos lados: `Apuéstas` y `apuestas` coinciden.
+- Las tildes se quitan en los dos lados: `Apuéstas` y `apuestas` coinciden. [TextNormalizationUtil.java · 19-21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/util/TextNormalizationUtil.java#L19-L21)
+- El nombre llega en una cabecera HTTP, y el servidor HTTP lee cada byte como un carácter ISO-8859-1. Por eso la tilde solo se quita si el cliente envía el nombre en Latin-1. En UTF-8 la `é` llega deformada como `Ã©` y no coincide.
 
 [CommerceNameEvaluationService.java · 26-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/CommerceNameEvaluationService.java#L26-L35), [TextNormalizationUtil.java · 8-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/util/TextNormalizationUtil.java#L8-L22)
 

@@ -20,3 +20,5 @@ El grupo reúne dos tareas sueltas del controlador `CommerceController`. Una reg
 ## Dónde se guarda
 
 El registro escribe en la [tabla de comercios](../../arquitectura/datos.md#tabla-de-comercios). La lista de bancos no guarda nada.
+
+Ficha en el diccionario de datos: [Tabla de comercios](../../arquitectura/datos.md#tabla-de-comercios).

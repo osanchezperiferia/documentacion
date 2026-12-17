@@ -16,7 +16,7 @@ No lleva parámetros de ruta ni body.
 
 | Nombre | Dónde | Qué es | Ejemplo |
 |---|---|---|---|
-| `personType` | Cabecera | Tipo de persona: `PN` o `PJ`, sin distinguir mayúsculas. Obligatoria: si falta, Micronaut responde HTTP 400 | `PN` |
+| `personType` | Cabecera | Tipo de persona: `PN` o `PJ`, sin distinguir mayúsculas. Obligatoria: si falta, Micronaut responde HTTP 400. Micronaut también la acepta como `Person-Type`: `@Header` sin nombre busca el del parámetro y, si no está, su forma con guiones. [CommerceController.java · 26](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/entry/points/controller/CommerceController.java#L26) | `PN` |
 
 [CommerceController.java · 24-28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/entry/points/controller/CommerceController.java#L24-L28), [CommonConstant.java · 56-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/constants/CommonConstant.java#L56-L57)
 

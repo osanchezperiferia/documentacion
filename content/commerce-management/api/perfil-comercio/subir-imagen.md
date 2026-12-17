@@ -48,15 +48,20 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 400 | — | Falta la cabecera `idtoken` o la petición llegó sin body. Respuesta de Micronaut |
 | 400 | `"04"` | No hay un comercio para el `cognito:username` del token. `message`: `USERNAME DOES NOT EXIST`. Envía el evento de analítica de fallo |
 | 400 | `"08"` | `imageName` llegó nulo o vacío. `message`: `IMAGE NAME IS REQUIRED`. Para entonces la imagen anterior ya se borró del bucket |
-| 400 o 500 | `"06"` | S3 rechazó la firma de la URL. `message`: `ERROR WHEN SIGN THE URL`. Envía el evento de analítica de fallo. Ver el aviso de abajo |
-| 500 | — | `idtoken` no se pudo descifrar o no es un JWT. Lo responde el [filtro de sesión](../index.md#filtro-de-sesión), antes del controlador |
+| 400 | `"INVALID TOKEN"` | El `idtoken` descifrado no es un JWT válido; por ejemplo, no tiene partes separadas por punto y el filtro lo dejó pasar. `message`: `INVALID TOKEN`. El `statusCode` lleva el mensaje, no el código `"11"` |
+| 400 | `"01"`, `"02"`, `"03"`, `"04"` o `"06"` | La fila leída del comercio no trae `username`, `department`, `municipality`, `address` o `businessName`. No envía evento de analítica. `message`: el del campo, como `DEPARTMENT IS REQUIRED` |
+| 412 | `"12"` | Uno de esos campos de la fila trae un símbolo no permitido. `message`: `SOME VALUES HAS SPECIAL CHARACTER` |
+| 500 | — | S3 rechazó la firma de la URL. Envía el evento de analítica de fallo. Responde un error 500 propio de Micronaut, sin el cuerpo del servicio ni el `statusCode` `"06"`. Ver el aviso de abajo |
+| 500 | — | `idtoken` no se pudo descifrar, o ya descifrado tiene dos o más partes separadas por punto y la segunda no es JSON. Lo responde el [filtro de sesión](../index.md#filtro-de-sesión), antes del controlador |
 | 500 | — | Falló la consulta o la actualización en la tabla de comercios, o cualquier otro error no previsto. Texto plano `Error, please wait a few minutes before you try again.` seguido del mensaje de la excepción |
 
 [UserExistExceptionHandler.java · 27-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/UserExistExceptionHandler.java#L27-L35), [RequiredValueExceptionHandler.java · 28-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/RequiredValueExceptionHandler.java#L28-L35), [GeneralExceptionHandler.java · 29-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/GeneralExceptionHandler.java#L29-L39), [CommonState.java · 19-24](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/exception/CommonState.java#L19-L24), [CommerceProfileExceptionState.java · 24](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/exception/CommerceProfileExceptionState.java#L24)
 
-La excepción de firma (`ImageException`) tiene dos manejadores con la misma condición: `ImageExceptionHandler` responde HTTP 400 y `UploadImageExceptionHandler`, HTTP 500. Los dos arman el mismo cuerpo, con `statusCode` `"06"`. [ImageExceptionHandler.java · 23-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/ImageExceptionHandler.java#L23-L42), [UploadImageExceptionHandler.java · 23-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/UploadImageExceptionHandler.java#L23-L42)
+El `"INVALID TOKEN"` sale de `TokenService`: si no puede leer el JWT, lanza `TokenInvalidException` con el código y el mensaje de `INVALID_TOKEN`. El constructor los recibe como usuario y estado, y el manejador responde el estado en `statusCode` y en `message`. [TokenService.java · 30-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/TokenService.java#L30-L34), [TokenService.java · 66-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/TokenService.java#L66-L72), [TokenInvalidException.java · 19-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/exception/TokenInvalidException.java#L19-L23), [TokenInvalidExceptionHandler.java · 28-33](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/TokenInvalidExceptionHandler.java#L28-L33), [CommonState.java · 29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/exception/CommonState.java#L29)
 
-> **Por validar.** Si la falla de firma responde HTTP 400 o 500: el código no decide cuál de los dos manejadores de `ImageException` gana.
+Al leer la fila, el repositorio arma el modelo con el constructor que valida obligatorios y símbolos, y ningún `try` lo envuelve. [CommerceProfileRepositoryDynamodb.java · 104-129](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/dynamodb/CommerceProfileRepositoryDynamodb.java#L104-L129), [CommerceProfileModel.java · 199-209](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/CommerceProfileModel.java#L199-L209), [RequiredValueExceptionHandler.java · 30-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/RequiredValueExceptionHandler.java#L30-L35), [InvalidValueExceptionHandler.java · 37-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/InvalidValueExceptionHandler.java#L37-L42)
+
+La excepción de firma (`ImageException`) tiene dos manejadores con las mismas anotaciones y sin `@Primary`, `@Replaces` ni `@Order`: `ImageExceptionHandler` (HTTP 400) y `UploadImageExceptionHandler` (HTTP 500). Con Micronaut 3.6.0, al buscar el manejador encuentra dos candidatos iguales y lanza `NonUniqueBeanException`, así que no gana ninguno. El cliente recibe un error 500 propio de Micronaut, sin el cuerpo del servicio ni el `statusCode` `"06"`. [ImageExceptionHandler.java · 21-24](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/ImageExceptionHandler.java#L21-L24), [ImageExceptionHandler.java · 36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/ImageExceptionHandler.java#L36), [UploadImageExceptionHandler.java · 21-24](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/UploadImageExceptionHandler.java#L21-L24), [UploadImageExceptionHandler.java · 36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/UploadImageExceptionHandler.java#L36), [gradle.properties · 11](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/gradle.properties#L11)
 
 La sesión del usuario nunca hace fallar la petición: si el servicio de sesión no responde o su respuesta no se lee, sigue con datos `NOT FOUND` para la analítica (ver [Llamada al servicio de sesión](#llamada-al-servicio-de-sesión)).
 
@@ -110,7 +115,7 @@ sequenceDiagram
       S->>B: Firma una URL PUT para imageName
       alt Falla la firma
         S->>Q: Evento de fallo
-        S-->>C: HTTP 400 o 500, statusCode 06
+        S-->>C: HTTP 500 de Micronaut, sin statusCode 06
       else Firmada
         S->>T: Actualiza la fila con image_url = imageName
         S->>Q: Evento de éxito
@@ -134,7 +139,7 @@ sequenceDiagram
 10. Si `imageName` es nulo o vacío, responde HTTP 400 `"08"`. La imagen anterior ya se borró y la fila sigue apuntando a ella. [UploadImageHandler.java · 96](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/UploadImageHandler.java#L96), [ImageModel.java · 25-28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/ImageModel.java#L25-L28), [ArgumentValidator.java · 44-49](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/validation/ArgumentValidator.java#L44-L49)
 11. Firma una URL `PUT` para la clave `imageName` en el bucket `aws.s3.bucket`, con vencimiento de `commerce.image.expirationMinutes` minutos desde ahora. [UploadImageService.java · 30-51](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/UploadImageService.java#L30-L51), [SignedUrlS3Repository.java · 36-53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/s3/SignedUrlS3Repository.java#L36-L53), [SignedUrlS3Repository.java · 70-76](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/s3/SignedUrlS3Repository.java#L70-L76)
 12. Si S3 rechaza la firma (`AmazonServiceException`), envía el evento de fallo con `error` = `ERROR WHEN SIGN THE URL`. [UploadImageService.java · 52-61](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/UploadImageService.java#L52-L61)
-13. Y responde `statusCode` `"06"`, con HTTP 400 o 500 (ver el aviso de Respuestas). [UploadImageService.java · 63](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/UploadImageService.java#L63)
+13. Lanza `ImageException` con `"06"`, pero el cliente recibe un error 500 propio de Micronaut, porque la excepción tiene dos manejadores iguales (ver el aviso de Respuestas). [UploadImageService.java · 63](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/UploadImageService.java#L63)
 14. Pone `imageName` en `imageUrl` y actualiza la fila con `updateItem` (ver [Qué guarda en la tabla](#qué-guarda-en-la-tabla)). [UploadImageHandler.java · 101-102](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/UploadImageHandler.java#L101-L102), [CommerceUploadImageService.java · 32-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/CommerceUploadImageService.java#L32-L34), [CommerceProfileRepositoryDynamodb.java · 167-173](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/dynamodb/CommerceProfileRepositoryDynamodb.java#L167-L173) Ficha en el diccionario de datos: [Tabla de comercios](../../arquitectura/datos.md#tabla-de-comercios).
 15. Envía el evento de éxito, sin detalles. [UploadImageHandler.java · 105-108](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/UploadImageHandler.java#L105-L108)
 16. Responde la URL prefirmada como texto. [UploadImageHandler.java · 110](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/UploadImageHandler.java#L110)
@@ -146,18 +151,22 @@ flowchart TD
   accTitle: Decisiones al preparar la carga de la imagen del comercio
   A["Llega la petición"] --> B{"¿Trae idtoken y body?"}
   B -->|No| R400M["HTTP 400 de Micronaut"]
-  B -->|Sí| F{"¿idtoken se descifra y es un JWT?"}
+  B -->|Sí| F{"¿El filtro descifra idtoken y lee su carga?"}
   F -->|No| R500F["HTTP 500 del filtro de sesión"]
-  F -->|Sí| S["Pide la sesión; si falla, usa NOT FOUND"]
+  F -->|Sí| TK{"¿Es un JWT válido?"}
+  TK -->|No| R400T["HTTP 400, statusCode INVALID TOKEN"]
+  TK -->|Sí| S["Pide la sesión; si falla, usa NOT FOUND"]
   S --> C{"¿Hay comercio para el usuario?"}
   C -->|No| R04["Evento de fallo y HTTP 400, statusCode 04"]
-  C -->|Sí| D{"¿Tiene imageUrl?"}
+  C -->|Sí| V{"¿La fila pasa las validaciones del modelo?"}
+  V -->|No| RV["HTTP 400 con 01, 02, 03, 04 o 06, o HTTP 412 con 12"]
+  V -->|Sí| D{"¿Tiene imageUrl?"}
   D -->|Sí| DEL["Borra la imagen anterior del bucket"]
   D -->|No| E
   DEL --> E{"¿imageName tiene valor?"}
   E -->|No| R08["HTTP 400, statusCode 08"]
   E -->|Sí| G{"¿S3 firmó la URL?"}
-  G -->|No| R06["Evento de fallo y HTTP 400 o 500, statusCode 06"]
+  G -->|No| R06["Evento de fallo y HTTP 500 de Micronaut"]
   G -->|Sí| H{"¿Se actualizó la tabla?"}
   H -->|No| R500["HTTP 500 general"]
   H -->|Sí| OK["Evento de éxito y HTTP 200 con la URL"]
@@ -184,8 +193,6 @@ Ficha en el diccionario de datos: [Tabla de comercios](../../arquitectura/datos.
 |---|---|
 | `idtoken` | El `idtoken` de la petición ya descifrado con AES (el JWT), no el cifrado que llegó |
 
-Ficha en el diccionario de datos: [Caché de sesión del usuario](../../arquitectura/datos.md#caché-de-sesión-del-usuario).
-
 ### Mensaje a la cola de analítica
 
 Lo envía la librería `dale-portal-lib-analytics-queuer` (`AnalyticMessageService`) a la cola de la propiedad `aws.sqs.analytic-queue`, por defecto `dale-portal-sqs-analytics-kinesis-sender`. El servicio arma el cuerpo, `AnalyticMessageData`. [AnalyticEventLibrary.java · 49-90](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/analytic/AnalyticEventLibrary.java#L49-L90)
@@ -209,6 +216,34 @@ Se envía un evento de fallo si no hay comercio o si falla la firma, y uno de é
 | `audit.ipAddress` | Texto | `ipAddress` de la sesión |
 | `audit.sessionId` | Texto | `sessionId` de la sesión |
 | `source.userAgent` | Texto | `userAgent` de la sesión |
+
+**Estructura · lo que envía** (evento de fallo porque S3 rechazó la firma)
+
+```json
+{
+  "version": "1.0",
+  "eventCode": 320000,
+  "eventName": "Upload commerce image",
+  "eventMnemonic": "UPLOAD_COMMERCE_IMG",
+  "timestamp": "2026-01-15T10:00:00.000+0000",
+  "result": false,
+  "details": [
+    { "key": "error", "value": "ERROR WHEN SIGN THE URL" }
+  ],
+  "audit": {
+    "application": "COMMERCE_MANAGEMENT",
+    "clientIdType": "CC",
+    "clientId": "1000000001",
+    "channel": "PORTAL",
+    "requestId": "e4eaaaf2-0000-4000-8000-000000000001",
+    "ipAddress": "0.0.0.0",
+    "sessionId": "sesion-prueba-001"
+  },
+  "source": {
+    "userAgent": "Mozilla/5.0"
+  }
+}
+```
 
 ## Elementos
 

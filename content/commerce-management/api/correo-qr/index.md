@@ -18,4 +18,6 @@ El comercio puede pedir que le envíen su código QR a un correo. El servicio no
 
 ## Dónde se guarda
 
-No guarda nada. Lee el usuario de la [caché de sesión del usuario](../../arquitectura/datos.md#caché-de-sesión-del-usuario) y escribe en la cola de notificaciones: ver [Integraciones](../../arquitectura/integraciones.md#colas).
+No guarda nada. Lee el usuario de la [caché de sesión del usuario](../../arquitectura/datos.md#caché-de-sesión-del-usuario), lee el comercio de la [caché del perfil del comercio](../../arquitectura/datos.md#caché-del-perfil-del-comercio) y escribe en la cola de notificaciones: ver [Integraciones](../../arquitectura/integraciones.md#colas).
+
+Ficha en el diccionario de datos: [Caché de sesión del usuario](../../arquitectura/datos.md#caché-de-sesión-del-usuario), [Caché del perfil del comercio](../../arquitectura/datos.md#caché-del-perfil-del-comercio).

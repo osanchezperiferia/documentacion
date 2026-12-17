@@ -66,23 +66,32 @@ flowchart TD
   B -->|No| X1["Log de error · Termina sin cambios"]
   B -->|Sí| C{"¿Existe el comercio?"}
   C -->|No| X2["Log de error · Termina sin cambios"]
-  C -->|Sí| D{"¿Se pudo cifrar merchantId?"}
+  C -->|Sí| M{"¿Llega merchantId?"}
+  M -->|No| X4["NullPointerException · No guarda nada"]
+  M -->|Sí| D{"¿Se pudo cifrar merchantId?"}
   D -->|No| X3["agreement_id queda nulo"]
   D -->|Sí| U["agreement_id con el merchantId cifrado"]
   X3 --> W["Reescribe el comercio con updateItem"]
   U --> W
   W --> G{"¿Pudo escribir la caché?"}
-  G -->|No| H["Solo va al log · La tabla queda actualizada"]
+  G -->|"No, por conexión"| H["Solo va al log · La tabla queda actualizada"]
+  G -->|"No, por descifrado"| X5["CipherException 10 · Sale del listener · La tabla queda actualizada"]
   G -->|Sí| FIN["Merchant guardado en la tabla y en la caché"]
 ```
+
+Si `merchantId` llega nulo, la librería de cifrado falla con `NullPointerException` al leer sus bytes. El adaptador solo atrapa `CipherException`, así que el error sale del listener sin guardar nada. [UpdateCommerceHandler.java · 34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/UpdateCommerceHandler.java#L34), [RSAEncryptionLibrary.java · 42-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/cipher/RSAEncryptionLibrary.java#L42-L48)
 
 Como `agreementId` va nulo a `updateItem` cuando el cifrado falla, el `agreement_id` anterior del comercio se borra. [UpdateCommerceHandler.java · 34-37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/UpdateCommerceHandler.java#L34-L37)
 
 Si falla la caché por conexión con Redis, `UpdateCacheHandler` atrapa la `DataCommerceException` y solo la registra en el log. La tabla ya quedó actualizada, pero la caché puede conservar el valor anterior. [UpdateCacheHandler.java · 69-71](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/UpdateCacheHandler.java#L69-L71)
 
+Si la caché no puede descifrar `username` o un dato sensible, lanza `CipherException` con el código `10`. `UpdateCacheHandler` no la atrapa: sale del listener después del `updateItem`, con la tabla ya actualizada. [SaveCommerceProfileCacheService.java · 60-79](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/SaveCommerceProfileCacheService.java#L60-L79), [RSADecryptionLibrary.java · 34-43](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/cipher/RSADecryptionLibrary.java#L34-L43), [UpdateCacheHandler.java · 69-71](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/UpdateCacheHandler.java#L69-L71)
+
 ## Dónde se guarda el estado
 
 El proceso no escribe códigos de estado. Lo que cambia es `agreement_id` en el registro del comercio y en su caché.
+
+Ficha en el diccionario de datos: [Tabla de comercios](../arquitectura/datos.md#tabla-de-comercios), [Caché del perfil del comercio](../arquitectura/datos.md#caché-del-perfil-del-comercio).
 
 | Elemento | Qué es | Evidencia |
 |---|---|---|
@@ -99,5 +108,9 @@ El proceso no escribe códigos de estado. Lo que cambia es `agreement_id` en el 
 | Cifrado RSA de un valor | Cifra el `merchantId`; si falla, devuelve nulo | [RSAEncryptionLibrary.java · 40-49](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/cipher/RSAEncryptionLibrary.java#L40-L49) |
 | Repositorio de comercios | Lee por id y reescribe con `updateItem` | [CommerceProfileRepositoryDynamodb.java · 88-102](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/dynamodb/CommerceProfileRepositoryDynamodb.java#L88-L102), [CommerceProfileRepositoryDynamodb.java · 216-226](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/dynamodb/CommerceProfileRepositoryDynamodb.java#L216-L226) |
 | Actualización de la caché | Escribe la caché del comercio; los errores de conexión solo van al log | [UpdateCacheHandler.java · 55-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/UpdateCacheHandler.java#L55-L72) |
+| Lectura de la caché del comercio | Lee el perfil del comercio con la librería interna de Redis | [FindCommerceProfileCacheService.java · 29-32](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/FindCommerceProfileCacheService.java#L29-L32) |
+| Factory de la caché | Copia el modelo del comercio al perfil de caché | [CommerceProfileCacheFactory.java · 51-80](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/factory/CommerceProfileCacheFactory.java#L51-L80) |
+| Servicio de guardado en caché | Descifra `username` y los datos sensibles y llama al repositorio; convierte un fallo de conexión en `DataCommerceException` | [SaveCommerceProfileCacheService.java · 48-79](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/SaveCommerceProfileCacheService.java#L48-L79) |
+| Repositorio de la caché | Escribe el perfil en Redis como JSON con `setex` y el TTL de `aws.redis.ttl.commerceCacheTime` | [SaveCommerceProfileRedisRepository.java · 43-60](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/redis/SaveCommerceProfileRedisRepository.java#L43-L60) |
 
 Los datos guardados se consultan con [Consultar perfil por id](../api/perfil-comercio/consultar-por-id.md).

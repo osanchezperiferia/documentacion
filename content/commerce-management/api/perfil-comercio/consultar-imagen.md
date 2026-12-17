@@ -32,10 +32,17 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 400 | — | Falta la cabecera `idtoken`. Respuesta de Micronaut |
 | 400 | `"04"` | No hay un comercio para el `cognito:username` del token. `message`: `USERNAME DOES NOT EXIST` |
 | 412 | `"05"` | El comercio no tiene `image_url`, o lo tiene vacío. `message`: `COMMERCE DOES NO HAVE IMAGE` |
-| 500 | — | `idtoken` no se pudo descifrar o no es un JWT. Lo responde el [filtro de sesión](../index.md#filtro-de-sesión), antes del controlador |
+| 400 | `"INVALID TOKEN"` | El `idtoken` descifrado no es un JWT válido; por ejemplo, no tiene partes separadas por punto y el filtro lo dejó pasar. `message`: `INVALID TOKEN`. El `statusCode` lleva el mensaje, no el código `"11"` |
+| 400 | `"01"`, `"02"`, `"03"`, `"04"` o `"06"` | La fila leída del comercio no trae `username`, `department`, `municipality`, `address` o `businessName`. `message`: el del campo, como `DEPARTMENT IS REQUIRED` |
+| 412 | `"12"` | Uno de esos campos de la fila trae un símbolo no permitido. `message`: `SOME VALUES HAS SPECIAL CHARACTER` |
+| 500 | — | `idtoken` no se pudo descifrar, o ya descifrado tiene dos o más partes separadas por punto y la segunda no es JSON. Lo responde el [filtro de sesión](../index.md#filtro-de-sesión), antes del controlador |
 | 500 | — | Falló la consulta a la tabla de comercios u otro error no previsto. Texto plano `Error, please wait a few minutes before you try again.` seguido del mensaje de la excepción |
 
 [UserExistExceptionHandler.java · 27-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/UserExistExceptionHandler.java#L27-L35), [FindImageExceptionHandler.java · 35-43](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/FindImageExceptionHandler.java#L35-L43), [GeneralExceptionHandler.java · 29-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/GeneralExceptionHandler.java#L29-L39), [CommonState.java · 19-20](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/exception/CommonState.java#L19-L20)
+
+El `"INVALID TOKEN"` sale de `TokenService`: si no puede leer el JWT, lanza `TokenInvalidException` con el código y el mensaje de `INVALID_TOKEN`. El constructor los recibe como usuario y estado, y el manejador responde el estado en `statusCode` y en `message`. [TokenService.java · 30-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/TokenService.java#L30-L34), [TokenService.java · 66-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/TokenService.java#L66-L72), [TokenInvalidException.java · 19-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/exception/TokenInvalidException.java#L19-L23), [TokenInvalidExceptionHandler.java · 28-33](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/TokenInvalidExceptionHandler.java#L28-L33), [CommonState.java · 29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/exception/CommonState.java#L29)
+
+Al leer la fila, el repositorio arma el modelo con el constructor que valida obligatorios y símbolos, y ningún `try` lo envuelve. [CommerceProfileRepositoryDynamodb.java · 104-129](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/dynamodb/CommerceProfileRepositoryDynamodb.java#L104-L129), [CommerceProfileModel.java · 199-209](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/CommerceProfileModel.java#L199-L209), [RequiredValueExceptionHandler.java · 30-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/RequiredValueExceptionHandler.java#L30-L35), [InvalidValueExceptionHandler.java · 37-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/exception/InvalidValueExceptionHandler.java#L37-L42)
 
 ### Ejemplos
 
@@ -97,13 +104,17 @@ flowchart TD
   accTitle: Decisiones al consultar la imagen del comercio
   A["Llega la petición"] --> B{"¿Trae idtoken?"}
   B -->|No| R400M["HTTP 400 de Micronaut"]
-  B -->|Sí| F{"¿idtoken se descifra y es un JWT?"}
+  B -->|Sí| F{"¿El filtro descifra idtoken y lee su carga?"}
   F -->|No| R500F["HTTP 500 del filtro de sesión"]
-  F -->|Sí| Q{"¿Respondió la tabla?"}
+  F -->|Sí| TK{"¿Es un JWT válido?"}
+  TK -->|No| R400T["HTTP 400, statusCode INVALID TOKEN"]
+  TK -->|Sí| Q{"¿Respondió la tabla?"}
   Q -->|No| R500["HTTP 500 general"]
   Q -->|Sí| C{"¿Hay comercio para el usuario?"}
   C -->|No| R04["HTTP 400, statusCode 04"]
-  C -->|Sí| D{"¿Tiene image_url con valor?"}
+  C -->|Sí| V{"¿La fila pasa las validaciones del modelo?"}
+  V -->|No| RV["HTTP 400 con 01, 02, 03, 04 o 06, o HTTP 412 con 12"]
+  V -->|Sí| D{"¿Tiene image_url con valor?"}
   D -->|No| R05["HTTP 412, statusCode 05"]
   D -->|Sí| OK["HTTP 200 con la URL"]
 ```
