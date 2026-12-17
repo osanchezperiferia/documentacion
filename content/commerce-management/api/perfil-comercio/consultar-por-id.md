@@ -105,7 +105,7 @@ sequenceDiagram
   participant C as Cliente
   participant S as Commerce Management
   participant L as Librería de datos del comercio
-  participant R as Caché del perfil del comercio
+  participant R as Caché de comercios
   participant T as Tabla de comercios
   C->>S: GET /v1/commerce-profile/{id}
   S->>L: getCommerce(id)
@@ -125,11 +125,11 @@ sequenceDiagram
 
 1. El controlador recibe el `id` de la ruta y lo pasa al handler. [CommerceProfileController.java · 179-183](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/entry/points/controller/CommerceProfileController.java#L179-L183), [FindCommerceProfileByIdHandler.java · 29-31](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/FindCommerceProfileByIdHandler.java#L29-L31)
 2. El servicio pide el comercio a la librería `dale-portal-lib-redis-utilities` (`CommerceDataService.getCommerce`). [CommerceProfileFindService.java · 29-32](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/CommerceProfileFindService.java#L29-L32), [CommerceProfileDaoLibrary.java · 36-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/dao/CommerceProfileDaoLibrary.java#L36-L38)
-3. La librería lee la caché con clave = `id`. Ficha en el diccionario de datos: [Caché del perfil del comercio](../../arquitectura/datos.md#caché-del-perfil-del-comercio).
+3. La librería lee la caché con clave = `id`. Ficha en el diccionario de datos: [Caché de comercios](../../arquitectura/datos.md#caché-de-comercios).
 4. Si está, devuelve el perfil guardado, que ya está descifrado.
 5. Si no está, lee la fila de `dale-portal_businesses` por `id`. Ficha en el diccionario de datos: [Tabla de comercios](../../arquitectura/datos.md#tabla-de-comercios).
 6. Si la fila no existe, la librería falla con `NullPointerException` y la petición responde HTTP 500. Si existe, descifra con RSA `username`, `adminEmail`, `adminPhoneNumber`, `agreementId`, `athConnectionKey` y `bondingEntity`.
-7. Guarda el perfil descifrado en la caché, con clave = `id` y vencimiento `aws.redis.ttl.commerceCacheTime`. Ficha en el diccionario de datos: [Caché del perfil del comercio](../../arquitectura/datos.md#caché-del-perfil-del-comercio).
+7. Guarda el perfil descifrado en la caché, con clave = `id` y vencimiento `aws.redis.ttl.commerceCacheTime`. Ficha en el diccionario de datos: [Caché de comercios](../../arquitectura/datos.md#caché-de-comercios).
 8. Devuelve el comercio; el servicio lo copia campo por campo al DTO. Un error de la librería se convierte en `statusCode` `"12"`. [CommerceProfileDaoLibrary.java · 39-74](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/dao/CommerceProfileDaoLibrary.java#L39-L74)
 9. Responde el perfil. [CommerceProfileController.java · 180-182](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/entry/points/controller/CommerceProfileController.java#L180-L182)
 

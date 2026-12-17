@@ -174,7 +174,7 @@ flowchart TD
 
 ### Qué guarda en la tabla
 
-Actualiza la fila del comercio con `updateItem`, con todos los campos del perfil y `image_url` = `imageName`. No actualiza la [caché del perfil del comercio](../../arquitectura/datos.md#caché-del-perfil-del-comercio). [CommerceProfileRepositoryDynamodb.java · 175-210](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/dynamodb/CommerceProfileRepositoryDynamodb.java#L175-L210)
+Actualiza la fila del comercio con `updateItem`, con todos los campos del perfil y `image_url` = `imageName`. No actualiza la [caché de comercios](../../arquitectura/datos.md#caché-de-comercios). [CommerceProfileRepositoryDynamodb.java · 175-210](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/dynamodb/CommerceProfileRepositoryDynamodb.java#L175-L210)
 
 > **Importante.** Antes de guardar, `CommerceUploadImageService` vuelve a descifrar los cinco datos que ya se descifraron al leer la fila. La librería de cifrado descarta cada valor que no logra descifrar, así que los cinco quedan nulos.
 

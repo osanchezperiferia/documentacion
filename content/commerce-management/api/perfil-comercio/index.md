@@ -30,6 +30,6 @@ El detalle de qué lee y qué escribe cada uno está en su página.
 
 ## Dónde se guarda
 
-En la [tabla de comercios](../../arquitectura/datos.md#tabla-de-comercios), con una copia en la [caché del perfil del comercio](../../arquitectura/datos.md#caché-del-perfil-del-comercio). Las imágenes van al [bucket de imágenes del comercio](../../arquitectura/datos.md#bucket-de-imágenes-del-comercio) y al [bucket de imágenes QR](../../arquitectura/datos.md#bucket-de-imágenes-qr).
+En la [tabla de comercios](../../arquitectura/datos.md#tabla-de-comercios), con una copia en la [caché de comercios](../../arquitectura/datos.md#caché-de-comercios). Las imágenes van al [bucket de imágenes del comercio](../../arquitectura/datos.md#bucket-de-imágenes-del-comercio) y al [bucket de imágenes QR](../../arquitectura/datos.md#bucket-de-imágenes-qr).
 
-Ficha en el diccionario de datos: [Tabla de comercios](../../arquitectura/datos.md#tabla-de-comercios), [Caché del perfil del comercio](../../arquitectura/datos.md#caché-del-perfil-del-comercio), [Bucket de imágenes del comercio](../../arquitectura/datos.md#bucket-de-imágenes-del-comercio), [Bucket de imágenes QR](../../arquitectura/datos.md#bucket-de-imágenes-qr).
+Ficha en el diccionario de datos: [Tabla de comercios](../../arquitectura/datos.md#tabla-de-comercios), [Caché de comercios](../../arquitectura/datos.md#caché-de-comercios), [Bucket de imágenes del comercio](../../arquitectura/datos.md#bucket-de-imágenes-del-comercio), [Bucket de imágenes QR](../../arquitectura/datos.md#bucket-de-imágenes-qr).

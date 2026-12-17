@@ -186,7 +186,7 @@ sequenceDiagram
 
 Como `putItem` reemplaza la fila entera, al recrear un comercio existente se pierden los datos que este endpoint no recibe ni conserva: imagen, QR, convenio, clave ATH, entidad, tipo de persona y dirección de envío. [CommerceProfileRepositoryDynamodb.java · 175-210](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/dynamodb/CommerceProfileRepositoryDynamodb.java#L175-L210)
 
-Este endpoint no toca la caché del perfil del comercio. Si el comercio ya existía y estaba en caché, la [consulta por id](consultar-por-id.md) sigue devolviendo los datos anteriores hasta que la clave venza. Ficha en el diccionario de datos: [Caché del perfil del comercio](../../arquitectura/datos.md#caché-del-perfil-del-comercio).
+Este endpoint no toca la caché de comercios. Si el comercio ya existía y estaba en caché, la [consulta por id](consultar-por-id.md) sigue devolviendo los datos anteriores hasta que la clave venza. Ficha en el diccionario de datos: [Caché de comercios](../../arquitectura/datos.md#caché-de-comercios).
 
 ### Flujo
 
