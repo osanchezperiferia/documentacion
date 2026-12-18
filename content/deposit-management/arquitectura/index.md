@@ -62,5 +62,5 @@ El detalle de cada una, con su evidencia, está en [Desviaciones del estilo](des
 | [Piezas del servicio](contenedores.md) | Qué corre, dónde lee y guarda sus datos, a qué cola escribe y de dónde saca la configuración |
 | [Organización del código](componentes.md) | Cómo se reparten los paquetes en los anillos hexagonales y por dónde pasa una petición |
 | [Desviaciones del estilo](desviaciones.md) | En qué puntos el código no sigue la regla de dependencias del estilo hexagonal, cuánto importa cada uno y dónde está |
-| [Datos](datos.md) | Qué lee de Redis, qué lee y escribe en DynamoDB y qué baja de S3 |
-| [Integraciones](integraciones.md) | Cada servicio HTTP al que llama y la cola a la que escribe: para qué, cómo y dónde está el detalle |
+| [Datos](datos.md) | Qué lee de Redis y qué lee y escribe en DynamoDB |
+| [Integraciones](integraciones.md) | Cada servicio HTTP al que llama, la cola a la que escribe y el certificado que baja de S3: para qué, cómo y dónde está el detalle |

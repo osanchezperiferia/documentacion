@@ -9,7 +9,7 @@
       "name": "Inscripción",
       "item": [
         {
-          "name": "Inscribir persona natural · paso 1",
+          "name": "Inscribir persona natural",
           "request": {
             "method": "POST",
             "header": [
@@ -52,101 +52,7 @@
                 }
               }
             },
-            "description": "Paso 1: acepta los términos, empieza la inscripción en DALE, valida la identidad y pide el código del correo. Para reenviar el código del correo, envía resendOTP en true e idProcess.\n\nPágina en el visor: /deposit-management/api/inscripcion/inscribir-persona-natural"
-          }
-        },
-        {
-          "name": "Inscribir persona natural · paso 2",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "idtoken",
-                "value": "<idtoken cifrado>",
-                "description": "Obligatoria. Token del usuario, cifrado con AES"
-              },
-              {
-                "key": "Application",
-                "value": "MF_PASARELA",
-                "description": "Obligatoria. Va en mayúsculas a los eventos de analítica"
-              },
-              {
-                "key": "x-request-id",
-                "value": "9f1c2b7e-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
-                "description": "Obligatoria. Va a los eventos de analítica"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/enrollment/natural-person",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "enrollment",
-                "natural-person"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"data\": {\n    \"step\": 2,\n    \"idProcess\": 123456,\n    \"codeOTP\": \"123456\",\n    \"payload\": \"<payload>\",\n    \"hdmData\": \"<hdmData>\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "description": "Paso 2: valida el código del correo y pide el código del celular. Para reenviar el código del celular, envía resendOTP en true sin codeOTP.\n\nPágina en el visor: /deposit-management/api/inscripcion/inscribir-persona-natural"
-          }
-        },
-        {
-          "name": "Inscribir persona natural · paso 3",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "idtoken",
-                "value": "<idtoken cifrado>",
-                "description": "Obligatoria. Token del usuario, cifrado con AES"
-              },
-              {
-                "key": "Application",
-                "value": "MF_PASARELA",
-                "description": "Obligatoria. Va en mayúsculas a los eventos de analítica"
-              },
-              {
-                "key": "x-request-id",
-                "value": "9f1c2b7e-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
-                "description": "Obligatoria. Va a los eventos de analítica"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/enrollment/natural-person",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "enrollment",
-                "natural-person"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"data\": {\n    \"step\": 3,\n    \"idProcess\": 123456,\n    \"codeOTP\": \"654321\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "description": "Paso 3: valida el código del celular y termina la inscripción.\n\nPágina en el visor: /deposit-management/api/inscripcion/inscribir-persona-natural"
+            "description": "Inscribe al usuario en DALE en tres pasos con el mismo endpoint; el campo step dice cuál. El ejemplo es el paso 1: acepta los términos, empieza la inscripción en DALE, valida la identidad y pide el código del correo. El paso 2 lleva step 2, idProcess, codeOTP, payload y hdmData; el paso 3 lleva step 3, idProcess y codeOTP. Para reenviar un código, envía resendOTP en true e idProcess. Los ejemplos de cada paso están en la página.\n\nPágina en el visor: /deposit-management/api/inscripcion/inscribir-persona-natural#body"
           }
         },
         {
@@ -161,17 +67,24 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/enrollment/natural-person-retries/Email",
+              "raw": "{{baseUrl}}/enrollment/natural-person-retries/:process",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "enrollment",
                 "natural-person-retries",
-                "Email"
+                ":process"
+              ],
+              "variable": [
+                {
+                  "key": "process",
+                  "value": "Email",
+                  "description": "Proceso del que se cuentan los intentos: Email o Mobile"
+                }
               ]
             },
-            "description": "Dice cuántos códigos equivocados o reenviados lleva el comercio del token y si está bloqueado. El último tramo de la ruta es Email o Mobile.\n\nPágina en el visor: /deposit-management/api/inscripcion/consultar-intentos-otp"
+            "description": "Dice cuántos códigos equivocados o reenviados lleva el comercio del token y si está bloqueado.\n\nPágina en el visor: /deposit-management/api/inscripcion/consultar-intentos-otp"
           }
         }
       ]
@@ -250,26 +163,21 @@
       ]
     },
     {
-      "name": "Salud",
-      "item": [
-        {
-          "name": "Health",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "health"
-              ]
-            },
-            "description": "Responde si el servicio está arriba. Lo publica Micronaut porque application.yml activa el endpoint de salud.\n\nPágina en el visor: /deposit-management/primeros-pasos/correr-en-local"
-          }
-        }
-      ]
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management) y lo activa application.yml.\n\nPágina en el visor: /deposit-management/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
     }
   ],
   "variable": [
