@@ -86,7 +86,7 @@ Además, `dale-pasarela-application-log` deja de ir por `inpath` y va como `impl
 
 Con ese cambio, `./gradlew compileJava` con Java 11 falla con un solo error: `TokenUtil.java:51` llama a `Util.daleFinalVersionTokenResponse`, y ese método no existe. Se buscó en `dale-pasarela-commons` 1.1.0-5, 1.1.0-6 y 1.2.0. [TokenUtil.java · 47-57](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/accountvalidation/csc/util/TokenUtil.java#L47-L57)
 
-> **Por validar.** Qué `.jar` de `dale-pasarela-commons` trae `Util.daleFinalVersionTokenResponse(String, Map)`. Sin él el proyecto no compila y no se puede arrancar en local. Probablemente es la versión 1.1.0-5-2 que pide `gradle.properties`, que no está en `Librerias.7z`.
+> **Importante.** Ningún `.jar` disponible de `dale-pasarela-commons` trae `Util.daleFinalVersionTokenResponse(String, Map)`. `gradle.properties` pide la versión 1.1.0-5-2, que no está en `Librerias.7z`. Mientras no haya un `.jar` con ese método, el proyecto no compila ni arranca en local. Ver [Inconsistencias](../configuracion/inconsistencias.md).
 
 > **Advertencia.** Este cambio es solo para correr en local. La carpeta `librerias/` y el cambio de `build.gradle` no se suben al repositorio. `.gitignore` ya ignora los `.jar`, pero `build.gradle` aparece como modificado: no lo incluyas en un commit. [.gitignore · 150](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/.gitignore#L150)
 

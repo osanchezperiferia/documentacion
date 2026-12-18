@@ -38,11 +38,11 @@ Cómo cuenta los intentos `saveRetryAttempts`, con el límite `dale.attempt.retr
 2. Si hay fila y no está bloqueada, suma 1 a `attempts`. Si el resultado es igual al límite, pone `blocked` en `true`. En los dos casos mueve `expiration` a ahora más `time-lock`.
 3. Si la fila ya está bloqueada, no hace nada.
 
-Como la fila nueva nunca se crea bloqueada, el bloqueo llega como pronto en el segundo fallo, aunque el límite sea 1.
+La comparación es por igualdad y la fila nueva ya empieza con `attempts` en 1. Con un límite N de 2 o más, el bloqueo llega en el fallo número N. Con límite 1 nunca llega: el segundo fallo deja `attempts` en 2, y desde ahí nunca vuelve a ser igual a 1.
 
 Ninguna parte de este servicio ni de la librería quita el bloqueo, borra la fila o vuelve `attempts` a cero, ni siquiera cuando una validación sale bien. `expiration` solo se usa para calcular cuánto falta, en la [consulta de intentos](../api/validacion-cuenta/consultar-intentos.md).
 
-> **Por validar.** Cómo se levanta el bloqueo. Si la tabla tiene TTL sobre `expiration`, DynamoDB borra la fila al vencer; el código no lo hace.
+Si la tabla tuviera TTL sobre `expiration`, DynamoDB borraría la fila al vencer; el código no lo hace. Está en la fila del bloqueo de [Inconsistencias](../configuracion/inconsistencias.md).
 
 #### Atributos
 

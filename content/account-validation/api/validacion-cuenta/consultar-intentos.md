@@ -4,7 +4,7 @@ summary: Dice cuántas validaciones fallidas lleva el comercio de idtoken en un 
 ---
 # Consultar intentos
 
-Dice cuántas validaciones de cuenta fallidas lleva el comercio del usuario en un producto y si quedó bloqueado. Sirve para mostrar al usuario cuántos intentos le quedan o cuánto tiempo falta. El comercio sale del token `idtoken`; el producto llega como parámetro. Siempre responde HTTP 200; el resultado va en `stateCode`.
+Dice cuántas validaciones de cuenta fallidas lleva el comercio del usuario en un producto y si quedó bloqueado. Sirve para mostrar al usuario cuántos intentos le quedan o cuánto tiempo falta. El comercio sale del token `idtoken`; el producto llega como parámetro. Cuando la petición llega al código, responde HTTP 200 y el resultado va en `stateCode`.
 
 `GET /account/validate-retries`
 

@@ -4,7 +4,7 @@ summary: Valida en CSC o en DALE que una cuenta exista para el usuario de idtoke
 ---
 # Validar cuenta
 
-Confirma que una cuenta bancaria existe y pertenece al usuario que hace la petición. El servicio identifica al usuario con el token `idtoken` y revisa que su comercio no esté bloqueado para el producto. Después pregunta a CSC o a DALE, según el banco. Si la cuenta existe, responde un token firmado con el número, el banco y el tipo de la cuenta. Si no, suma un intento fallido. Siempre responde HTTP 200; el resultado va en `stateCode`.
+Confirma que una cuenta bancaria existe y pertenece al usuario que hace la petición. El servicio identifica al usuario con el token `idtoken` y revisa que su comercio no esté bloqueado para el producto. Después pregunta a CSC o a DALE, según el banco. Si la cuenta existe, responde un token firmado con el número, el banco y el tipo de la cuenta. Si no, suma un intento fallido. Cuando la petición llega al código, responde HTTP 200 y el resultado va en `stateCode`.
 
 `POST /account/validate`
 
@@ -28,7 +28,7 @@ El body es obligatorio y trae la cuenta dentro de `data`. Si falta el body, Micr
 
 | Campo | Tipo | Obligatorio | Qué es | Ejemplo |
 |---|---|---|---|---|
-| `data` | Objeto | Sí | La cuenta que se valida | |
+| `data` | Objeto | Sí | La cuenta que se valida | Los cuatro campos de abajo |
 | `data.accountNumber` | Texto | Sí | Número de la cuenta. Para `dale`, es el número de teléfono del usuario | `8170331001` |
 | `data.accountBank` | Texto | Sí | Banco: `BAVV`, `BBOG`, `BOCC`, `BPOP` o `dale`, con esas mayúsculas | `BAVV` |
 | `data.accountType` | Texto | Sí | Tipo de cuenta: `SDA` o `DDA`, con esas mayúsculas | `SDA` |
@@ -85,7 +85,7 @@ Cuando el `stateCode` es `2000`, `data` trae:
 
 [ResponseAccountValidate.java · 20-22](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/application/data/response/ResponseAccountValidate.java#L20-L22), [ResponseTokenService.java · 30-39](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/service/ResponseTokenService.java#L30-L39), [Account.java · 20-25](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/model/customerproduct/Account.java#L20-L25), `JwtManger.class` en `dale-pasarela-commons-1.1.0-6.jar`
 
-**Estructura · contenido del token.** Los valores son de ejemplo:
+Contenido del token, con valores de ejemplo:
 
 ```json
 {
@@ -194,18 +194,24 @@ flowchart TD
   F -->|No| E4121["4121"]
   E -->|"No, o cm en otras mayúsculas"| G{"¿Se lee el usuario en Redis?"}
   G -->|No| E4106["4106"]
-  G -->|Sí| H{"¿El comercio está bloqueado en el producto?"}
+  G -->|Sí| HD{"¿DynamoDB responde al leer los intentos?"}
+  HD -->|No| D5005["5005"]
+  HD -->|Sí| H{"¿El comercio está bloqueado en el producto?"}
   H -->|Sí| E4120["4120"]
   H -->|No| I{"¿El banco es dale?"}
   I -->|No| J{"¿Se arma la llamada y CSC responde bien?"}
   J -->|No| E5005["5005, sin intento"]
   J -->|Sí| K{"¿Alguna cuenta tiene el mismo número y tipo?"}
-  K -->|No| N4004["4004 y suma un intento"]
+  K -->|No| RI{"¿DynamoDB guarda el intento?"}
+  RI -->|Sí| N4004["4004 y suma un intento"]
+  RI -->|No| D5005
   K -->|Sí| T{"¿Se firma el token?"}
   I -->|Sí| L{"¿DALE responde sin excepción?"}
-  L -->|No| M["Código según el mensaje y suma un intento"]
+  L -->|No| RJ{"¿DynamoDB guarda el intento?"}
+  RJ -->|Sí| M["Código según el mensaje y suma un intento"]
+  RJ -->|No| D5005
   L -->|Sí| O{"¿succeeded y teléfono igual al número?"}
-  O -->|No| N4004
+  O -->|No| RI
   O -->|Sí| T
   T -->|Sí| R2000
   T -->|No| F5005["5005"]
@@ -279,7 +285,7 @@ Una cuenta coincide si su número es igual al pedido y su tipo también, sin dis
 
 La respuesta también puede traer `MsgRsHdr`, `CurAmt`, `ErrorMessage` y `AcctBal`, pero el servicio no los usa. [GenericResponseApi.java · 27-37](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/model/csc/GenericResponseApi.java#L27-L37), [AccountInfo.java · 29-30](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/model/csc/AccountInfo.java#L29-L30)
 
-**Estructura · lo que lee de la respuesta de CSC.** Los valores son de ejemplo:
+Ejemplo de lo que lee de la respuesta de CSC, con valores de prueba:
 
 ```json
 {
@@ -317,9 +323,11 @@ Lo que recibe DALE:
 
 [ConsumesModelFactory.java · 51-64](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/application/factory/ConsumesModelFactory.java#L51-L64), [UtilConstant.java · 38-43](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/constant/UtilConstant.java#L38-L43), [DepositDaleConsumer.java · 118](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/consumer/DepositDaleConsumer.java#L118)
 
-> **Por validar.** De dónde sale el token de `Authorization` de DALE. Lo pide `Util.daleFinalVersionTokenResponse(<ruta>, {})`, que no está en ninguna versión disponible de `dale-pasarela-commons`. [TokenUtil.java · 47-57](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/accountvalidation/csc/util/TokenUtil.java#L47-L57)
+El token de `Authorization` de DALE lo pide `Util.daleFinalVersionTokenResponse(<ruta>, {})`, que no está en ninguna versión disponible de `dale-pasarela-commons`. Ver [Inconsistencias](../../configuracion/inconsistencias.md). [TokenUtil.java · 47-57](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/accountvalidation/csc/util/TokenUtil.java#L47-L57)
 
-**Estructura · lo que envía a DALE.** El número de la cuenta va en `value`:
+El número de la cuenta va en `value`.
+
+**Estructura · lo que envía al servicio externo**
 
 ```json
 {
@@ -351,11 +359,11 @@ Un error HTTP de DALE no lanza excepción: el cliente lo cambia por una respuest
 
 Con una excepción, el servicio elige el código según lo que contenga el mensaje: `Read Timeout` da `4101`, `Internal Server Error` da `4103`, `Bad Request` da `4100` y `Unauthorized` da `4104`. Otro mensaje da `5005`. En todos los casos suma un intento.
 
-Como los errores HTTP de DALE no llegan como excepción, `4100`, `4103` y `4104` solo salen si ese texto aparece dentro del mensaje de otro error. Un tiempo de lectura agotado lleva `Read Timeout` en el mensaje y da `4101`. [DepositDaleConsumer.java · 81-101](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/consumer/DepositDaleConsumer.java#L81-L101) [UnifiedDaleValidationService.java · 46-50](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/service/UnifiedDaleValidationService.java#L46-L50), [ValidationRulesService.java · 39-57](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/service/ValidationRulesService.java#L39-L57), [ErrorConstant.java · 22-28](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/constant/ErrorConstant.java#L22-L28)
+Como los errores HTTP de DALE no llegan como excepción, `4100`, `4103` y `4104` solo salen si ese texto aparece dentro del mensaje de otro error. Un tiempo de lectura agotado lleva `Read Timeout` en el mensaje y da `4101`. [DepositDaleConsumer.java · 81-101](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/consumer/DepositDaleConsumer.java#L81-L101), [UnifiedDaleValidationService.java · 46-50](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/service/UnifiedDaleValidationService.java#L46-L50), [ValidationRulesService.java · 39-57](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/service/ValidationRulesService.java#L39-L57), [ErrorConstant.java · 22-28](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/constant/ErrorConstant.java#L22-L28)
 
 `Envlp` declara además once campos más, como `email` y `accountNumber`, que el servicio no lee. [Envlp.java · 16-27](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/model/depositdale/Envlp.java#L16-L27)
 
-**Estructura · lo que lee de la respuesta de DALE.** Los valores son de ejemplo:
+Ejemplo de lo que lee de la respuesta de DALE, con valores de prueba:
 
 ```json
 {

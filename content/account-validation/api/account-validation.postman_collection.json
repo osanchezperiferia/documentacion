@@ -19,11 +19,20 @@
               },
               {
                 "key": "idtoken",
-                "value": "<idtoken cifrado>"
+                "value": "<idtoken cifrado>",
+                "description": "Obligatoria. Token del usuario, cifrado con AES"
               },
               {
                 "key": "x-request-id",
-                "value": "d290f1ee-6c54-4b01-90e6-d701748f0851"
+                "value": "d290f1ee-6c54-4b01-90e6-d701748f0851",
+                "disabled": true,
+                "description": "Opcional. Si falta, el servicio genera un UUID"
+              },
+              {
+                "key": "x-load-type",
+                "value": "CM",
+                "disabled": true,
+                "description": "Opcional. Solo vale CM; con CM exacto firma el token sin validar la cuenta"
               }
             ],
             "url": {
@@ -44,7 +53,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Valida en CSC o en DALE la cuenta del body con los datos del usuario de idtoken y responde un token firmado con la cuenta.\n\nPágina en el visor: /account-validation/api/validacion-cuenta/validar-cuenta"
           }
         },
         {
@@ -54,7 +64,8 @@
             "header": [
               {
                 "key": "idtoken",
-                "value": "<idtoken cifrado>"
+                "value": "<idtoken cifrado>",
+                "description": "Obligatoria. Token del usuario, cifrado con AES"
               }
             ],
             "url": {
@@ -69,10 +80,12 @@
               "query": [
                 {
                   "key": "product",
-                  "value": "QR"
+                  "value": "QR",
+                  "description": "Obligatorio. Producto: QR, Link, PasarelaWebCheckout, PasarelaAPI, MicrositioAbierto o MicrositioCerrado"
                 }
               ]
-            }
+            },
+            "description": "Dice cuántas validaciones fallidas lleva el comercio de idtoken en un producto y si está bloqueado.\n\nPágina en el visor: /account-validation/api/validacion-cuenta/consultar-intentos"
           }
         }
       ]
@@ -108,7 +121,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Valida en CSC o en DALE una cuenta con los datos del cliente del body, sin idtoken, y responde un token firmado con la cuenta.\n\nPágina en el visor: /account-validation/api/validacion-publica/validar-cuenta-banco"
           }
         }
       ]
@@ -129,7 +143,8 @@
               "path": [
                 "health"
               ]
-            }
+            },
+            "description": "Responde si el servicio está arriba. Lo publica Micronaut porque application.yml activa el endpoint de salud.\n\nPágina en el visor: /account-validation/primeros-pasos/correr-en-local"
           }
         }
       ]

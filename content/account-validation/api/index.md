@@ -20,10 +20,10 @@ Cada grupo corresponde a un controlador, y los dos usan la ruta base `/account`.
 Estas reglas valen para toda la API. La Salida de cada endpoint dice cuáles le aplican.
 
 - **HTTP 200 no siempre es éxito:** el resultado va en el campo `stateCode` del cuerpo. `2000` es éxito; los demás códigos son errores o falta de datos, y también llegan con HTTP 200. [GenericData.java · 23-30](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/application/data/GenericData.java#L23-L30), [RequiredValueExceptionHandler.java · 26-33](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/exception/handler/RequiredValueExceptionHandler.java#L26-L33)
-- **Campos nulos:** no aparecen en las respuestas. Por eso un error llega solo con `stateCode`, sin `data`. Es lo que hace Micronaut 3 por defecto.
+- **Campos nulos:** no aparecen en las respuestas. Por eso un error llega solo con `stateCode`, sin `data`. Es lo que hace Micronaut 3 por defecto, porque `application.yml` no cambia la configuración de Jackson. [application.yml · 1-54](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/resources/application.yml#L1-L54)
 - **Documentación OpenAPI:** la de los endpoints no coincide con lo que produce el código. Declara `4102` y `4112`, que no ocurren, y no declara `4103`, `4106`, `4120` ni `4121`, que sí. Ver [Inconsistencias](../configuracion/inconsistencias.md). [ValidateAccountController.java · 52-69](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/entry/points/controller/ValidateAccountController.java#L52-L69), [ResponseCodeConstant.java · 14-27](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/constant/ResponseCodeConstant.java#L14-L27)
 
-Estos errores los producen Micronaut o el filtro de sesión, antes de llegar al código del endpoint:
+Estos errores los producen Micronaut o el filtro de sesión, fuera del código que arma el `stateCode`:
 
 | Caso | HTTP | Cuerpo |
 |---|---|---|
@@ -31,6 +31,7 @@ Estos errores los producen Micronaut o el filtro de sesión, antes de llegar al 
 | Falta un parámetro de la consulta | 400 | JSON de Micronaut con `Required QueryValue [<parámetro>] not specified`. La petición no llega al controlador |
 | Falta el body o no es un JSON válido | 400 | JSON de Micronaut con el error de lectura del body |
 | Un valor marcado `@NotBlank` llega vacío | 400 | JSON de Micronaut con la validación que falló, por ejemplo `must not be blank` |
+| Una excepción que ningún manejador convierte, como un error del SHA-256 en [Validar cuenta con datos del cliente](validacion-publica/validar-cuenta-banco.md#respuestas) | 500 | JSON de Micronaut con `Internal Server Error` y el mensaje de la excepción |
 | `idtoken` que no se descifra, o descifrado con partes separadas por punto y una carga que no es JSON | 500 | JSON del [filtro de sesión](#filtro-de-sesión): `{"code":500,"message":"Internal Server Error"}` o `{"code":500,"message":"Cannot load the token information"}`. La petición no llega al controlador |
 
 Comprobado en Micronaut 3.6.1, la versión que fija el proyecto; no se probó con una llamada. [gradle.properties · 2](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/gradle.properties#L2)

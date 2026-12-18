@@ -24,7 +24,7 @@ flowchart LR
   AV -->|"2. HTTP con certificado"| CSC
   AV -->|"3. HTTP con certificado"| CSCT
   AV -->|"4. HTTP con certificado"| DALE
-  AV -->|"5. Por validar"| DALET
+  AV -->|"5. Desconocido"| DALET
 ```
 
 **Paso a paso del diagrama**
@@ -35,7 +35,7 @@ flowchart LR
 4. Si el banco es DALE, pide a DALE el usuario que tiene el número de la cuenta. [DepositDaleConsumer.java · 49-106](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/consumer/DepositDaleConsumer.java#L49-L106)
 5. Para llamar a DALE, la librería pide un token de acceso con `daleFinalVersionTokenResponse`. Ese método no está en ninguna versión disponible de la librería: no se sabe a qué servicio llama. [TokenUtil.java · 47-57](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/accountvalidation/csc/util/TokenUtil.java#L47-L57)
 
-> **Por validar.** A qué URL y con qué datos pide la librería el token de DALE (`Util.daleFinalVersionTokenResponse`). El método no está en los `.jar` disponibles de `dale-pasarela-commons`.
+No se puede saber a qué URL ni con qué datos pide la librería el token de DALE: `Util.daleFinalVersionTokenResponse` no está en los `.jar` disponibles de `dale-pasarela-commons`. Ver [Inconsistencias](../configuracion/inconsistencias.md).
 
 Además, el servicio lee el usuario en Redis y lee y escribe los intentos en DynamoDB. La librería guarda el token de CSC en otra tabla de DynamoDB. Son almacenes, no servicios: están en [Piezas del servicio](contenedores.md) y en [Datos](datos.md).
 
