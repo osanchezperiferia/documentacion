@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "Account Validation",
+    "description": "Endpoints HTTP de Account Validation, generados desde sus controladores. Commit fd5c31df (rama develop), el del manifest del visor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Validación de cuenta",
+      "item": [
+        {
+          "name": "Validar cuenta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>"
+              },
+              {
+                "key": "x-request-id",
+                "value": "d290f1ee-6c54-4b01-90e6-d701748f0851"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account/validate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account",
+                "validate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"accountNumber\": \"8170331001\",\n    \"accountBank\": \"BAVV\",\n    \"accountType\": \"SDA\",\n    \"product\": \"QR\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consultar intentos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account/validate-retries?product=QR",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account",
+                "validate-retries"
+              ],
+              "query": [
+                {
+                  "key": "product",
+                  "value": "QR"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validación pública",
+      "item": [
+        {
+          "name": "Validar cuenta con datos del cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account/validate-bank",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account",
+                "validate-bank"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountNumber\": \"8170331001\",\n  \"accountBank\": \"BAVV\",\n  \"accountType\": \"SDA\",\n  \"product\": \"QR\",\n  \"requestID\": \"d290f1ee-6c54-4b01-90e6-d701748f0851\",\n  \"application\": \"MF_PASARELA_PBG\",\n  \"documentNumber\": \"1000000001\",\n  \"email\": \"cliente@correo.com\",\n  \"phoneNumber\": \"3001234567\",\n  \"documentType\": \"CC\",\n  \"ipAddress\": \"192.0.2.10\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"sessionID\": \"a1b2c3d4\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Salud",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}

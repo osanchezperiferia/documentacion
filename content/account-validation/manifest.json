@@ -1,0 +1,57 @@
+{
+  "id": "account-validation",
+  "name": "Account Validation",
+  "description": "Valida que una cuenta bancaria exista en CSC o en DALE, responde un token firmado con la cuenta y bloquea al comercio tras varios intentos fallidos.",
+  "group": "Microservicios",
+  "order": 8,
+  "repo": "https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation",
+  "version": "0.25.30-0",
+  "icon": "code",
+  "badge": "AV",
+  "tags": ["Java", "Micronaut", "DynamoDB"],
+  "branch": "develop",
+  "commit": "fd5c31dfb9530a7e8b4c9779070327e2259d9e78",
+  "updated": "2026-12-18",
+  "status": "En revisión",
+  "pages": {
+    "": { "order": 1 },
+    "primeros-pasos/correr-en-local": { "order": 2 },
+    "arquitectura": { "order": 3 },
+    "arquitectura/contexto": { "order": 4 },
+    "arquitectura/contenedores": { "order": 5 },
+    "arquitectura/componentes": { "order": 6 },
+    "arquitectura/desviaciones": { "order": 7 },
+    "arquitectura/datos": { "order": 8 },
+    "arquitectura/integraciones": { "order": 9 },
+    "api": { "order": 10, "postman": true },
+    "api/validacion-cuenta": { "order": 11 },
+    "api/validacion-cuenta/validar-cuenta": { "order": 12 },
+    "api/validacion-cuenta/consultar-intentos": { "order": 13 },
+    "api/validacion-publica": { "order": 14 },
+    "api/validacion-publica/validar-cuenta-banco": { "order": 15 },
+    "configuracion": { "order": 16 },
+    "configuracion/archivos-y-variables": { "order": 17 },
+    "configuracion/propiedades": { "order": 18 },
+    "configuracion/inconsistencias": { "order": 19 }
+  },
+  "sections": {
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "api": {
+      "title": "API"
+    },
+    "api/validacion-cuenta": {
+      "title": "Validación de cuenta"
+    },
+    "api/validacion-publica": {
+      "title": "Validación pública"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
+  }
+}
