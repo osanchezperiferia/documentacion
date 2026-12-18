@@ -1,0 +1,281 @@
+{
+  "info": {
+    "name": "Deposit Management",
+    "description": "Endpoints HTTP de Deposit Management, generados desde sus controladores. Commit 5fdbccbd (rama develop), el del manifest del visor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Inscripción",
+      "item": [
+        {
+          "name": "Inscribir persona natural · paso 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Obligatoria. Token del usuario, cifrado con AES"
+              },
+              {
+                "key": "Application",
+                "value": "MF_PASARELA",
+                "description": "Obligatoria. Va en mayúsculas a los eventos de analítica"
+              },
+              {
+                "key": "x-request-id",
+                "value": "9f1c2b7e-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
+                "description": "Obligatoria. Va a los eventos de analítica"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/enrollment/natural-person",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrollment",
+                "natural-person"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"step\": 1,\n    \"termsConditionsConfirmation\": true,\n    \"dataTreatmentConfirmation\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Paso 1: acepta los términos, empieza la inscripción en DALE, valida la identidad y pide el código del correo. Para reenviar el código del correo, envía resendOTP en true e idProcess.\n\nPágina en el visor: /deposit-management/api/inscripcion/inscribir-persona-natural"
+          }
+        },
+        {
+          "name": "Inscribir persona natural · paso 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Obligatoria. Token del usuario, cifrado con AES"
+              },
+              {
+                "key": "Application",
+                "value": "MF_PASARELA",
+                "description": "Obligatoria. Va en mayúsculas a los eventos de analítica"
+              },
+              {
+                "key": "x-request-id",
+                "value": "9f1c2b7e-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
+                "description": "Obligatoria. Va a los eventos de analítica"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/enrollment/natural-person",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrollment",
+                "natural-person"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"step\": 2,\n    \"idProcess\": 123456,\n    \"codeOTP\": \"123456\",\n    \"payload\": \"<payload>\",\n    \"hdmData\": \"<hdmData>\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Paso 2: valida el código del correo y pide el código del celular. Para reenviar el código del celular, envía resendOTP en true sin codeOTP.\n\nPágina en el visor: /deposit-management/api/inscripcion/inscribir-persona-natural"
+          }
+        },
+        {
+          "name": "Inscribir persona natural · paso 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Obligatoria. Token del usuario, cifrado con AES"
+              },
+              {
+                "key": "Application",
+                "value": "MF_PASARELA",
+                "description": "Obligatoria. Va en mayúsculas a los eventos de analítica"
+              },
+              {
+                "key": "x-request-id",
+                "value": "9f1c2b7e-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
+                "description": "Obligatoria. Va a los eventos de analítica"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/enrollment/natural-person",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrollment",
+                "natural-person"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"step\": 3,\n    \"idProcess\": 123456,\n    \"codeOTP\": \"654321\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Paso 3: valida el código del celular y termina la inscripción.\n\nPágina en el visor: /deposit-management/api/inscripcion/inscribir-persona-natural"
+          }
+        },
+        {
+          "name": "Consultar intentos OTP",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Necesaria: el comercio sale de este token. Sin ella la respuesta es HTTP 500"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/enrollment/natural-person-retries/Email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrollment",
+                "natural-person-retries",
+                "Email"
+              ]
+            },
+            "description": "Dice cuántos códigos equivocados o reenviados lleva el comercio del token y si está bloqueado. El último tramo de la ruta es Email o Mobile.\n\nPágina en el visor: /deposit-management/api/inscripcion/consultar-intentos-otp"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cliente",
+      "item": [
+        {
+          "name": "Consultar usuario",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Mobile",
+                "value": "+573001234567",
+                "description": "Necesaria. Celular que se consulta"
+              },
+              {
+                "key": "x-request-id",
+                "value": "9f1c2b7e-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
+                "description": "Necesaria. Va a DALE como TransactionId"
+              },
+              {
+                "key": "SessionId",
+                "value": "348b19cd-1153-444c-b233-d5ced3877926",
+                "description": "Necesaria. Va a DALE como SessionId"
+              },
+              {
+                "key": "IpAddress",
+                "value": "10.0.0.1",
+                "description": "Necesaria. Va a DALE como IpAddress"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/customer/user-info",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customer",
+                "user-info"
+              ]
+            },
+            "description": "Pide a DALE los datos del usuario que tiene el celular de la cabecera Mobile.\n\nPágina en el visor: /deposit-management/api/cliente/consultar-usuario"
+          }
+        },
+        {
+          "name": "Validar existencia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Obligatoria. Token del usuario, cifrado con AES"
+              },
+              {
+                "key": "x-request-id",
+                "value": "9f1c2b7e-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
+                "description": "Necesaria. Va a DALE como RequestId"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/customer/existence",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customer",
+                "existence"
+              ]
+            },
+            "description": "Pregunta a DALE si el usuario de idtoken ya tiene producto. No lleva body.\n\nPágina en el visor: /deposit-management/api/cliente/validar-existencia"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Salud",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Responde si el servicio está arriba. Lo publica Micronaut porque application.yml activa el endpoint de salud.\n\nPágina en el visor: /deposit-management/primeros-pasos/correr-en-local"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "deposit-management",
+  "name": "Deposit Management",
+  "description": "Inscribe en DALE a una persona natural en tres pasos con códigos OTP, cuenta los intentos fallidos, consulta un usuario de DALE y dice si el usuario ya tiene producto.",
+  "group": "Microservicios",
+  "order": 9,
+  "repo": "https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-deposit-management",
+  "version": "0.31.29-0",
+  "icon": "code",
+  "badge": "DM",
+  "tags": ["Java", "Micronaut", "DynamoDB"],
+  "branch": "develop",
+  "commit": "5fdbccbd5a5aa57068925f7f3a28b92cb2864af2",
+  "updated": "2026-12-18",
+  "status": "En revisión",
+  "pages": {
+    "": { "order": 1 },
+    "primeros-pasos/correr-en-local": { "order": 2 },
+    "arquitectura": { "order": 3 },
+    "arquitectura/contexto": { "order": 4 },
+    "arquitectura/contenedores": { "order": 5 },
+    "arquitectura/componentes": { "order": 6 },
+    "arquitectura/desviaciones": { "order": 7 },
+    "arquitectura/datos": { "order": 8 },
+    "arquitectura/integraciones": { "order": 9 },
+    "api": { "order": 10, "postman": true },
+    "api/inscripcion": { "order": 11 },
+    "api/inscripcion/inscribir-persona-natural": { "order": 12 },
+    "api/inscripcion/consultar-intentos-otp": { "order": 13 },
+    "api/cliente": { "order": 14 },
+    "api/cliente/consultar-usuario": { "order": 15 },
+    "api/cliente/validar-existencia": { "order": 16 },
+    "configuracion": { "order": 17 },
+    "configuracion/archivos-y-variables": { "order": 18 },
+    "configuracion/propiedades": { "order": 19 },
+    "configuracion/inconsistencias": { "order": 20 }
+  },
+  "sections": {
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "api": {
+      "title": "API"
+    },
+    "api/inscripcion": {
+      "title": "Inscripción"
+    },
+    "api/cliente": {
+      "title": "Cliente"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
+  }
+}
