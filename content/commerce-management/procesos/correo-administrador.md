@@ -41,7 +41,7 @@ sequenceDiagram
   participant Q as Cola del correo del administrador
   participant S as Commerce Management
   participant D as Tabla de comercios
-  participant R as Caché del comercio (Redis)
+  participant R as Caché de comercios (Redis)
   Q->>S: Mensaje con usuario, correo y celular
   S->>S: Calcula el hash SHA-256 del usuario en minúsculas
   S->>D: Busca el comercio por username_hash-index

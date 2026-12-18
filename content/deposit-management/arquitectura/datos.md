@@ -12,7 +12,7 @@ El servicio no guarda los datos de la persona que inscribe: los envía a DALE. T
 |---|---|---|---|---|---|
 | Tabla de intentos | DynamoDB | Cuántos códigos OTP equivocados o reenviados lleva un comercio, por correo y por celular, y si quedó bloqueado | [Inscribir persona natural](../api/inscripcion/inscribir-persona-natural.md), cuando un código falla o se reenvía | La inscripción y [Consultar intentos OTP](../api/inscripcion/consultar-intentos-otp.md) | [Tabla de intentos](#tabla-de-intentos) |
 | Caché del usuario | Redis | El perfil del usuario, que la librería busca con el usuario y el comercio del token `idtoken` | Ninguno: el servicio no la escribe | La inscripción y [Validar existencia](../api/cliente/validar-existencia.md) | [Caché del usuario](#caché-del-usuario) |
-| Caché del comercio | Redis | Los datos del comercio del usuario | La librería, cuando lo lee de la tabla de comercios | La inscripción | [Caché del comercio](#caché-del-comercio) |
+| Caché de comercios | Redis | Los datos del comercio del usuario | La librería, cuando lo lee de la tabla de comercios | La inscripción | [Caché de comercios](#caché-de-comercios) |
 | Tabla de comercios | DynamoDB | Los datos del comercio, cuando no están en Redis | Ninguno: el servicio no la escribe | La inscripción, por la librería | [Tabla de comercios](#tabla-de-comercios) |
 | Tabla de datos volátiles | DynamoDB | La ciudad de DALE del primer comercio que la pide y el token de acceso a DALE, mientras están vigentes | La inscripción y la librería del token | La inscripción y la librería del token | [Tabla de datos volátiles](#tabla-de-datos-volátiles) |
 
@@ -117,7 +117,7 @@ Otros servicios pueden guardar más campos; aquí están solo los que usa este s
 
 `UserCache` declara cuatro campos más que ninguna operación lee: `userId`, `kpub`, `creationDate` y `updateDate`. El mapper copia los dos primeros; `creationDate` y `updateDate` no los copia. [UserCacheMapper.java · 18-35](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-deposit-management/blob/5fdbccbd5a5aa57068925f7f3a28b92cb2864af2/src/main/java/com/avaldigitallabs/ms/infrastructure/mapper/UserCacheMapper.java#L18-L35), [UserCache.java · 24-42](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-deposit-management/blob/5fdbccbd5a5aa57068925f7f3a28b92cb2864af2/src/main/java/com/avaldigitallabs/ms/domain/model/portal/UserCache.java#L24-L42)
 
-### Caché del comercio
+### Caché de comercios
 
 | Dato | Valor | Evidencia |
 |---|---|---|
@@ -157,7 +157,7 @@ Otros servicios escriben esta tabla; aquí está solo el campo que usa este serv
 
 | Atributo | Tipo | Qué significa | Valores posibles | Escriben (operación → valor y motivo) | Leen (operación → para qué) | Evidencia |
 |---|---|---|---|---|---|---|
-| `municipalityCode` | Texto | Código del municipio del comercio | Lo que guarde quien escribe el comercio | Ninguna operación de este servicio | La librería de Redis → lo copia con el mismo nombre al comercio que guarda en la [caché del comercio](#caché-del-comercio), y la inscripción busca con él la ciudad de DALE | `CommerceTableDynamodb.class` y `CommerceDataService.class` en `dale-portal-lib-redis-utilities-3.6.0-0.12.jar` |
+| `municipalityCode` | Texto | Código del municipio del comercio | Lo que guarde quien escribe el comercio | Ninguna operación de este servicio | La librería de Redis → lo copia con el mismo nombre al comercio que guarda en la [caché del comercio](#caché-de-comercios), y la inscripción busca con él la ciudad de DALE | `CommerceTableDynamodb.class` y `CommerceDataService.class` en `dale-portal-lib-redis-utilities-3.6.0-0.12.jar` |
 
 `CommerceTableDynamodb` declara dieciocho campos más. `id` es la clave con que la librería busca el comercio, y este servicio no usa los demás: `username`, `usernameHash`, `department`, `municipality`, `address`, `postalCode`, `businessName`, `imageUrl`, `agreementId`, `bondingEntity`, `athConnectionKey`, `adminEmail`, `adminPhoneNumber`, `qrData`, `qrImageUrl`, `shippingAddress` y `personType`. Comprobado en `CommerceTableDynamodb.class` del mismo `.jar`.
 

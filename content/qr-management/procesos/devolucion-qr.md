@@ -176,8 +176,8 @@ Envía la devolución después del `02`. La clase lleva ATH en su nombre (`AthGi
 | `X-LastName` | Mensaje: `payerLastName` |
 | `X-KeyAcctId` | Fijo: `0` |
 | `X-CustLoginId` | Caché del usuario: `userId` desde la tercera letra |
-| `X-CustIdentType` | Caché del comercio: tipo de documento, en mayúsculas |
-| `X-CustIdentNum` | Caché del comercio: número de documento |
+| `X-CustIdentType` | Caché de comercios: tipo de documento, en mayúsculas |
+| `X-CustIdentNum` | Caché de comercios: número de documento |
 | `X-Name` | Fijo: `GOU` |
 | `X-IBM-Client-Id` | Configuración: `qr.registration.client-id` |
 | `X-LegalName` | Mensaje: `purchaseDescription` |

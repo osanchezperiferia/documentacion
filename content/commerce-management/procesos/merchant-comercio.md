@@ -37,7 +37,7 @@ sequenceDiagram
   participant Q as Cola de merchant
   participant S as Commerce Management
   participant D as Tabla de comercios
-  participant R as Caché del comercio (Redis)
+  participant R as Caché de comercios (Redis)
   Q->>S: Mensaje con commerceId y merchantId
   S->>S: Valida que llegue commerceId
   S->>D: Lee el comercio por id

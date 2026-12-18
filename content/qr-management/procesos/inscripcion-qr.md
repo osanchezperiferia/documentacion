@@ -201,7 +201,7 @@ Registra el QR después del `03`.
 | Cabecera | Origen |
 |---|---|
 | `X-camera-reference` | Configuración: `qr.generation.camara-reference` |
-| `ID` | Caché del comercio: número de documento |
+| `ID` | Caché de comercios: número de documento |
 | `Date` | Generado: fecha actual, `yyyy-MM-dd'T'HH:mm:ss.SSS` |
 | `Client-IP` | Caché del usuario: `ipAddress` |
 | `X-CompanyId` | Cuenta de pago: el código del banco |
@@ -218,9 +218,9 @@ Registra el QR después del `03`.
 | Campo | Origen |
 |---|---|
 | `RequestDateTime` | Generado: fecha actual, `yyyy-MM-dd'T'HH:mm:ss.SSS` |
-| `NameEnterprise` | Caché del comercio: razón social |
-| `DocumentType` | Caché del comercio: tipo de documento; `NI` va como `NIT` y los demás, en mayúsculas |
-| `DocumentNumber` | Caché del comercio: número de documento |
+| `NameEnterprise` | Caché de comercios: razón social |
+| `DocumentType` | Caché de comercios: tipo de documento; `NI` va como `NIT` y los demás, en mayúsculas |
+| `DocumentNumber` | Caché de comercios: número de documento |
 | `EnterpriseType` | `PJ` si el tipo es `NI` o `NIT`; `PN` si es `CC`; si no, sin valor |
 | `LegalRepresentative` | Caché del usuario: nombre y apellido, tipo y número de documento, correo y celular |
 | `EnterpriseContact.PostalAddress` | `Address`: la del mensaje o, si no llega, la de la caché del comercio; `TownName`: `city` del mensaje; `DaneCode` fijo `11001` y `Country` fijo `CO` |

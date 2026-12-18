@@ -31,4 +31,4 @@ Cada código equivocado o reenviado suma un intento para el comercio. Cuando el 
 
 El servicio no guarda los datos de la persona: los envía a DALE. Guarda los intentos en DynamoDB, guarda la ciudad de DALE y lee el usuario y el comercio en Redis, todo por librerías internas. Además envía eventos de analítica a una cola. Ver [Datos](../../arquitectura/datos.md).
 
-Fichas en el diccionario de datos: [Tabla de intentos](../../arquitectura/datos.md#tabla-de-intentos), [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario), [Caché del comercio](../../arquitectura/datos.md#caché-del-comercio), [Tabla de comercios](../../arquitectura/datos.md#tabla-de-comercios) y [Tabla de datos volátiles](../../arquitectura/datos.md#tabla-de-datos-volátiles).
+Fichas en el diccionario de datos: [Tabla de intentos](../../arquitectura/datos.md#tabla-de-intentos), [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario), [Caché de comercios](../../arquitectura/datos.md#caché-de-comercios), [Tabla de comercios](../../arquitectura/datos.md#tabla-de-comercios) y [Tabla de datos volátiles](../../arquitectura/datos.md#tabla-de-datos-volátiles).

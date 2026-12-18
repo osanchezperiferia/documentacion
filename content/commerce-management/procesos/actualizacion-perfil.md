@@ -71,7 +71,7 @@ sequenceDiagram
   participant Q as Cola de actualización
   participant S as Commerce Management
   participant D as Tabla de comercios
-  participant R as Caché del comercio (Redis)
+  participant R as Caché de comercios (Redis)
   Q->>S: Mensaje con los datos nuevos del comercio
   S->>S: Valida la dirección de envío y el tipo de persona
   S->>S: Arma el modelo de actualización y valida que llegue commerceId
