@@ -12,10 +12,10 @@ El servicio no guarda las cuentas que valida. Todo el acceso a DynamoDB y a Redi
 |---|---|---|---|---|---|
 | Tabla de intentos | DynamoDB | Cuántas validaciones fallidas lleva un comercio en un producto y si quedó bloqueado | [Validar cuenta](../api/validacion-cuenta/validar-cuenta.md) y [Validar cuenta con datos del cliente](../api/validacion-publica/validar-cuenta-banco.md), cuando la cuenta no se encuentra o falla DALE | Los tres endpoints | [Tabla de intentos](#tabla-de-intentos) |
 | Caché del usuario | Redis | El perfil del usuario, que la librería busca con el usuario y el comercio del token `idtoken` | Ninguno: el servicio no la escribe | [Validar cuenta](../api/validacion-cuenta/validar-cuenta.md) | [Caché del usuario](#caché-del-usuario) |
-| Caché de tokens | DynamoDB | El token de acceso a CSC mientras está vigente | Las dos validaciones, por la librería, cuando no hay un token vigente | Las dos validaciones, por la librería, antes de llamar a CSC | [Caché de tokens](#caché-de-tokens) |
+| Tabla de datos volátiles | DynamoDB | El token de acceso a CSC mientras está vigente | Las dos validaciones, por la librería, cuando no hay un token vigente | Las dos validaciones, por la librería, antes de llamar a CSC | [Tabla de datos volátiles](#tabla-de-datos-volátiles) |
 | Certificados | S3 | Los almacenes de llaves con que los clientes de CSC y de DALE se identifican | Ninguno: el servicio no los escribe en S3 | Las dos validaciones, la primera vez que se crea cada cliente HTTP | [Certificados](#certificados) |
 
-`RetryService` usa `DynamoDBMapper` del AWS SDK v1 con la región `us-east-2`, fija en la librería. La caché de tokens usa el mismo cliente. Comprobado en `RetryService.class`, `AwsConfiguration.class` y `VolatileData.class` de `dale-pasarela-commons-1.1.0-6.jar`. [Application.java · 22](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/Application.java#L22)
+`RetryService` usa `DynamoDBMapper` del AWS SDK v1 con la región `us-east-2`, fija en la librería. La tabla de datos volátiles usa el mismo cliente. Comprobado en `RetryService.class`, `AwsConfiguration.class` y `VolatileData.class` de `dale-pasarela-commons-1.1.0-6.jar`. [Application.java · 22](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/Application.java#L22)
 
 ## Diccionario de datos
 
@@ -81,7 +81,7 @@ Otros servicios pueden guardar más campos; aquí están solo los que usa este s
 
 `UserCache` declara ocho campos más que ninguna operación lee: `userId`, `email`, `phoneNumber`, `creationDate`, `updateDate`, `kpub`, `firstName` y `lastName`. El mapper copia seis de ellos; `creationDate` y `updateDate` no los copia. [UserCacheMapper.java · 18-32](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/redis/portal/usercache/mapper/UserCacheMapper.java#L18-L32), [UserCache.java · 24-36](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/model/usercache/UserCache.java#L24-L36)
 
-### Caché de tokens
+### Tabla de datos volátiles
 
 | Dato | Valor | Evidencia |
 |---|---|---|

@@ -24,4 +24,4 @@ A diferencia de la validación con `idtoken`, el servicio no revisa que el banco
 
 El servicio no guarda las cuentas que valida. Guarda los intentos fallidos en DynamoDB, por la librería `dale-pasarela-commons`. Ver [Datos](../../arquitectura/datos.md).
 
-Fichas en el diccionario de datos: [Tabla de intentos](../../arquitectura/datos.md#tabla-de-intentos), [Caché de tokens](../../arquitectura/datos.md#caché-de-tokens) y [Certificados](../../arquitectura/datos.md#certificados).
+Fichas en el diccionario de datos: [Tabla de intentos](../../arquitectura/datos.md#tabla-de-intentos), [Tabla de datos volátiles](../../arquitectura/datos.md#tabla-de-datos-volátiles) y [Certificados](../../arquitectura/datos.md#certificados).
