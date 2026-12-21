@@ -4,14 +4,14 @@
 //   npm run paquete -- qr-management   -> solo los indicados
 // Si public/pdf/<id>.json tiene la huella del contenido actual (pdfUpToDate), copia ese PDF tal cual; si no, o si
 // no existe, lo genera con lo mismo que npm run pdf:solo (pdfGenerate.mjs: también actualiza public/pdf/<id>.pdf y
-// su .json). Los diagramas los genera con lo mismo que npm run diagramas (diagramExport.mjs, en
-// exportes/diagramas/<id>/); después borra el paquete anterior y lo copia todo (paqueteFiles.mjs).
+// su .json). Al empezar borra solo exportes/paquetes/<id>/ de ese servicio; los diagramas los genera ahí mismo, en
+// diagramas/, con lo mismo que npm run diagramas (diagramExport.mjs), y copia el PDF y Postman (paqueteFiles.mjs).
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findBrowser, launchBrowser, serveDist } from './headlessChrome.mjs'
 import { generatePdf } from './pdfGenerate.mjs'
-import { diagramsDirectory, packageFiles, packageServices, packagesDirectory, pdfUpToDate, writePackage } from './paqueteFiles.mjs'
+import { clearPackage, copyIntoPackage, diagramsDirectory, packageContents, packageFiles, packageServices, packagesDirectory, pdfUpToDate } from './paqueteFiles.mjs'
 
 // diagramExport.mjs importa src/domain/registry.ts: primero los hooks que lo resuelven en Node.
 await import('../test/setup.mjs')
@@ -50,19 +50,20 @@ try {
     const started = Date.now()
     console.log(`${id}...`)
     try {
+      clearPackage(root, id)
       const pdfReused = pdfUpToDate(root, id)
       if (pdfReused) console.log('  PDF al día: se copia el de public/pdf/')
       else await generatePdf({ send, origin, root, id })
       const diagrams = await exportProject(id, diagramsDirectory(root, id))
       for (const problem of diagrams.problems) console.error(`  ${problem}`)
-      const files = packageFiles(root, id)
-      writePackage(root, id, files)
-      const count = (extension) => files.filter(({ to }) => to.startsWith('diagramas/') && to.endsWith(extension)).length
+      copyIntoPackage(root, id, packageFiles(root, id))
+      const contents = packageContents(root, id)
+      const count = (extension) => contents.filter((name) => name.startsWith('diagramas/') && name.endsWith(extension)).length
       const result = {
         id,
-        pdf: files.some(({ to }) => to === `${id}.pdf`),
+        pdf: contents.includes(`${id}.pdf`),
         pdfReused,
-        postman: files.some(({ to }) => to.endsWith('.postman_collection.json')),
+        postman: contents.includes(`${id}.postman_collection.json`),
         mermaid: diagrams.expected,
         svg: count('.svg'),
         png: count('.png'),

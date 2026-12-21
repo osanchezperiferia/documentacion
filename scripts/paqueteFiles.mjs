@@ -1,6 +1,7 @@
 // @ts-check
 // Qué lleva el paquete de un servicio (npm run paquete): exportes/paquetes/<id>/ con <id>.pdf,
-// <id>.postman_collection.json (si existe) y diagramas/ con la estructura numerada de npm run diagramas.
+// <id>.postman_collection.json (si existe) y diagramas/ con la estructura numerada e indice.html. Es el único
+// destino de los exportes: npm run diagramas y npm run paquete generan los diagramas ahí mismo, sin copiarlos.
 import fs from 'node:fs'
 import path from 'node:path'
 import { pdfProjects } from './pdfProjects.mjs'
@@ -14,8 +15,11 @@ const SAFE_NAME = /^[A-Za-z0-9._-]+$/
 /** Carpeta de los paquetes, dentro de la del visor. @param {string} root */
 export const packagesDirectory = (root) => path.join(root, 'exportes', 'paquetes')
 
-/** Carpeta donde npm run diagramas deja los de `id`. @param {string} root @param {string} id */
-export const diagramsDirectory = (root, id) => path.join(root, 'exportes', 'diagramas', id)
+/** Carpeta del paquete de `id`. @param {string} root @param {string} id */
+export const packageDirectory = (root, id) => path.join(packagesDirectory(root), id)
+
+/** Carpeta donde npm run diagramas y npm run paquete generan los de `id`: dentro de su paquete. @param {string} root @param {string} id */
+export const diagramsDirectory = (root, id) => path.join(packageDirectory(root, id), 'diagramas')
 
 /**
  * Servicios con paquete: los proyectos de content/ (pdfProjects: sin las carpetas _) salvo inicio.
@@ -77,12 +81,16 @@ function filesIn(directory, prefix = '') {
     })
 }
 
+/** Nombres con tildes o espacios: no van en el paquete. @param {string} id @param {string[]} names */
+function checkNames(id, names) {
+  const unsafe = names.filter((name) => !name.split('/').every((part) => SAFE_NAME.test(part)))
+  if (unsafe.length) throw new Error(`nombres con tildes o espacios en el paquete de ${id}: ${unsafe.join(', ')}`)
+}
+
 /**
- * Archivos del paquete de `id`: de dónde sale cada uno (from, ruta absoluta) y dónde va dentro de
- * exportes/paquetes/<id>/ (to, relativa y separada por /). Primero el PDF, luego la colección si existe y al
- * final diagramas/ con los archivos de exportes/diagramas/<id>/ tal cual (estructura numerada e indice.html).
- * El PDF y los diagramas se toman como estén: generarlos es cosa de npm run paquete.
- * Un nombre con tildes o espacios es un error.
+ * Archivos que se copian al paquete de `id`: de dónde sale cada uno (from, ruta absoluta) y dónde va dentro de
+ * exportes/paquetes/<id>/ (to). El PDF y, si existe, la colección de Postman. Los diagramas no se copian: se
+ * generan ya dentro del paquete (diagramsDirectory). El PDF se toma como esté: generarlo es cosa de npm run paquete.
  * @param {string} root carpeta del visor
  * @param {string} id
  * @returns {{ from: string, to: string }[]}
@@ -91,22 +99,37 @@ export function packageFiles(root, id) {
   const files = [{ from: path.join(pdfDirectory(root), `${id}.pdf`), to: `${id}.pdf` }]
   const postman = postmanCollection(path.join(root, 'content'), id)
   if (postman) files.push({ from: postman, to: `${id}.postman_collection.json` })
-  const diagrams = diagramsDirectory(root, id)
-  for (const relative of filesIn(diagrams)) files.push({ from: path.join(diagrams, ...relative.split('/')), to: `diagramas/${relative}` })
-  const unsafe = files.filter(({ to }) => !to.split('/').every((part) => SAFE_NAME.test(part)))
-  if (unsafe.length) throw new Error(`nombres con tildes o espacios en el paquete de ${id}: ${unsafe.map(({ to }) => to).join(', ')}`)
+  checkNames(id, files.map(({ to }) => to))
   return files
 }
 
 /**
- * Borra exportes/paquetes/<id>/ y lo arma de nuevo con `files` (packageFiles). Devuelve la carpeta.
+ * Lo que hay en exportes/paquetes/<id>/, con ruta relativa separada por / y en orden (diagramas/ con su
+ * estructura numerada e indice.html). Un nombre con tildes o espacios es un error.
+ * @param {string} root
+ * @param {string} id
+ */
+export function packageContents(root, id) {
+  const names = filesIn(packageDirectory(root, id))
+  checkNames(id, names)
+  return names
+}
+
+/** Borra exportes/paquetes/<id>/ (solo la de ese servicio), para no dejar archivos viejos. Devuelve la carpeta. @param {string} root @param {string} id */
+export function clearPackage(root, id) {
+  const folder = packageDirectory(root, id)
+  fs.rmSync(folder, { recursive: true, force: true })
+  return folder
+}
+
+/**
+ * Copia `files` (packageFiles) a exportes/paquetes/<id>/, sin borrar lo que ya hay (los diagramas). Devuelve la carpeta.
  * @param {string} root
  * @param {string} id
  * @param {{ from: string, to: string }[]} files
  */
-export function writePackage(root, id, files) {
-  const folder = path.join(packagesDirectory(root), id)
-  fs.rmSync(folder, { recursive: true, force: true })
+export function copyIntoPackage(root, id, files) {
+  const folder = packageDirectory(root, id)
   for (const { from, to } of files) {
     const target = path.join(folder, ...to.split('/'))
     fs.mkdirSync(path.dirname(target), { recursive: true })

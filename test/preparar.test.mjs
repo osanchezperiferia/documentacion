@@ -52,7 +52,7 @@ test('construye si algún archivo de content/ o src/ es más nuevo que dist/inde
 })
 
 test('lo más nuevo fuera de content/ y src/ no obliga a construir', (t) => {
-  assert.equal(decidir(visor(t, { ...LISTO, 'README.md': 50, 'exportes/diagramas/qr/01.svg': 50 })).construir, false)
+  assert.equal(decidir(visor(t, { ...LISTO, 'README.md': 50, 'exportes/paquetes/qr/diagramas/01.svg': 50 })).construir, false)
 })
 
 test('sin content/ ni src/, basta con que exista dist/index.html', (t) => {

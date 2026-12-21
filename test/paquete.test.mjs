@@ -3,10 +3,10 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { diagramsDirectory, packageFiles, packageServices, packagesDirectory, pdfUpToDate, writePackage } from '../scripts/paqueteFiles.mjs'
+import { clearPackage, copyIntoPackage, diagramsDirectory, packageContents, packageFiles, packageServices, packagesDirectory, pdfUpToDate } from '../scripts/paqueteFiles.mjs'
 import { contentHash, pdfDirectory } from '../scripts/pdfStatus.mjs'
 
-/** Visor de prueba: content/ con los proyectos indicados, su PDF publicado y sus diagramas exportados. */
+/** Visor de prueba: content/ con los proyectos indicados, su PDF publicado y sus diagramas ya generados en el paquete. */
 function visor(t, files) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'visor-paquete-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
@@ -23,29 +23,35 @@ const QR = {
   'content/qr-management/api/qr-management.postman_collection.json': '{"info":{}}',
   'content/qr-management/_borrador/viejo.postman_collection.json': '{}',
   'public/pdf/qr-management.pdf': '%PDF',
-  'exportes/diagramas/qr-management/indice.html': '<!DOCTYPE html>',
-  'exportes/diagramas/qr-management/02-api/02.01-introduccion/01-flujo.svg': '<svg/>',
-  'exportes/diagramas/qr-management/02-api/02.01-introduccion/01-flujo.png': 'png',
-  'exportes/diagramas/qr-management/01-arquitectura/01.01-con-quien-se-comunica/01-contexto-c4.svg': '<svg/>',
-  'exportes/diagramas/qr-management/01-arquitectura/01.01-con-quien-se-comunica/01-contexto-c4.png': 'png',
+  'exportes/paquetes/qr-management/diagramas/indice.html': '<!DOCTYPE html>',
+  'exportes/paquetes/qr-management/diagramas/02-api/02.01-introduccion/01-flujo.svg': '<svg/>',
+  'exportes/paquetes/qr-management/diagramas/02-api/02.01-introduccion/01-flujo.png': 'png',
+  'exportes/paquetes/qr-management/diagramas/01-arquitectura/01.01-con-quien-se-comunica/01-contexto-c4.svg': '<svg/>',
+  'exportes/paquetes/qr-management/diagramas/01-arquitectura/01.01-con-quien-se-comunica/01-contexto-c4.png': 'png',
 }
 
-test('el paquete lleva el PDF, la colección de Postman y los diagramas con su estructura numerada e índice', (t) => {
+test('los diagramas se generan dentro del paquete: exportes/paquetes/<id>/diagramas/', () => {
+  assert.equal(diagramsDirectory('visor', 'qr-management'), path.join('visor', 'exportes', 'paquetes', 'qr-management', 'diagramas'))
+  assert.equal(path.dirname(path.dirname(diagramsDirectory('visor', 'qr-management'))), packagesDirectory('visor'))
+})
+
+test('al paquete se copian el PDF y la colección de Postman; los diagramas ya están en él', (t) => {
   const root = visor(t, QR)
   const files = packageFiles(root, 'qr-management')
-  assert.deepEqual(files.map(({ to }) => to), [
-    'qr-management.pdf',
-    'qr-management.postman_collection.json',
+  assert.deepEqual(files.map(({ to }) => to), ['qr-management.pdf', 'qr-management.postman_collection.json'])
+  assert.equal(files[0].from, path.join(pdfDirectory(root), 'qr-management.pdf'))
+  // La colección de las carpetas _ no cuenta.
+  assert.equal(files[1].from, path.join(root, 'content', 'qr-management', 'api', 'qr-management.postman_collection.json'))
+  copyIntoPackage(root, 'qr-management', files)
+  assert.deepEqual(packageContents(root, 'qr-management'), [
     'diagramas/01-arquitectura/01.01-con-quien-se-comunica/01-contexto-c4.png',
     'diagramas/01-arquitectura/01.01-con-quien-se-comunica/01-contexto-c4.svg',
     'diagramas/02-api/02.01-introduccion/01-flujo.png',
     'diagramas/02-api/02.01-introduccion/01-flujo.svg',
     'diagramas/indice.html',
+    'qr-management.pdf',
+    'qr-management.postman_collection.json',
   ])
-  assert.equal(files[0].from, path.join(pdfDirectory(root), 'qr-management.pdf'))
-  // La colección de las carpetas _ no cuenta.
-  assert.equal(files[1].from, path.join(root, 'content', 'qr-management', 'api', 'qr-management.postman_collection.json'))
-  assert.equal(files.at(-1).from, path.join(diagramsDirectory(root, 'qr-management'), 'indice.html'))
 })
 
 test('sin colección de Postman ni diagramas, el paquete solo lleva el PDF', (t) => {
@@ -64,8 +70,8 @@ test('la colección se renombra <id>.postman_collection.json y dos colecciones s
 })
 
 test('un nombre con tildes o espacios en el paquete es un error', (t) => {
-  const root = visor(t, { 'content/km/manifest.json': '{}', 'exportes/diagramas/km/01-sección/01 flujo.svg': '<svg/>' })
-  assert.throws(() => packageFiles(root, 'km'), /tildes o espacios.*diagramas\/01-sección\/01 flujo\.svg/)
+  const root = visor(t, { 'content/km/manifest.json': '{}', 'exportes/paquetes/km/diagramas/01-sección/01 flujo.svg': '<svg/>' })
+  assert.throws(() => packageContents(root, 'km'), /tildes o espacios.*diagramas\/01-sección\/01 flujo\.svg/)
 })
 
 test('los servicios son los proyectos de content/ salvo los _ e inicio', (t) => {
@@ -82,15 +88,13 @@ test('los servicios son los proyectos de content/ salvo los _ e inicio', (t) => 
   assert.throws(() => packageServices(content, ['no-existe']), /no existe el proyecto no-existe/)
 })
 
-test('writePackage borra el paquete anterior antes de copiar', (t) => {
-  const root = visor(t, QR)
+test('clearPackage borra solo el paquete de ese servicio', (t) => {
+  const root = visor(t, { ...QR, 'exportes/paquetes/km/km.pdf': '%PDF' })
   const old = path.join(packagesDirectory(root), 'qr-management', 'diagramas', 'viejo.svg')
-  fs.mkdirSync(path.dirname(old), { recursive: true })
   fs.writeFileSync(old, '<svg/>')
-  const folder = writePackage(root, 'qr-management', packageFiles(root, 'qr-management'))
-  assert.equal(fs.existsSync(old), false)
-  assert.equal(fs.readFileSync(path.join(folder, 'qr-management.pdf'), 'utf8'), '%PDF')
-  assert.ok(fs.existsSync(path.join(folder, 'diagramas', '02-api', '02.01-introduccion', '01-flujo.png')))
+  const folder = clearPackage(root, 'qr-management')
+  assert.equal(fs.existsSync(folder), false)
+  assert.ok(fs.existsSync(path.join(packagesDirectory(root), 'km', 'km.pdf')))
 })
 
 test('el PDF se reutiliza solo si su .json tiene la huella del contenido actual', (t) => {
