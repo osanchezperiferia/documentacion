@@ -1,0 +1,236 @@
+{
+  "info": {
+    "name": "Account Selection",
+    "description": "Endpoints HTTP de Account Selection, generados desde sus controladores. Commit 06f964e1 (rama develop), el del manifest del visor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Cuenta seleccionada",
+      "item": [
+        {
+          "name": "Guardar cuenta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Obligatoria. Token de la sesión, cifrado con AES; de él sale el comercio"
+              },
+              {
+                "key": "Application",
+                "value": "MF_PASARELA",
+                "description": "Obligatoria. Uno de los valores de header.application"
+              },
+              {
+                "key": "x-request-id",
+                "value": "d290f1ee-6c54-4b01-90e6-d701748f0851",
+                "disabled": true,
+                "description": "Opcional. Solo se escribe en el log"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"site\": \"1\",\n    \"paymentMethod\": \"TC\",\n    \"product\": \"PasarelaAPI\",\n    \"token\": \"eyJhbGciOiJIUzUxMiJ9.eyJib2R5Ijp7fX0.firma\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Guarda en estado Pendiente la cuenta del comercio de la sesión. En token va un JWT firmado con dale.hash, o DALE con accountNumber.\n\nPágina en el visor: /account-selection/api/cuenta-seleccionada/guardar-cuenta"
+          }
+        },
+        {
+          "name": "Asociar cuenta",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Obligatoria. Token de la sesión, cifrado con AES; de él sale el comercio"
+              },
+              {
+                "key": "Application",
+                "value": "MF_PASARELA",
+                "description": "Obligatoria. Uno de los valores de header.application"
+              },
+              {
+                "key": "x-request-id",
+                "value": "d290f1ee-6c54-4b01-90e6-d701748f0851",
+                "disabled": true,
+                "description": "Opcional. Solo se escribe en el log"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"site\": \"1\",\n    \"paymentMethod\": \"TC\",\n    \"product\": \"PasarelaAPI\",\n    \"token\": \"eyJhbGciOiJIUzUxMiJ9.eyJib2R5Ijp7fX0.firma\",\n    \"state\": \"Asociada\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Pasa a estado Asociada la cuenta guardada y actualiza su número.\n\nPágina en el visor: /account-selection/api/cuenta-seleccionada/asociar-cuenta"
+          }
+        },
+        {
+          "name": "Consultar cuenta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Obligatoria. Token de la sesión, cifrado con AES; de él sale el comercio"
+              },
+              {
+                "key": "Application",
+                "value": "MF_PASARELA",
+                "description": "Obligatoria. Uno de los valores de header.application"
+              },
+              {
+                "key": "x-request-id",
+                "value": "d290f1ee-6c54-4b01-90e6-d701748f0851",
+                "disabled": true,
+                "description": "Opcional. Solo se escribe en el log"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account?site=1&paymentMethod=TC&product=PasarelaAPI",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account"
+              ],
+              "query": [
+                {
+                  "key": "site",
+                  "value": "1",
+                  "description": "Opcional. Sitio de la cuenta"
+                },
+                {
+                  "key": "paymentMethod",
+                  "value": "TC",
+                  "description": "Opcional. Medio de pago de la cuenta"
+                },
+                {
+                  "key": "product",
+                  "value": "PasarelaAPI",
+                  "description": "Producto de la cuenta; QR sin site ni paymentMethod para el QR"
+                }
+              ]
+            },
+            "description": "Devuelve la cuenta del comercio de la sesión dentro de un token firmado, con su estado.\n\nPágina en el visor: /account-selection/api/cuenta-seleccionada/consultar-cuenta"
+          }
+        },
+        {
+          "name": "Consultar cuenta del QR",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "id",
+                "value": "COM-001",
+                "description": "Obligatoria. Comercio dueño de la cuenta"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account/commerce",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account",
+                "commerce"
+              ]
+            },
+            "description": "Devuelve en claro el tipo, el número y el banco de la cuenta del QR del comercio de la cabecera id.\n\nPágina en el visor: /account-selection/api/cuenta-seleccionada/consultar-cuenta-qr"
+          }
+        },
+        {
+          "name": "Listar cuentas del QR",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "id",
+                "value": "COM-001",
+                "description": "Obligatoria. Comercio dueño de la cuenta"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account/commerce/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account",
+                "commerce",
+                "accounts"
+              ]
+            },
+            "description": "Devuelve la cuenta del QR del comercio de la cabecera id como lista de tokens firmados.\n\nPágina en el visor: /account-selection/api/cuenta-seleccionada/listar-cuentas-qr"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Salud",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Responde si el servicio está arriba. Lo publica Micronaut porque application.yml activa el endpoint de salud.\n\nPágina en el visor: /account-selection/primeros-pasos/correr-en-local"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}
