@@ -109,7 +109,7 @@ sequenceDiagram
   else Datos válidos
     S->>D: Consulta la fila del comercio, sitio y medio de pago
     D-->>S: La fila, si existe
-    alt Hay fila del mismo producto
+    alt Hay fila del mismo producto, o el body no trae site ni product
       S->>K: Pide el material para descifrar y volver a cifrar el número
       S->>D: Guarda la fila con estado Asociada, si sigue existiendo
       S-->>C: HTTP 200, stateCode 2000
@@ -130,7 +130,7 @@ sequenceDiagram
 7. Para guardar, el cliente pide a KMS el material para cifrar el número nuevo. [AwsConfiguration.java · 64-81](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/AwsConfiguration.java#L64-L81)
 8. Guarda la fila con la condición de que exista con el mismo comercio y la misma clave de ordenamiento. [AccountIntegrationImpl.java · 66-77](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/AccountIntegrationImpl.java#L66-L77), [AccountIntegrationImpl.java · 90-93](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/AccountIntegrationImpl.java#L90-L93)
 9. Responde `2000`. [AccountHandler.java · 65-66](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/application/handler/AccountHandler.java#L65-L66)
-10. Si la sesión no trae comercio, no hay fila, la fila es de otro producto o algo falla, el acceso a DynamoDB lanza un error que el servicio convierte en `4105`. [AccountIntegrationImpl.java · 86-96](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/AccountIntegrationImpl.java#L86-L96), [AccountService.java · 64-66](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/domain/service/AccountService.java#L64-L66)
+10. Si la sesión no trae comercio, no hay fila, la fila es de otro producto (salvo que el body no traiga `site` ni `product`) o algo falla, el acceso a DynamoDB lanza un error que el servicio convierte en `4105`. [AccountIntegrationImpl.java · 86-96](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/AccountIntegrationImpl.java#L86-L96), [AccountService.java · 64-66](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/domain/service/AccountService.java#L64-L66)
 
 ### Flujo
 
@@ -155,17 +155,22 @@ flowchart TD
   S -->|No| R4100D["stateCode 4100"]
   S -->|Sí| K{"¿La sesión trae comercio?"}
   K -->|No| R4105A["stateCode 4105"]
-  K -->|Sí| Q{"¿Hay fila con la clave y el mismo producto?"}
+  K -->|Sí| Q{"¿Hay fila con la clave?"}
   Q -->|No| R4105B["stateCode 4105"]
-  Q -->|Sí| L["Guarda la fila Asociada, con condición de que exista"]
+  Q -->|Sí| P{"¿Su product es el del body?"}
+  P -->|Sí| L["Guarda la fila Asociada, con condición de que exista"]
+  P -->|No| P1{"¿site y product sin valor, o los dos vacíos?"}
+  P1 -->|Sí| L2["Guarda la fila Asociada sin product"]
+  P1 -->|No| R4105D["stateCode 4105"]
   L --> M{"¿Se guardó?"}
+  L2 --> M
   M -->|No| R4105C["stateCode 4105"]
   M -->|Sí| R2000["stateCode 2000"]
 ```
 
 ### Consulta y guardado en la tabla de cuentas
 
-Primero consulta la fila con la misma consulta de [Consultar cuenta](consultar-cuenta.md#consulta-en-la-tabla-de-cuentas), con el `site`, el `paymentMethod` y el `product` del body. Si no hay fila, o es de otro producto, no guarda. [AccountIntegrationImpl.java · 79-88](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/AccountIntegrationImpl.java#L79-L88)
+Primero consulta la fila con la misma consulta de [Consultar cuenta](consultar-cuenta.md#consulta-en-la-tabla-de-cuentas), con el `site`, el `paymentMethod` y el `product` del body. Si no hay fila, no guarda. Si la fila es de otro producto, tampoco guarda, salvo un caso: el body llega sin `site` ni `product`, o con los dos vacíos. Entonces toma la fila de cualquier producto. [AccountIntegrationImpl.java · 79-88](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/AccountIntegrationImpl.java#L79-L88)
 
 Después guarda con `save`, `SaveBehavior.PUT` y una condición: que exista la fila con ese `commerceId` y ese `siteIdpaymentMethod`. La fila nueva toma cada dato de aquí: [AccountIntegrationImpl.java · 183-208](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/AccountIntegrationImpl.java#L183-L208)
 
@@ -173,13 +178,17 @@ Después guarda con `save`, `SaveBehavior.PUT` y una condición: que exista la f
 |---|---|
 | `commerceId` | El comercio de la sesión |
 | `siteIdpaymentMethod` | `<site o NULL>#<paymentMethod o NULL>` del body |
-| `product` | El de la fila que ya existía |
+| `product` | El de la fila que ya existía. Queda sin valor si el body no trae `site` ni `product`, o los trae vacíos |
 | `accountType` | El de la fila que ya existía. El tipo del token no se usa |
 | `accountEntity` | El de la fila que ya existía. El banco del token no se usa |
 | `accountNumber` | El del token, o el del body si `token` es `DALE`, cifrado |
 | `stateBond` | `Asociada` |
 
-**Estructura · lo que guarda** para el ejemplo de entrada:
+En ese caso, la consulta arma la cuenta sin `product`, y el guardado escribe la fila sin él: la fila pierde su producto. [AccountIntegrationImpl.java · 146-157](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/AccountIntegrationImpl.java#L146-L157), [AccountIntegrationImpl.java · 193](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/AccountIntegrationImpl.java#L193)
+
+> **Por validar.** Asociar sin `site` ni `product` toma la cuenta de cualquier producto y le borra el producto. El código no explica si es lo esperado.
+
+**Estructura · lo que envía** a la tabla para el ejemplo de entrada:
 
 ```json
 {

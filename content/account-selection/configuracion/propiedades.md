@@ -16,7 +16,6 @@ En Origen, "Parameter Store" quiere decir que la propiedad no está en ningún a
 | `micronaut.server.port` | Puerto HTTP. Ningún archivo de `src/` lo fija: vale 8080, el de Micronaut | Valor por defecto de Micronaut | `HttpServerConfiguration` de micronaut-http-server |
 | `micronaut.router.static-resources.*` | Publica los archivos de la documentación OpenAPI en `/swagger/**`, `/rapidoc/**` y `/swagger-ui/**` | Archivo del repo (`application.yml`) | [application.yml · 4-17](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/resources/application.yml#L4-L17) |
 | `micronaut.endpoints.health.enabled` | Activa el endpoint de salud, `GET /health` | Archivo del repo (`application.yml`) | [application.yml · 18-20](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/resources/application.yml#L18-L20) |
-| `micronaut.http.client.read-timeout` | Tiempo de lectura del cliente HTTP de Micronaut: 30 segundos. El servicio no usa cliente HTTP. Ver [Inconsistencias](inconsistencias.md) | Archivo del repo (`application.yml`) | [application.yml · 21-23](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/resources/application.yml#L21-L23) |
 | `api.title`, `api.version`, `api.description` | Título, versión y descripción de la documentación OpenAPI. Las da `openapi.properties` al compilar | Archivo del repo (`openapi.properties`) | [Application.java · 15-20](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/Application.java#L15-L20), [openapi.properties · 6-8](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/openapi.properties#L6-L8) |
 
 ## AWS
@@ -33,6 +32,12 @@ En Origen, "Parameter Store" quiere decir que la propiedad no está en ningún a
 | `aws.params.keyArn` | Llave de KMS con que se cifra y firma el número de cuenta en la tabla. Si llega vacía, falla la creación del `DynamoDBMapper` | Parameter Store | [ParameterStoreImpl.java · 26-27](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/parameterstore/impl/ParameterStoreImpl.java#L26-L27), [AwsConfiguration.java · 64-81](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/AwsConfiguration.java#L64-L81) |
 
 El cliente de DynamoDB falla al crearse solo si el punto de conexión y la región llegan vacíos a la vez. El nombre de la tabla no es una propiedad: está fijo en el código. [AwsConfiguration.java · 41-43](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/AwsConfiguration.java#L41-L43), [AccountProductCollectDynamoEntity.java · 26](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/model/AccountProductCollectDynamoEntity.java#L26)
+
+## Clientes HTTP
+
+| Propiedad | Para qué sirve | Origen | Evidencia |
+|---|---|---|---|
+| `micronaut.http.client.read-timeout` | Tiempo de lectura del cliente HTTP de Micronaut: 30 segundos. El servicio no usa cliente HTTP. Ver [Inconsistencias](inconsistencias.md) | Archivo del repo (`application.yml`) | [application.yml · 21-23](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/resources/application.yml#L21-L23) |
 
 ## Seguridad y cifrado
 

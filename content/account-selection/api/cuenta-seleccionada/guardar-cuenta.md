@@ -39,7 +39,7 @@ Reglas de `product`, `site` y `paymentMethod`. "Vacío" quiere decir sin texto o
 
 | `product` | `site` | `paymentMethod` | Resultado |
 |---|---|---|---|
-| `QR` | Nulo o vacío | Nulo o vacío | Válido. La fila queda con la clave `NULL#NULL` |
+| `QR` | Nulo o vacío | Nulo o vacío | Válido. La clave es `NULL#NULL`, salvo que lleguen solo con espacios |
 | `QR` | Con texto | Cualquiera | `4100` |
 | `QR` | Cualquiera | Con texto | `4100` |
 | Otro, con texto | Nulo o vacío | Cualquiera | `4100` |
@@ -50,6 +50,8 @@ Reglas de `product`, `site` y `paymentMethod`. "Vacío" quiere decir sin texto o
 | Nulo | Nulo o vacío | Cualquiera | Válido. La fila queda sin `product` |
 
 Con `product` igual a `""`, la respuesta es `4100` solo si `site` no es nulo ni `""` y `paymentMethod` no es nulo. En los demás casos es válido. [AccountProduct.java · 59-68](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/domain/model/AccountProduct.java#L59-L68)
+
+La clave pone `NULL` solo si `site` o `paymentMethod` llegan nulos o `""`. Las reglas quitan los espacios, pero la clave no: un `site` con solo espacios va así en la clave. [AccountIntegrationImpl.java · 210-220](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/AccountIntegrationImpl.java#L210-L220)
 
 Después, la cuenta tiene que traer número, banco y tipo; si falta uno, la respuesta es `4100`. Con `DALE`, el banco y el tipo los pone el servicio. [AccountProduct.java · 89-91](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/domain/model/AccountProduct.java#L89-L91)
 
@@ -201,7 +203,7 @@ Del claim `body` toma tres campos e ignora los demás. Es el mismo formato del t
 | `accountNumber` | Texto | Número de la cuenta | `accountNumber`, cifrado |
 | `accountBank` | Texto | Banco de la cuenta | `accountEntity` |
 
-**Estructura · lo que lee** del token, ya decodificado:
+**Entrada · lo que recibe** dentro del token, ya decodificado:
 
 ```json
 {
@@ -221,7 +223,7 @@ Si la firma no es válida, el token está vencido o mal formado, o el `body` no 
 
 Guarda una fila con `DynamoDBMapper.save` y `SaveBehavior.PUT`, sin condición: si ya hay una fila con la misma clave, la reemplaza entera. [AccountIntegrationImpl.java · 47-58](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/AccountIntegrationImpl.java#L47-L58), [AccountIntegrationImpl.java · 169-181](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/AccountIntegrationImpl.java#L169-L181)
 
-**Estructura · lo que guarda** para la cuenta del primer ejemplo de entrada:
+**Estructura · lo que envía** a la tabla para la cuenta del primer ejemplo de entrada:
 
 ```json
 {

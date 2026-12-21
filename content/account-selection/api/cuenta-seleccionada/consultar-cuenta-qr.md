@@ -16,7 +16,7 @@ Devuelve la cuenta del QR de un comercio: el tipo, el número y el banco, en cla
 |---|---|---|
 | `id` | Sí | Comercio dueño de la cuenta. Si falta, Micronaut responde HTTP 400 |
 
-No pide `idtoken` ni `Application`, y no tiene documentación OpenAPI. [AccountController.java · 193-198](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/application/controller/AccountController.java#L193-L198)
+No pide `idtoken` ni `Application`. Si llega `idtoken`, igual pasa por el [filtro de sesión](../index.md#filtro-de-sesión). No tiene documentación OpenAPI. [AccountController.java · 193-198](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/application/controller/AccountController.java#L193-L198)
 
 **Entrada · lo que recibe**
 
@@ -27,13 +27,7 @@ id: COM-001
 
 ## Salida
 
-Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). Cuando sale bien, responde la cuenta sin `stateCode`. [AccountEncryptToken.java · 14-20](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/domain/model/AccountEncryptToken.java#L14-L20)
-
-| Campo | Tipo | Qué es |
-|---|---|---|
-| `accountType` | Texto | Tipo de la cuenta |
-| `accountNumber` | Texto | Número de la cuenta, descifrado |
-| `accountBank` | Texto | Banco de la cuenta, tomado de `accountEntity` |
+Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
 ### Respuestas
 
@@ -43,8 +37,17 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | 200 | `{"stateCode":"No found Item"}` | No hay fila con la clave `NULL#NULL` para el comercio |
 | 400 | Error de Micronaut | Falta la cabecera `id` |
 | 500 | Error de Micronaut | La fila con la clave `NULL#NULL` es de otro producto o no tiene producto |
+| 500 | JSON del filtro de sesión | Llega una cabecera `idtoken` que no se descifra. Ver [Filtro de sesión](../index.md#filtro-de-sesión) |
 
 El mensaje `No found Item` llega como `stateCode` porque el manejador pone ahí el mensaje de la excepción. En [Consultar cuenta](consultar-cuenta.md) ese mismo caso se convierte en `4004`, pero aquí no pasa por el servicio. [AccountSelectionExceptionHandler.java · 28-32](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/domain/exception/handler/AccountSelectionExceptionHandler.java#L28-L32), [AccountIntegrationImpl.java · 162-164](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/AccountIntegrationImpl.java#L162-L164)
+
+Cuando sale bien, responde la cuenta sin `stateCode`. [AccountEncryptToken.java · 14-20](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/domain/model/AccountEncryptToken.java#L14-L20)
+
+| Campo | Tipo | Qué es |
+|---|---|---|
+| `accountType` | Texto | Tipo de la cuenta |
+| `accountNumber` | Texto | Número de la cuenta, descifrado |
+| `accountBank` | Texto | Banco de la cuenta, tomado de `accountEntity` |
 
 > **Por validar.** Este endpoint responde el número de cuenta en claro y sin sesión, y el error de cuenta inexistente es `No found Item` en lugar de un código. El código no explica si es lo esperado.
 
@@ -108,7 +111,9 @@ sequenceDiagram
 ```mermaid
 flowchart TD
   accTitle: Decisiones al consultar la cuenta del QR
-  A["Llega la petición"] --> B{"¿Trae la cabecera id?"}
+  A["Llega la petición"] --> A1{"¿Llega idtoken y no se descifra?"}
+  A1 -->|Sí| E500F["HTTP 500 del filtro de sesión"]
+  A1 -->|No| B{"¿Trae la cabecera id?"}
   B -->|No| R400["HTTP 400 de Micronaut"]
   B -->|Sí| C["Consulta id con la clave NULL#NULL"]
   C --> D{"¿Hay fila?"}
@@ -122,7 +127,7 @@ flowchart TD
 
 Es la misma consulta de [Consultar cuenta](consultar-cuenta.md#consulta-en-la-tabla-de-cuentas), con `site` y `paymentMethod` nulos y `product` igual a `QR`. [CommerceHandler.java · 27-28](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/application/handler/CommerceHandler.java#L27-L28)
 
-**Estructura · lo que consulta** para el ejemplo de entrada:
+**Estructura · lo que envía** a la tabla en la consulta, para el ejemplo de entrada:
 
 ```json
 {

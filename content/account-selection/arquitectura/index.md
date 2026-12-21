@@ -48,7 +48,7 @@ El código no la cumple en varios puntos: el dominio usa las clases de la petici
 
 En su estructura, el servicio sigue el estilo hexagonal: los anillos están separados en paquetes. Pero los dos endpoints de cuentas del QR por comercio no pasan por el dominio.
 
-Tiene 7 desviaciones comprobadas: 2 de impacto alto, 4 de impacto medio y 1 de impacto bajo.
+Tiene 8 desviaciones comprobadas: 2 de impacto alto, 4 de impacto medio y 2 de impacto bajo.
 
 El detalle de cada una, con su evidencia, está en [Desviaciones del estilo](desviaciones.md).
 

@@ -205,26 +205,21 @@
       ]
     },
     {
-      "name": "Salud",
-      "item": [
-        {
-          "name": "Health",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "health"
-              ]
-            },
-            "description": "Responde si el servicio está arriba. Lo publica Micronaut porque application.yml activa el endpoint de salud.\n\nPágina en el visor: /account-selection/primeros-pasos/correr-en-local"
-          }
-        }
-      ]
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde si el servicio está arriba. Lo publica Micronaut porque application.yml activa el endpoint de salud.\n\nPágina en el visor: /account-selection/primeros-pasos/correr-en-local"
+      }
     }
   ],
   "variable": [

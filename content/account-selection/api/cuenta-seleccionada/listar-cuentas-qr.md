@@ -16,7 +16,7 @@ Devuelve la cuenta del QR de un comercio como una lista de tokens firmados, con 
 |---|---|---|
 | `id` | Sí | Comercio dueño de la cuenta. Si falta, Micronaut responde HTTP 400 |
 
-No pide `idtoken` ni `Application`. [AccountController.java · 212-218](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/application/controller/AccountController.java#L212-L218)
+No pide `idtoken` ni `Application`. Si llega `idtoken`, igual pasa por el [filtro de sesión](../index.md#filtro-de-sesión). [AccountController.java · 212-218](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/application/controller/AccountController.java#L212-L218)
 
 **Entrada · lo que recibe**
 
@@ -27,11 +27,7 @@ id: COM-001
 
 ## Salida
 
-Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). Cuando sale bien, responde la lista sin `stateCode`. [AccountListDto.java · 8-12](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/domain/model/dto/AccountListDto.java#L8-L12)
-
-| Campo | Tipo | Qué es |
-|---|---|---|
-| `tokens` | Lista de textos | Tokens JWT con la cuenta. Tienen el formato de [Token de la cuenta](consultar-cuenta.md#token-de-la-cuenta) |
+Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
 ### Respuestas
 
@@ -42,8 +38,15 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | 400 | Error de Micronaut | Falta la cabecera `id` |
 | 500 | Error de Micronaut | La fila con la clave `NULL#NULL` es de otro producto o no tiene producto |
 | 500 | Error de Micronaut | No se pudo firmar el token |
+| 500 | JSON del filtro de sesión | Llega una cabecera `idtoken` que no se descifra. Ver [Filtro de sesión](../index.md#filtro-de-sesión) |
 
 La documentación OpenAPI declara `2000`, `4004` y `5005`, pero el endpoint no responde ninguno de esos códigos. [AccountController.java · 200-210](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/application/controller/AccountController.java#L200-L210)
+
+Cuando sale bien, responde la lista sin `stateCode`. [AccountListDto.java · 8-12](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/domain/model/dto/AccountListDto.java#L8-L12)
+
+| Campo | Tipo | Qué es |
+|---|---|---|
+| `tokens` | Lista de textos | Tokens JWT con la cuenta. Tienen el formato de [Token de la cuenta](consultar-cuenta.md#token-de-la-cuenta) |
 
 ### Ejemplos
 
@@ -107,7 +110,9 @@ sequenceDiagram
 ```mermaid
 flowchart TD
   accTitle: Decisiones al listar las cuentas del QR
-  A["Llega la petición"] --> B{"¿Trae la cabecera id?"}
+  A["Llega la petición"] --> A1{"¿Llega idtoken y no se descifra?"}
+  A1 -->|Sí| E500F["HTTP 500 del filtro de sesión"]
+  A1 -->|No| B{"¿Trae la cabecera id?"}
   B -->|No| R400["HTTP 400 de Micronaut"]
   B -->|Sí| C["Consulta id con la clave NULL#NULL"]
   C --> D{"¿Hay fila?"}

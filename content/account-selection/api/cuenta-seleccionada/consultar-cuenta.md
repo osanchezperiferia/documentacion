@@ -59,7 +59,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 200 | `4100` | `Application` no está en la lista, o los parámetros no cumplen las reglas |
 | 200 | `4004` | No hay fila para el comercio, el sitio y el medio de pago, o la fila es de otro producto |
 | 500 | — | Faltan los tres parámetros, o la sesión no trae comercio |
-| 500 | — | La fila es de otro producto, `site` no viene y `product` sí. Ver [Consulta en la tabla de cuentas](#consulta-en-la-tabla-de-cuentas) |
+| 500 | — | Hay fila de otro producto, `site` no viene y `product` sí; o hay fila, `site` llega vacío y `product` no viene. Ver [Consulta en la tabla de cuentas](#consulta-en-la-tabla-de-cuentas) |
 | 500 | — | No se pudo firmar el token de la respuesta |
 | 500 | — | `idtoken` no se pudo descifrar. Ver [Filtro de sesión](../index.md#filtro-de-sesión) |
 
@@ -172,7 +172,7 @@ flowchart TD
   P -->|Sí| T["Firma el token con la cuenta"]
   P -->|No| P1{"¿site y product nulos, o los dos vacíos?"}
   P1 -->|Sí| T
-  P1 -->|"No, con site nulo"| E500C["HTTP 500"]
+  P1 -->|"No: site nulo con product, o site vacío sin product"| E500C["HTTP 500"]
   P1 -->|No| R4004B["stateCode 4004"]
   T --> T1{"¿Se firmó?"}
   T1 -->|No| E500D["HTTP 500"]
@@ -183,7 +183,7 @@ flowchart TD
 
 Consulta con `DynamoDBMapper.query`, con `commerceId` y la condición `EQ` sobre `siteIdpaymentMethod`. Este valor se arma como `<site o NULL>#<paymentMethod o NULL>`. [AccountIntegrationImpl.java · 104-126](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/AccountIntegrationImpl.java#L104-L126)
 
-**Estructura · lo que consulta** para el ejemplo de entrada:
+**Estructura · lo que envía** a la tabla en la consulta, para el ejemplo de entrada:
 
 ```json
 {
@@ -200,9 +200,10 @@ Con la fila que devuelve decide así: [AccountIntegrationImpl.java · 128-164](h
 | Es de otro producto, o no tiene, y `site` y `product` no vienen | Toma la cuenta igual |
 | Es de otro producto, o no tiene, y `site` y `product` llegaron vacíos | Toma la cuenta igual |
 | Es de otro producto, o no tiene, `site` no viene y `product` sí | Falla con HTTP 500, porque el código lee `site` sin revisar que exista |
+| Hay fila, `site` llega vacío y `product` no viene | Falla con HTTP 500, porque el código lee `product` sin revisar que exista |
 | Cualquier otro caso, o no hay fila | Lanza `No found Item`, que el servicio convierte en `4004` |
 
-> **Por validar.** El segundo y el tercer caso devuelven la cuenta de otro producto, y el cuarto falla con HTTP 500. El código no explica si es lo esperado o si deberían responder `4004`.
+> **Por validar.** El segundo y el tercer caso devuelven la cuenta de otro producto, y el cuarto y el quinto fallan con HTTP 500. El código no explica si es lo esperado o si deberían responder `4004`.
 
 Ficha en el diccionario de datos: [Tabla de cuentas](../../arquitectura/datos.md#tabla-de-cuentas).
 
@@ -218,7 +219,7 @@ El token lleva la cuenta en el claim `body`, la fecha de emisión en `iat` y un 
 | `accountNumber` | Texto | `accountNumber` de la fila, ya descifrado |
 | `accountBank` | Texto | `accountEntity` de la fila |
 
-**Estructura · lo que firma** dentro del token, ya decodificado:
+**Estructura · lo que envía** dentro del token, ya decodificado:
 
 ```json
 {
