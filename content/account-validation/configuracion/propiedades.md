@@ -55,22 +55,13 @@ El mismo tiempo de espera se usa para conectar y para leer, en los dos clientes.
 
 ## Seguridad y cifrado
 
-Todas las leen las librerías internas, comprobadas en los textos `${...}` de sus `.class`.
+Las tres primeras las leen las librerías internas, comprobadas en los textos `${...}` de sus `.class`. `jwt-hash` la lee `ParameterStoreValues`, y la ruta de CSC, `TokenUtil`.
 
 | Propiedad | Para qué sirve | Origen | Evidencia |
 |---|---|---|---|
 | `cipher.aes.secret-key`, `cipher.aes.transformation` | Clave y algoritmo AES con que el filtro de sesión y la librería de Redis descifran `idtoken` | Parameter Store | `AESDecryptionService.class` en `dale-portal-lib-encryption-utilities-3.6.0-0.25.jar` |
 | `cipher.id-token.session-attributes` | Atributos del token que el filtro de sesión copia en la petición, además del usuario y el comercio. Si falta, no copia otros | Parameter Store o valor por defecto de la librería (vacío) | `SessionFilterConfiguration.class` en el mismo `.jar` |
 | `cipher.sha.salt` | Sal del SHA-256 con que se calcula el id del cliente en la validación pública. Si falta, la librería usa una fija | Parameter Store o valor por defecto de la librería | `SHA256EncryptionService.class` en el mismo `.jar` |
-
-## Validación y token
-
-Las lee `ParameterStoreValues`, salvo la última, que lee `TokenUtil`.
-
-| Propiedad | Para qué sirve | Origen | Evidencia |
-|---|---|---|---|
-| `dale.attempt.retries` | Validaciones fallidas que bloquean al comercio o al cliente en un producto | Parameter Store | [ParameterStoreValues.java · 53-54](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/ParameterStoreValues.java#L53-L54), [ValidationRulesService.java · 31-37](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/service/ValidationRulesService.java#L31-L37) |
-| `dale.attempt.time-lock` | Segundos que se suman a la hora actual para fijar `expiration` en cada fallo | Parameter Store | [ParameterStoreValues.java · 50-51](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/ParameterStoreValues.java#L50-L51), [ValidationRulesService.java · 31-37](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/service/ValidationRulesService.java#L31-L37) |
 | `jwt-hash` | Clave, en Base64, con que se firma el token de la respuesta | Parameter Store | [ParameterStoreValues.java · 38-39](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/ParameterStoreValues.java#L38-L39), [ResponseTokenService.java · 30-39](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/service/ResponseTokenService.java#L30-L39) |
 | `csc.config.path-parameter-store` | Ruta de Parameter Store donde `dale-pasarela-commons` busca los datos del token de CSC | Parameter Store | [TokenUtil.java · 26-27](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/accountvalidation/csc/util/TokenUtil.java#L26-L27) |
 
@@ -90,6 +81,8 @@ La URL de CSC (`csc.config.url` y `csc.config.query-param`) y la de DALE (`dale.
 |---|---|---|---|
 | `dale.url-deposit` | URL que `ParameterStoreValues` lee y ninguna clase usa. Hace falta igual: sin ella no se crea `ParameterStoreValues` | Parameter Store | [ParameterStoreValues.java · 41-42](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/ParameterStoreValues.java#L41-L42) |
 | `dale.encrypt.modulus` | Módulo de una llave que leen `ParameterStoreValues` y `DaleEncryptConfiguration`, y que ninguna clase usa. Hace falta igual, por la misma razón | Parameter Store | [ParameterStoreValues.java · 47-48](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/ParameterStoreValues.java#L47-L48), [DaleEncryptConfiguration.java · 22-30](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/provider/dale/DaleEncryptConfiguration.java#L22-L30) |
+| `dale.attempt.retries` | Validaciones fallidas que bloquean al comercio o al cliente en un producto | Parameter Store | [ParameterStoreValues.java · 53-54](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/ParameterStoreValues.java#L53-L54), [ValidationRulesService.java · 31-37](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/service/ValidationRulesService.java#L31-L37) |
+| `dale.attempt.time-lock` | Segundos que se suman a la hora actual para fijar `expiration` en cada fallo | Parameter Store | [ParameterStoreValues.java · 50-51](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/ParameterStoreValues.java#L50-L51), [ValidationRulesService.java · 31-37](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/service/ValidationRulesService.java#L31-L37) |
 
 ## Elementos
 

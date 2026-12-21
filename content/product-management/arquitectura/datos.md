@@ -50,6 +50,7 @@ Registrar producto solo crea filas nuevas: falla si la fila ya existe. Actualiza
 
 | Dato | Valor | Evidencia |
 |---|---|---|
+| Nombre real | No hay nombre fijo: cada usuario es una llave, con el patrón de la fila *Patrón de la clave* | `UserCacheJedis.class` en `dale-portal-lib-redis-utilities-3.6.0-0.18.jar` |
 | Qué es | El perfil del usuario que llama, guardado como un texto JSON. Lo escribe otro servicio | `UserCacheJedis.class` en `dale-portal-lib-redis-utilities-3.6.0-0.18.jar` |
 | Clase en que se convierte | `UserModel`, de la librería. La pide `UserCacheImpl` a `UserDataService.getUser(idToken)` | [UserCacheImpl.java · 32-40](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/portal/impl/UserCacheImpl.java#L32-L40) |
 | Patrón de la clave | `<cognito:username>-<custom:commerce>`, con los dos valores sacados del `idtoken` descifrado. Si no encuentra nada, prueba `<cognito:username>-` y le pone al resultado `commerceId` = `custom:commerce` | `UserDataService.class`, `ExtractAttributesToken.class` y `UserCacheJedis.class` en la librería |
@@ -79,6 +80,7 @@ Otros servicios pueden guardar más campos; aquí están solo los que usa este s
 
 | Dato | Valor | Evidencia |
 |---|---|---|
+| Nombre real | No hay nombre fijo: cada comercio es una llave, y la llave es el id del comercio, sin prefijo | `CommerceCacheJedis.class` en `dale-portal-lib-redis-utilities-3.6.0-0.18.jar` |
 | Qué es | El perfil del comercio, guardado como un texto JSON | `CommerceCacheJedis.class` en `dale-portal-lib-redis-utilities-3.6.0-0.18.jar` |
 | Clase en que se convierte | `CommerceModel`, de la librería. La pide `CommerceProfileImpl` a `CommerceDataService.getCommerce(commerceId)` | [CommerceProfileImpl.java · 28-32](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/portal/impl/CommerceProfileImpl.java#L28-L32) |
 | Patrón de la clave | El id del comercio, sin prefijo | `CommerceCacheJedis.class` en la librería |

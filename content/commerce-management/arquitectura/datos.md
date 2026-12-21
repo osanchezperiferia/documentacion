@@ -337,31 +337,4 @@ El código tiene `UploadImageS3Repository`, que sube un archivo directo al bucke
 |---|---|---|---|---|---|
 | `<idComercio>.png`, o `<idComercio>-pretty.png` si llega `pretty` en verdadero; el id sale de `custom:commerce` del token | `image/png`, fijado en la URL prefirmada | La imagen del QR del comercio, que sube quien llama | [URL de carga del QR](../api/perfil-comercio/url-carga-qr.md) → genera una URL prefirmada `PUT` para esa clave; si la obtiene, llama a la API de productos | [Consultar imagen QR](../api/perfil-comercio/consultar-imagen-qr.md) → comprueba con `doesObjectExist` que exista `<idComercio>.png`, nunca la versión `-pretty`. Si existe, guarda su URL en `qr_image_url`. Un error del cliente de S3 cuenta como que no existe | [UploadQrImageHandler.java · 48-59](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/UploadQrImageHandler.java#L48-L59), [SignedUrlS3Repository.java · 57-68](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/s3/SignedUrlS3Repository.java#L57-L68), [CommonConstant.java · 132-133](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/constants/CommonConstant.java#L132-L133), [CheckFileS3Repository.java · 31-37](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/s3/CheckFileS3Repository.java#L31-L37) |
 
-## Qué almacenes usa cada operación
-
-La misma información de las fichas, vista desde cada endpoint y proceso.
-
-| Operación | Escribe | Lee |
-|---|---|---|
-| [Registrar comercio](../api/comercio/registrar.md) | Tabla de comercios (fila nueva), caché de comercios | Caché de comercios, y la tabla de comercios a través de la librería |
-| [Listar bancos](../api/comercio/listar-bancos.md) | Ninguno | Ninguno: responde las listas de `commerce.validator.pn` y `commerce.validator.pj` |
-| [Validar nombre del comercio](../api/nombre-comercio/validar-nombre.md) | Caché de palabras bloqueadas, si estaba vacía | Caché de palabras bloqueadas; tabla de palabras bloqueadas si la caché está vacía |
-| [Crear perfil del comercio](../api/perfil-comercio/crear.md) | Tabla de comercios | Tabla de comercios, por `username_hash-index` |
-| [Actualizar perfil del comercio](../api/perfil-comercio/actualizar.md) | Tabla de comercios, caché de comercios | Caché de comercios, tabla de comercios |
-| [Consultar perfil del comercio por id](../api/perfil-comercio/consultar-por-id.md) | Caché de comercios (la librería, si falta la clave) | Caché de comercios; tabla de comercios si falta la clave |
-| [Consultar perfil del comercio por usuario](../api/perfil-comercio/consultar-por-usuario.md) | Ninguno | Tabla de comercios, por `username_hash-index` |
-| [Subir imagen del comercio](../api/perfil-comercio/subir-imagen.md) | Tabla de comercios, bucket de imágenes del comercio (borra la anterior y firma la URL) | Tabla de comercios, por `username_hash-index` |
-| [Consultar imagen del comercio](../api/perfil-comercio/consultar-imagen.md) | Ninguno | Tabla de comercios, por `username_hash-index` |
-| [Consultar datos del QR](../api/perfil-comercio/consultar-datos-qr.md) | Ninguno | Tabla de comercios, por `username_hash-index` |
-| [Consultar imagen QR](../api/perfil-comercio/consultar-imagen-qr.md) | Tabla de comercios y caché del perfil, solo si encuentra la imagen en S3 | Caché de comercios, bucket de imágenes QR, tabla de comercios |
-| [URL de carga del QR](../api/perfil-comercio/url-carga-qr.md) | Bucket de imágenes QR (firma la URL) | Ninguno |
-| [Enviar correo con el QR](../api/correo-qr/enviar-correo.md) | Caché de comercios (la librería, si falta la clave) | Caché del usuario, caché de comercios |
-| [Listar departamentos (pública)](../api/regiones-publicas/listar-departamentos.md) y [Listar departamentos](../api/regiones/listar-departamentos.md) | Caché de departamentos, si estaba vacía | Caché de departamentos; tabla de regiones si la caché está vacía |
-| [Listar municipios (pública)](../api/regiones-publicas/listar-municipios.md) y [Listar municipios](../api/regiones/listar-municipios.md) | Caché de municipios, si faltaba la clave | Caché de municipios; tabla de regiones si falta la clave |
-| [Consultar ciudad](../api/regiones-publicas/consultar-ciudad.md) | Ninguno | Tabla de regiones |
-| [Actualización del perfil por cola](../procesos/actualizacion-perfil.md) | Tabla de comercios, caché de comercios | Tabla de comercios, caché de comercios |
-| [Correo del administrador](../procesos/correo-administrador.md) | Tabla de comercios; caché de comercios si el comercio ya existía | Tabla de comercios, por `username_hash-index`; caché de comercios |
-| [Activación del QR](../procesos/activacion-qr.md) | Tabla de trazas, tabla de comercios, caché de comercios | Tabla de comercios, caché de comercios, caché del usuario |
-| [Merchant del comercio](../procesos/merchant-comercio.md) | Tabla de comercios, caché de comercios | Tabla de comercios, caché de comercios |
-
 Las colas y los servicios HTTP están en [Integraciones](integraciones.md).
