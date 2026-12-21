@@ -1,0 +1,58 @@
+{
+  "id": "product-management",
+  "name": "Product Management",
+  "description": "Guarda, lista y actualiza los productos de cobro de cada comercio, con su modelo, estado y medios de pago, por la API y por una cola.",
+  "group": "Microservicios",
+  "order": 11,
+  "repo": "https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management",
+  "version": "1.2.41-0",
+  "icon": "code",
+  "badge": "PM",
+  "tags": ["Java", "Micronaut", "SQS"],
+  "branch": "master",
+  "commit": "0444dee3be92b7c7e9f7feb8f072c47f86db9e5a",
+  "updated": "2026-12-21",
+  "status": "En revisión",
+  "pages": {
+    "": { "order": 1 },
+    "primeros-pasos/correr-en-local": { "order": 2 },
+    "arquitectura": { "order": 3 },
+    "arquitectura/contexto": { "order": 4 },
+    "arquitectura/contenedores": { "order": 5 },
+    "arquitectura/componentes": { "order": 6 },
+    "arquitectura/desviaciones": { "order": 7 },
+    "arquitectura/datos": { "order": 8 },
+    "arquitectura/integraciones": { "order": 9 },
+    "api": { "order": 10, "postman": true },
+    "api/productos": { "order": 11 },
+    "api/productos/registrar": { "order": 12 },
+    "api/productos/listar": { "order": 13 },
+    "api/productos/actualizar": { "order": 14 },
+    "procesos": { "order": 15 },
+    "procesos/actualizar-productos": { "order": 16 },
+    "configuracion": { "order": 17 },
+    "configuracion/archivos-y-variables": { "order": 18 },
+    "configuracion/propiedades": { "order": 19 },
+    "configuracion/inconsistencias": { "order": 20 }
+  },
+  "sections": {
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "api": {
+      "title": "API"
+    },
+    "api/productos": {
+      "title": "Productos"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "procesos": {
+      "title": "Procesos asíncronos"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
+  }
+}

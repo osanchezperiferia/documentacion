@@ -1,0 +1,159 @@
+{
+  "info": {
+    "name": "Product Management",
+    "description": "Endpoints HTTP de Product Management, generados desde su controlador. Commit 0444dee3 (rama master), el del manifest del visor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Productos",
+      "item": [
+        {
+          "name": "Registrar producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Application",
+                "value": "<aplicación habilitada>",
+                "description": "Uno de los valores de validate-header.application. Obligatorio"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Token del usuario cifrado con AES. Obligatorio"
+              },
+              {
+                "key": "x-request-id",
+                "value": "e4eaaaf2-0000-4000-8000-000000000001",
+                "description": "Identificador de la petición. Solo viaja en el evento de analítica. Opcional"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/product",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "product"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"product\": \"Link\",\n    \"model\": \"Agregador\",\n    \"state\": \"Solicitado\",\n    \"paymentMethods\": [\n      \"PSE\",\n      \"TC\"\n    ],\n    \"siteId\": \"1\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Registra un producto nuevo del comercio del usuario. Responde HTTP 200 con stateCode.\n\nPágina en el visor: /product-management/api/productos/registrar"
+          }
+        },
+        {
+          "name": "Listar productos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Application",
+                "value": "<aplicación habilitada>",
+                "description": "Uno de los valores de validate-header.application. Obligatorio"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Token del usuario cifrado con AES. Obligatorio"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/product/list",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "product",
+                "list"
+              ]
+            },
+            "description": "Lista todos los productos del comercio del usuario. Responde HTTP 200 con stateCode y data.\n\nPágina en el visor: /product-management/api/productos/listar"
+          }
+        },
+        {
+          "name": "Actualizar producto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Application",
+                "value": "<aplicación habilitada>",
+                "description": "Uno de los valores de validate-header.application. Obligatorio"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Token del usuario cifrado con AES. Obligatorio"
+              },
+              {
+                "key": "x-request-id",
+                "value": "e4eaaaf2-0000-4000-8000-000000000001",
+                "description": "Identificador de la petición. Solo viaja en el evento de analítica. Opcional"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/product",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "product"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"product\": \"Link\",\n    \"model\": \"Agregador\",\n    \"state\": \"Activo\",\n    \"paymentMethods\": [\n      \"PSE\",\n      \"TC\"\n    ],\n    \"siteId\": \"1\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Cambia un producto que ya existe en el comercio del usuario. Con model Gateway le asigna el siteId. Responde HTTP 200 con stateCode.\n\nPágina en el visor: /product-management/api/productos/actualizar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management) y lo activa application.yml.\n\nPágina en el visor: /product-management/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}
