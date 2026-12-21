@@ -42,7 +42,7 @@ La comparación es por igualdad y la fila nueva ya empieza con `attempts` en 1. 
 
 Ninguna parte de este servicio ni de la librería quita el bloqueo, borra la fila o vuelve `attempts` a cero, ni siquiera cuando una validación sale bien. `expiration` solo se usa para calcular cuánto falta, en la [consulta de intentos](../api/validacion-cuenta/consultar-intentos.md).
 
-Si la tabla tuviera TTL sobre `expiration`, DynamoDB borraría la fila al vencer; el código no lo hace. Está en la fila del bloqueo de [Inconsistencias](../configuracion/inconsistencias.md).
+> **Por validar.** Si la tabla borra la fila al vencer `expiration` (TTL de DynamoDB). El código no lo hace: sin TTL, un comercio bloqueado no puede volver a validar cuentas. Ver la fila del bloqueo en [Inconsistencias](../configuracion/inconsistencias.md).
 
 #### Atributos
 
@@ -100,9 +100,9 @@ Otros servicios pueden guardar más campos; aquí están solo los que usa este s
 |---|---|---|---|---|---|---|
 | `id` | Texto | Llave del token | `CSCTK_<últimos diez caracteres del client-id>` | Las dos validaciones con CSC, por la librería → al guardar un token nuevo | Las dos validaciones con CSC → buscan el token | `Util.class` en `dale-pasarela-commons-1.1.0-6.jar` |
 | `data` | Texto | Respuesta del servicio de token, en JSON | Los campos de la clase `Token`: `accessToken`, `expiresIn`, `tokenType`, `scope` y `consentedOn` | Las dos validaciones con CSC, por la librería → el token recién pedido | Las dos validaciones con CSC → si no está vacío, lo convierten en `Token` y usan su `accessToken` | `Util.class` y `Token.class` en el mismo `.jar`, [TokenUtil.java · 44](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/accountvalidation/csc/util/TokenUtil.java#L44) |
-| `expiration` | Número | Momento, en segundos desde 1970, en que vence el token | Ahora más el `expiresIn` del token | Las dos validaciones con CSC, por la librería → al guardar el token | Ninguna lectura de la librería lo compara | `VolatileData.class` en el mismo `.jar` |
+| `expiration` | Número | Momento, en segundos desde 1970, en que vence el token | Ahora más el `expiresIn` del token | Las dos validaciones con CSC, por la librería → al guardar el token | La librería → si ya pasó, no devuelve el token y se pide uno nuevo | `VolatileData.class` en el mismo `.jar` |
 
-> **Por validar.** Si la tabla borra la fila al vencer `expiration`. La librería no compara `expiration` al leer: sin TTL en la tabla, reutilizaría un token vencido.
+La librería solo devuelve el dato si `expiration` es mayor que la hora actual en segundos; si no, lo trata como si no existiera. Comprobado en `VolatileData.class`.
 
 ### Certificados
 
