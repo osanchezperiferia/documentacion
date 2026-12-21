@@ -30,7 +30,8 @@
               {
                 "key": "x-request-id",
                 "value": "e4eaaaf2-0000-4000-8000-000000000001",
-                "description": "Identificador de la petición. Solo viaja en el evento de analítica. Opcional"
+                "description": "Identificador de la petición. Solo viaja en el evento de analítica. Opcional",
+                "disabled": true
               }
             ],
             "url": {
@@ -105,7 +106,8 @@
               {
                 "key": "x-request-id",
                 "value": "e4eaaaf2-0000-4000-8000-000000000001",
-                "description": "Identificador de la petición. Solo viaja en el evento de analítica. Opcional"
+                "description": "Identificador de la petición. Solo viaja en el evento de analítica. Opcional",
+                "disabled": true
               }
             ],
             "url": {

@@ -16,7 +16,6 @@ En Origen, "Parameter Store" quiere decir que la propiedad no está en ningún a
 | `micronaut.server.port` | Puerto HTTP. Ningún archivo de `src/` lo fija: vale 8080, el de Micronaut | Valor por defecto de Micronaut | `HttpServerConfiguration.DEFAULT_PORT` de micronaut-http-server |
 | `micronaut.router.static-resources.swagger.*`, `.rapidoc.*`, `.swagger-ui.*` | Publican la documentación OpenAPI generada y sus dos visores | Archivo del repo (`application.yml`) | [application.yml · 4-17](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/resources/application.yml#L4-L17) |
 | `micronaut.endpoints.health.enabled` | Activa el endpoint de salud | Archivo del repo (`application.yml`) | [application.yml · 18-20](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/resources/application.yml#L18-L20) |
-| `micronaut.netty.event-loops.*` y `micronaut.http.services.*` | Ninguno: arman dos grupos de hilos y dos clientes HTTP que ningún código usa | Archivo del repo (`application.yml`) | [application.yml · 24-45](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/resources/application.yml#L24-L45) |
 | `api.title`, `api.version`, `api.description` | Datos de `@OpenAPIDefinition`. micronaut-openapi los toma de `openapi.properties` al compilar | Archivo del repo (`openapi.properties`) | [Application.java · 15-20](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/Application.java#L15-L20), [openapi.properties · 6-8](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/openapi.properties#L6-L8) |
 
 ## AWS
@@ -46,6 +45,14 @@ Las librerías internas leen además estas propiedades, comprobadas en los texto
 
 La librería de notificaciones lee además dos parámetros directo de Parameter Store, sin pasar por Micronaut: `/<dale.path-parameter-store>/application/region` y `/<dale.path-parameter-store>/lib/sqs/queue-link`. Ver [Integraciones](../arquitectura/integraciones.md#colas). `DaleNotification.class` en `dale-pasarela-commons-1.1.0-6.jar`.
 
+## Clientes HTTP
+
+| Propiedad | Para qué sirve | Origen | Evidencia |
+|---|---|---|---|
+| `micronaut.netty.event-loops.*` y `micronaut.http.services.*` | Ninguno: arman dos grupos de hilos y dos clientes HTTP que ningún código usa | Archivo del repo (`application.yml`) | [application.yml · 24-45](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/resources/application.yml#L24-L45) |
+
+El servicio no tiene clientes HTTP en el código: ver [Inconsistencias](inconsistencias.md).
+
 ## Seguridad y cifrado
 
 Todas llegan de fuera del repositorio y ninguna tiene valor en `src/main/resources`.
@@ -59,7 +66,11 @@ Todas llegan de fuera del repositorio y ninguna tiene valor en `src/main/resourc
 
 Las pruebas definen también `cipher.rsa.public-key` y `cipher.aes.double-way-secret-key`. Ningún código del servicio ni de las clases de librería que usa las lee. [application-test.yml · 58-68](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/test/resources/application-test.yml#L58-L68)
 
-## Notificaciones
+## Servicios externos
+
+El servicio no llama servicios HTTP. Las colas a las que escribe, con sus nombres y su evidencia, están en [Integraciones](../arquitectura/integraciones.md).
+
+## Otras
 
 | Propiedad | Para qué sirve | Origen | Evidencia |
 |---|---|---|---|

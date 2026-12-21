@@ -38,7 +38,7 @@ flowchart TB
   LIS -->|"2. Usa"| PRT
   HDL -->|"3. Usa"| MAP
   HDL -->|"4. Usa"| PRT
-  PRT -->|"5. Lo implementa"| SVC
+  SVC -->|"5. Implementa"| PRT
   SVC -->|"6. Usa"| MOD
   SVC -->|"7. Usa"| PRT
   ADP -->|"8. Implementa"| PRT

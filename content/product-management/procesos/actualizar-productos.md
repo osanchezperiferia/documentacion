@@ -185,8 +185,6 @@ El texto `"null"` sale del valor por defecto de esos campos en la clase `Audit` 
 
 El evento de fallo no dice qué producto falló ni por qué: no lleva los datos del producto, y su `statusCode` es `2000`. Ver [Inconsistencias](../configuracion/inconsistencias.md).
 
-> **Por validar.** Si es intencional que el evento de fallo del proceso lleve `statusCode` `2000` y no el código del error.
-
 **Estructura · lo que envía a la cola de analítica** cuando un producto se actualiza:
 
 ```json
@@ -235,6 +233,18 @@ El evento de fallo no dice qué producto falló ni por qué: no lleva los datos 
 }
 ```
 
+## Dónde se guarda el estado
+
+El proceso deja el nuevo estado, el modelo y los medios de pago de cada producto en la tabla de productos, la misma de la API. No guarda nada del mensaje ni de su resultado.
+
+| Elemento | Qué es | Evidencia |
+|---|---|---|
+| Tabla de productos | `dale-product_management`, fijo en el código | [ProductManagementDynamoEntity.java · 26](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/model/ProductManagementDynamoEntity.java#L26) |
+| Clave de partición | `commerceId`: el `commerceId` del mensaje | [ProductManagementDynamoEntity.java · 31](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/model/ProductManagementDynamoEntity.java#L31), [ProductManagementService.java · 260](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/domain/service/ProductManagementService.java#L260) |
+| Clave de ordenamiento | `siteIdProduct`: `<siteId>#<product>`, o `NULL#<product>` si el producto llega sin `siteId` | [ProductManagementDynamoEntity.java · 33](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/model/ProductManagementDynamoEntity.java#L33), [ProductManagementImpl.java · 206-212](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/management/ProductManagementImpl.java#L206-L212) |
+
+Ficha en el diccionario de datos: [Tabla de productos](../arquitectura/datos.md#tabla-de-productos).
+
 ## Elementos
 
 | Elemento | Qué es | Evidencia |
@@ -248,3 +258,8 @@ El evento de fallo no dice qué producto falló ni por qué: no lleva los datos 
 | `ProductManagementNotificationImpl` | Arma el mensaje y lo entrega a la librería de notificaciones | [ProductManagementNotificationImpl.java · 34-69](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/notification/impl/ProductManagementNotificationImpl.java#L34-L69) |
 | `AnalyticsService` y `AnalyticsEventRequestProductAdapter` | Arman el evento sin usuario y lo entregan a la librería | [AnalyticsService.java · 78-90](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/domain/service/AnalyticsService.java#L78-L90), [AnalyticsEventRequestProductAdapter.java · 75-92](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/AnalyticsEventRequestProductAdapter.java#L75-L92) |
 | `SqsClientFactory` | Crea el cliente de SQS que usa la conexión de Micronaut JMS | [SqsClientFactory.java · 21-39](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/SqsClientFactory.java#L21-L39) |
+| Tabla de productos | Donde el proceso escribe cada producto. Ver [Datos](../arquitectura/datos.md) | [ProductManagementDynamoEntity.java · 26](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/dynamodb/model/ProductManagementDynamoEntity.java#L26) |
+| Cola de notificaciones | Donde se deja el correo de aviso; su nombre lo lee la librería de Parameter Store. Ver [Integraciones](../arquitectura/integraciones.md#colas) | [ProductManagementNotificationImpl.java · 40-48](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/notification/impl/ProductManagementNotificationImpl.java#L40-L48) |
+| Cola de analítica | Donde se deja un evento por producto, en la cola de `aws.sqs.analytic-queue`. Ver [Integraciones](../arquitectura/integraciones.md#colas) | [AnalyticsEventRequestProductAdapter.java · 93](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/0444dee3be92b7c7e9f7feb8f072c47f86db9e5a/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/AnalyticsEventRequestProductAdapter.java#L93) |
+
+Los productos que deja el proceso se consultan con [Listar productos](../api/productos/listar.md).
