@@ -9,8 +9,8 @@
   "icon": "code",
   "badge": "PM",
   "tags": ["Java", "Micronaut", "SQS"],
-  "branch": "master",
-  "commit": "0444dee3be92b7c7e9f7feb8f072c47f86db9e5a",
+  "branch": "develop",
+  "commit": "2d96632f5eb44f97e1f29545a11b3e41d31f6033",
   "updated": "2026-12-21",
   "status": "En revisión",
   "pages": {

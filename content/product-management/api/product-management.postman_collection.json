@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Product Management",
-    "description": "Endpoints HTTP de Product Management, generados desde su controlador. Commit 0444dee3 (rama master), el del manifest del visor.",
+    "description": "Endpoints HTTP de Product Management, generados desde su controlador. Commit 2d96632f (rama develop), el del manifest del visor.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [

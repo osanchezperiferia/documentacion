@@ -63,6 +63,7 @@ test/   pruebas de dominio con node:test
 
 ## Documentar un microservicio
 - El código de cada microservicio está en ../repos/<repo> y es la única fuente de verdad: solo lectura.
+- Toda la documentación sale de develop. Antes de documentar un servicio, verifica que su repo esté en develop; si no, detente y avisa.
 - La estructura y las reglas están en content/_plantilla/_ayuda/MOLDE-MICROSERVICIO.md; el ejemplo terminado es content/qr-management/.
 - Regla de alcance: no se documenta el despliegue (Jenkins, pipeline, CI/CD, Kubernetes, Docker, Sonar).
 - Se usa el comando /documentar-micro <nombre-del-repo>; su copia versionada está en content/_plantilla/_ayuda/documentar-micro.md
