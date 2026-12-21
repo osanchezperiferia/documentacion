@@ -1,0 +1,51 @@
+{
+  "id": "product-bond-gateway",
+  "name": "Product Bond Gateway",
+  "description": "Recibe la solicitud de un comercio para vincularse a un producto del modelo Gateway, la valida y la guarda. Después pide el producto, envía dos correos y deja eventos de analítica.",
+  "group": "Microservicios",
+  "order": 12,
+  "repo": "https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-bond-gateway",
+  "version": "1.3.5-0",
+  "icon": "code",
+  "badge": "PB",
+  "tags": ["Java", "Micronaut", "DynamoDB"],
+  "branch": "develop",
+  "commit": "1c3b95feae3138fe5694f430bc6f45ee06424245",
+  "updated": "2026-12-21",
+  "status": "En revisión",
+  "pages": {
+    "": { "order": 1 },
+    "primeros-pasos/correr-en-local": { "order": 2 },
+    "arquitectura": { "order": 3 },
+    "arquitectura/contexto": { "order": 4 },
+    "arquitectura/contenedores": { "order": 5 },
+    "arquitectura/componentes": { "order": 6 },
+    "arquitectura/desviaciones": { "order": 7 },
+    "arquitectura/datos": { "order": 8 },
+    "arquitectura/integraciones": { "order": 9 },
+    "api": { "order": 10, "postman": true },
+    "api/vinculacion": { "order": 11 },
+    "api/vinculacion/solicitar-vinculacion": { "order": 12 },
+    "configuracion": { "order": 13 },
+    "configuracion/archivos-y-variables": { "order": 14 },
+    "configuracion/propiedades": { "order": 15 },
+    "configuracion/inconsistencias": { "order": 16 }
+  },
+  "sections": {
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "api": {
+      "title": "API"
+    },
+    "api/vinculacion": {
+      "title": "Vinculación al modelo Gateway"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
+  }
+}

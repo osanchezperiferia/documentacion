@@ -1,0 +1,84 @@
+{
+  "info": {
+    "name": "Product Bond Gateway",
+    "description": "Endpoints HTTP de Product Bond Gateway, generados desde su controlador. Commit 1c3b95fe (rama develop), el del manifest del visor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Vinculación al modelo Gateway",
+      "item": [
+        {
+          "name": "Solicitar vinculación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado con AES>",
+                "description": "Token del usuario. De él salen el comercio y los datos del usuario"
+              },
+              {
+                "key": "Application",
+                "value": "<uno de los valores de validate-header.application>",
+                "description": "Se compara con la lista de validate-header.application"
+              },
+              {
+                "key": "x-request-id",
+                "value": "e4eaaaf2-0000-4000-8000-000000000001",
+                "description": "Se reenvía al servicio de productos y a la analítica"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bond",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bond"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"personType\": \"PJ\",\n    \"documentType\": \"NIT\",\n    \"documentNumber\": \"900123456\",\n    \"documentCV\": \"7\",\n    \"product\": \"Link\",\n    \"accountEntity\": \"BAVV\",\n    \"economicActivityMain\": \"Venta\",\n    \"paymentMethods\": [\n      \"PSE\",\n      \"TC\"\n    ],\n    \"averageSales\": \"500 M\",\n    \"informationContactData\": {\n      \"documentType\": \"CC\",\n      \"documentNumber\": \"1000000001\",\n      \"firstName\": \"Ana\",\n      \"lastName\": \"Prueba\",\n      \"email\": \"<correo cifrado con RSA>\",\n      \"cellPhone\": \"<celular cifrado con RSA>\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Valida y guarda la solicitud de un comercio para vincularse a un producto del modelo Gateway, y después pide el producto, envía dos correos y deja la analítica.\n\nPágina en el visor: /product-bond-gateway/api/vinculacion/solicitar-vinculacion"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management) y lo activa application.yml.\n\nPágina en el visor: /product-bond-gateway/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}
