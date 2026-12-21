@@ -99,7 +99,7 @@ sequenceDiagram
   participant S as Security Layer
   participant O as Tabla de OTP
   participant G as Cognito
-  participant P as Tabla de diccionario
+  participant P as Tabla de contraseñas prohibidas
   participant L as Tabla de acceso
   participant Q as Cola de correo del administrador
   participant A as Analítica

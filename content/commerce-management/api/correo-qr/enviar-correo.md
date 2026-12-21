@@ -41,8 +41,8 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | 400 | — | Falta la cabecera `idtoken` o `email`. Responde Micronaut |
 | 500 | — | `idtoken` no se pudo descifrar o no se lee como JWT. Responde el [filtro de sesión](../index.md#filtro-de-sesión), antes del endpoint |
 | 412 | `"12"` | La librería de caché no pudo descifrar un dato al buscar la sesión. `message`: `DISABLED CACHE` |
-| 500 | — | No hubo conexión con la caché de sesión. Texto plano del manejador general |
-| 500 | — | El usuario no está en la caché de sesión. Texto plano del manejador general |
+| 500 | — | No hubo conexión con la caché del usuario. Texto plano del manejador general |
+| 500 | — | El usuario no está en la caché del usuario. Texto plano del manejador general |
 | 500 | `"12"` | Falló la lectura del comercio en la caché o en la tabla. `message`: `DISABLED CACHE`, `ERROR DATABASE` o `ERROR DATA LIBRARY` |
 | 500 | — | El comercio de la sesión no existe en la tabla de comercios. Texto plano del manejador general |
 | 400 | `"2"` | Las dos propiedades de la plantilla están vacías. `message`: `YOU MUST ENTER A BODY, TEMPLATE OR EXTERNAL TEMPLATE CODE` |
@@ -150,13 +150,13 @@ Lo que recibe la cola de notificaciones, en el orden del constructor de `Notific
 | `subject` | Fijo: `Tu código QR está listo` |
 | `body` | Fijo: texto vacío |
 | `resend` | Fijo: `false` |
-| `typeDocument` | Fijo: `CC`, que pone el adaptador de la caché de sesión |
-| `numberDocument` | Caché de sesión: `document` |
-| `numberPhone` | Caché de sesión: `phoneNumber` |
+| `typeDocument` | Fijo: `CC`, que pone el adaptador de la caché del usuario |
+| `numberDocument` | Caché del usuario: `document` |
+| `numberPhone` | Caché del usuario: `phoneNumber` |
 | `email` | Cabecera: `email` |
 | `typeNotif` | Fijo: `refEnvioQRGou` |
-| `sessionId` | Caché de sesión: `sessionId` |
-| `sub` | Caché de sesión: `sub` |
+| `sessionId` | Caché del usuario: `sessionId` |
+| `sub` | Caché del usuario: `sub` |
 
 [NotificationModel.java · 44-62](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/notification/NotificationModel.java#L44-L62), [NotificationFactory.java · 23-33](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/factory/NotificationFactory.java#L23-L33), [NotificationFactory.java · 48-66](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/factory/NotificationFactory.java#L48-L66), [UserCacheLibrary.java · 57-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/cache/UserCacheLibrary.java#L57-L72), [EmailParameters.java · 21-25](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/configuration/aws/parameter/EmailParameters.java#L21-L25)
 
@@ -195,7 +195,7 @@ Las dos propiedades de la plantilla no están en `application.yml`: salen de Par
 | Filtro de sesión | Descifra `idtoken` antes del controlador; si no puede, responde HTTP 500. Ver [filtro de sesión](../index.md#filtro-de-sesión) | `SessionFilter.class` en `dale-portal-lib-encryption-utilities-3.6.0-0.28.jar` |
 | Controlador | Recibe el `GET` con `idtoken` y `email` y no devuelve cuerpo | [CommerceQrEmailController.java · 51-58](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/entry/points/controller/CommerceQrEmailController.java#L51-L58) |
 | Handler | Busca la sesión y el comercio, arma la notificación y la envía | [CommerceQrEmailHandler.java · 60-77](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/handler/CommerceQrEmailHandler.java#L60-L77) |
-| Caché de sesión | Busca al usuario con la librería de Redis y fija `typeDocument` = `CC` | [UserFromCacheService.java · 26-29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/UserFromCacheService.java#L26-L29), [UserCacheLibrary.java · 35-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/cache/UserCacheLibrary.java#L35-L72) |
+| Caché del usuario | Busca al usuario con la librería de Redis y fija `typeDocument` = `CC` | [UserFromCacheService.java · 26-29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/UserFromCacheService.java#L26-L29), [UserCacheLibrary.java · 35-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/cache/UserCacheLibrary.java#L35-L72) |
 | Perfil del comercio | Lee el comercio con la librería de Redis, que llena la caché desde la tabla si falta | [CommerceProfileFindService.java · 29-32](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/CommerceProfileFindService.java#L29-L32), [CommerceProfileDaoLibrary.java · 34-75](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/dao/CommerceProfileDaoLibrary.java#L34-L75) |
 | Factory | Arma la notificación del QR compartido | [NotificationFactory.java · 39-67](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/factory/NotificationFactory.java#L39-L67) |
 | Modelo de notificación | Exige destinatarios, tipo, asunto y una plantilla o un cuerpo | [NotificationModel.java · 44-91](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/notification/NotificationModel.java#L44-L91) |

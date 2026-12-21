@@ -93,7 +93,7 @@ sequenceDiagram
   participant C as Cliente
   participant S as Security Layer
   participant G as Cognito
-  participant P as Tabla de diccionario
+  participant P as Tabla de contraseñas prohibidas
   participant L as Tabla de acceso
   C->>S: POST /signupv2/legal con el body
   S->>S: Descifra la contraseña con RSA y valida los datos

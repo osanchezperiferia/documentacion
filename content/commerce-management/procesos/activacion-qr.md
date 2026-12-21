@@ -111,7 +111,7 @@ flowchart TD
   P16 -->|Sí| W16{"¿Escribió la fila 16?"}
   W16 -->|No| Y16["AppSync muestra 16 · La tabla queda en 15 sin correo"]
   W16 -->|Sí| S16["16 · Caché actualizada"]
-  S16 --> R{"¿Pudo leer la caché de sesión?"}
+  S16 --> R{"¿Pudo leer la caché del usuario?"}
   R -->|No| X16["RedisException 12 · Sale del listener sin correo"]
   R -->|Sí| E{"¿Hay sesión del usuario en la caché?"}
   E -->|No| FIN1["Termina sin correo"]
@@ -191,7 +191,7 @@ El handler llama a `create(email, urlRedirect, companyName, userCacheModel)` con
 | Campo | Origen |
 |---|---|
 | `notificationType` | Fijo: `EMAIL` |
-| `recipients` | Caché de sesión: `email` |
+| `recipients` | Caché del usuario: `email` |
 | `parameters.#url-to-redirect` | Tabla de comercios: `qrImageUrl` |
 | `parameters.#company-name` | Tabla de comercios: `businessName` |
 | `parameters.#dale-phone` | Fijo: el texto `dalePhone` |
@@ -200,13 +200,13 @@ El handler llama a `create(email, urlRedirect, companyName, userCacheModel)` con
 | `externalTemplateCode` | Configuración: `qr.email.template-code-activation-qr` |
 | `subject` | Fijo: `Tu código QR ya está activo` |
 | `resend` | Fijo: `false` |
-| `typeDocument` | Fijo: `CC`, que pone el adaptador de la caché de sesión |
-| `numberDocument` | Caché de sesión: `document` |
-| `numberPhone` | Caché de sesión: `phoneNumber` |
-| `email` | Caché de sesión: `email` |
+| `typeDocument` | Fijo: `CC`, que pone el adaptador de la caché del usuario |
+| `numberDocument` | Caché del usuario: `document` |
+| `numberPhone` | Caché del usuario: `phoneNumber` |
+| `email` | Caché del usuario: `email` |
 | `typeNotif` | Fijo: `refQRActivoGou` |
-| `sessionId` | Caché de sesión: `sessionId` |
-| `sub` | Caché de sesión: `sub` |
+| `sessionId` | Caché del usuario: `sessionId` |
+| `sub` | Caché del usuario: `sub` |
 
 [NotificationQrGeneratedFactory.java · 23-67](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/application/factory/NotificationQrGeneratedFactory.java#L23-L67), [NotificationModel.java · 23-91](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/model/notification/NotificationModel.java#L23-L91), [EmailParameters.java · 27-31](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/configuration/aws/parameter/EmailParameters.java#L27-L31), [UserCacheLibrary.java · 57-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/cache/UserCacheLibrary.java#L57-L72)
 
@@ -282,6 +282,6 @@ Cada código escribe una fila nueva en la tabla de trazas, sin cambiar las anter
 | Servicio de guardado en caché | Descifra `username` y los datos sensibles y llama al repositorio; convierte un fallo de conexión en `DataCommerceException` | [SaveCommerceProfileCacheService.java · 48-79](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/SaveCommerceProfileCacheService.java#L48-L79) |
 | Repositorio de la caché | Escribe el perfil en Redis como JSON con `setex` y el TTL de `aws.redis.ttl.commerceCacheTime` | [SaveCommerceProfileRedisRepository.java · 43-60](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/repository/redis/SaveCommerceProfileRedisRepository.java#L43-L60) |
 | Servicio de la sesión | Pide la sesión del usuario con el `username` del comercio y su id | [UserFromCacheService.java · 31-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/domain/service/UserFromCacheService.java#L31-L34) |
-| Adaptador de la caché de sesión | Lee la sesión con la librería interna de Redis; si no puede descifrarla, lanza `RedisException` con el código `12` | [UserCacheLibrary.java · 46-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/cache/UserCacheLibrary.java#L46-L72) |
+| Adaptador de la caché del usuario | Lee la sesión con la librería interna de Redis; si no puede descifrarla, lanza `RedisException` con el código `12` | [UserCacheLibrary.java · 46-72](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/src/main/java/com/avaldigitallabs/commerceportal/ms/commerce/management/infraestructure/adapter/cache/UserCacheLibrary.java#L46-L72) |
 
 Los datos del QR guardados se consultan con [Consultar datos del QR](../api/perfil-comercio/consultar-datos-qr.md).
