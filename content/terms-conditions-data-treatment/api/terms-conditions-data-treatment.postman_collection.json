@@ -1,0 +1,155 @@
+{
+  "info": {
+    "name": "Terms Conditions Data Treatment",
+    "description": "Endpoints HTTP de Terms Conditions Data Treatment, generados desde sus controladores. Commit 3f703eda250e5822d254c1cfa8b530741f16f4ea (rama develop), el del manifest del visor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Versiones",
+      "item": [
+        {
+          "name": "Consultar versión vigente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Application",
+                "value": "<aplicación habilitada>",
+                "description": "Uno de los valores de validate-header.application. Obligatorio"
+              },
+              {
+                "key": "x-request-id",
+                "value": "d290f1ee-6c54-4b01-90e6-d701748f0851",
+                "description": "Identificador de la petición. Opcional",
+                "disabled": true
+              },
+              {
+                "key": "Ip-Address",
+                "value": "0.0.0.0",
+                "description": "Solo se escribe en el log. Opcional",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/version/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "version",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "daleTC",
+                  "description": "Identificador del texto legal. Obligatorio"
+                }
+              ]
+            },
+            "description": "Devuelve la versión vigente de un texto legal.\n\nPágina en el visor: /terms-conditions-data-treatment/api/versiones/consultar-version"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirmaciones",
+      "item": [
+        {
+          "name": "Guardar confirmación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "description": "Obligatorio"
+              },
+              {
+                "key": "Application",
+                "value": "<aplicación habilitada>",
+                "description": "Uno de los valores de validate-header.application. Obligatorio"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Token del usuario cifrado con AES. Obligatorio"
+              },
+              {
+                "key": "Browser-Name",
+                "value": "Google Chrome",
+                "description": "Navegador. Obligatorio"
+              },
+              {
+                "key": "Browser-Version",
+                "value": "64.2.1",
+                "description": "Versión del navegador. Obligatorio"
+              },
+              {
+                "key": "Operation-System",
+                "value": "Windows",
+                "description": "Sistema operativo. Obligatorio"
+              },
+              {
+                "key": "x-request-id",
+                "value": "d290f1ee-6c54-4b01-90e6-d701748f0851",
+                "description": "Identificador de la petición. Opcional",
+                "disabled": true
+              },
+              {
+                "key": "Ip-Address",
+                "value": "0.0.0.0",
+                "description": "Solo se escribe en el log. Opcional",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"versions\": [\n      {\n        \"id\": \"daleTC\",\n        \"version\": 1.2\n      },\n      {\n        \"id\": \"daleTD\",\n        \"version\": 1.2\n      }\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/confirmation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "confirmation"
+              ]
+            },
+            "description": "Guarda que el comercio del usuario aceptó una o varias versiones.\n\nPágina en el visor: /terms-conditions-data-treatment/api/confirmaciones/guardar-confirmacion"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management), activo por defecto.\n\nPágina en el visor: /terms-conditions-data-treatment/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}

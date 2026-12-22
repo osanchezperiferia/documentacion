@@ -1,0 +1,56 @@
+{
+  "id": "terms-conditions-data-treatment",
+  "name": "Terms Conditions Data Treatment",
+  "description": "Entrega la versión vigente de los términos y condiciones y del tratamiento de datos, y guarda la aceptación de cada comercio.",
+  "group": "Microservicios",
+  "order": 15,
+  "repo": "https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-terms-conditions-data-treatment",
+  "version": "1.4.26-0",
+  "icon": "code",
+  "badge": "TC",
+  "tags": ["Java", "Micronaut", "DynamoDB"],
+  "branch": "develop",
+  "commit": "3f703eda250e5822d254c1cfa8b530741f16f4ea",
+  "updated": "2026-12-22",
+  "status": "En revisión",
+  "pages": {
+    "": { "order": 1 },
+    "primeros-pasos/correr-en-local": { "order": 2 },
+    "arquitectura": { "order": 3 },
+    "arquitectura/contexto": { "order": 4 },
+    "arquitectura/contenedores": { "order": 5 },
+    "arquitectura/componentes": { "order": 6 },
+    "arquitectura/desviaciones": { "order": 7 },
+    "arquitectura/datos": { "order": 8 },
+    "arquitectura/integraciones": { "order": 9 },
+    "api": { "order": 10, "postman": true },
+    "api/versiones": { "order": 11 },
+    "api/versiones/consultar-version": { "order": 12 },
+    "api/confirmaciones": { "order": 13 },
+    "api/confirmaciones/guardar-confirmacion": { "order": 14 },
+    "configuracion": { "order": 15 },
+    "configuracion/archivos-y-variables": { "order": 16 },
+    "configuracion/propiedades": { "order": 17 },
+    "configuracion/inconsistencias": { "order": 18 }
+  },
+  "sections": {
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "api": {
+      "title": "API"
+    },
+    "api/versiones": {
+      "title": "Versiones"
+    },
+    "api/confirmaciones": {
+      "title": "Confirmaciones"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
+  }
+}

@@ -23,6 +23,7 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Cola SQS | Fila de mensajes de Amazon SQS: un sistema deja un mensaje y otro lo lee después, sin esperar respuesta | [Integraciones](/qr-management/arquitectura/integraciones) |
 | Comercio | Negocio que usa el portal y cobra con un QR. En la API se identifica por su id (`idCommerce` o `commerceId`) | [Qué es el servicio](/qr-management) |
 | Comprobante de reversión | Documento PDF de un comercio para el que QR Management MSC crea URL temporales de carga o consulta | [Comprobantes de reversión](/qr-management-msc/api/comprobantes-reversion) |
+| Confirmación | Registro de que un comercio aceptó una versión de un texto legal. Terms Conditions Data Treatment guarda una por cada texto aceptado | [Guardar confirmación](/terms-conditions-data-treatment/api/confirmaciones/guardar-confirmacion) |
 | Core Comercios | Sistema externo que dice si un comercio existe y si ya está registrado | [Validar comercio en Core Comercios](/qr-management/api/inscripcion-qr/validar-comercio-core-comercios) |
 | Core Rieles | Sistema externo en el que QR Management valida el comercio | [Validar comercio en Core Rieles](/qr-management/api/inscripcion-qr/validar-comercio-rieles) |
 | CSC | Sistema externo. Account Validation consulta en él las cuentas de un cliente en un banco para saber si la cuenta pedida existe | [Validar cuenta](/account-validation/api/validacion-cuenta/validar-cuenta) |
@@ -36,6 +37,7 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Filtro de sesión | Pieza de una librería interna que revisa cada petición antes que el servicio: descifra el token `idtoken` y guarda en la petición el usuario y el comercio | [Filtro de sesión](/product-transactions/api#filtro-de-sesión) |
 | GOU | Sistema externo. User Management le pide los datos de una empresa por su banco y su documento | [Consultar persona jurídica](/user-management/api/informacion-persona/consultar-persona-juridica) |
 | Handler | Pieza del código que atiende un caso de uso: recibe la petición o el mensaje y pide a los servicios del negocio lo que haga falta. Hay uno por caso de uso | [Visión general](/qr-management/arquitectura) |
+| Huella de la confirmación | Texto firmado que resume los datos de una confirmación. Permite comprobar después que no cambiaron | [Guardar confirmación](/terms-conditions-data-treatment/api/confirmaciones/guardar-confirmacion#huella-de-la-confirmación) |
 | Índice | Otra forma de buscar en una tabla de DynamoDB, por un dato distinto de su clave. Por ejemplo, `registry-index` busca las filas de una inscripción por el id del comercio | [Inscripción del QR](/qr-management/procesos/inscripcion-qr) |
 | Inscripción | Alta del QR de cobro de un comercio. Llega como un mensaje en una cola, y cada paso deja una fila con un código de estado | [Inscripción del QR](/qr-management/procesos/inscripcion-qr) |
 | Inscripción en DALE | Registro en DALE del usuario del portal como persona natural. Deposit Management la hace en tres pasos que validan su identidad, su correo y su celular | [Inscripción](/deposit-management/api/inscripcion) |
@@ -70,8 +72,10 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | stateCode | Campo de la respuesta de Product Transactions que dice el resultado: `2000` es éxito y los demás, errores, aunque la respuesta sea HTTP 200 | [Cómo responde la API](/product-transactions/api#cómo-responde-la-api) |
 | Sucursal | Sede de un comercio, con nombre, dirección, ciudad, cuenta bancaria y administrador propios | [Sucursales](/qr-management/api/sucursales) |
 | Tarjeta de exhibición | Documento PDF de un comercio para el que QR Management MSC crea URL temporales de carga o consulta | [Tarjeta de exhibición](/qr-management-msc/api/tarjeta-exhibicion) |
+| Términos y condiciones | Reglas que un comercio acepta para usar el portal. Terms Conditions Data Treatment entrega su versión vigente y guarda quién la aceptó | [Qué es el servicio](/terms-conditions-data-treatment) |
 | Tipo de persona | Si el comercio es de una persona natural (`PN`) o jurídica (`PJ`). Commerce Management lo usa para elegir la lista de bancos | [Listar bancos](/commerce-management/api/comercio/listar-bancos) |
 | Token | Texto que un servicio entrega para autorizar llamadas durante un tiempo. SDS Management pide uno, lo guarda mientras no vence y lo envía en cada llamada a SDS | [Integraciones](/sds-management/arquitectura/integraciones) |
 | Transacción | Pago que recibió un comercio por uno de sus productos. Product Transactions las consulta en ATH | [Transacciones](/product-transactions/api/transacciones) |
+| Tratamiento de datos | Texto legal sobre el uso de los datos personales, que el comercio acepta por aparte. Terms Conditions Data Treatment entrega su versión vigente | [Qué es el servicio](/terms-conditions-data-treatment) |
 | URL firmada | Dirección temporal de S3 que deja cargar o descargar un archivo sin credenciales de AWS, hasta que vence | [Tarjeta de exhibición](/qr-management-msc/api/tarjeta-exhibicion) |
 | Usuario Aval | Persona que se busca por su banco y su documento en un servicio de ATH | [Usuario Aval](/qr-management/api/usuario-aval) |
