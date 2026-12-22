@@ -25,7 +25,7 @@ flowchart LR
   end
   TVOL[("Tabla de datos volátiles<br/>(DynamoDB)")]
   CLI -->|"1. HTTP/JSON"| FIL
-  FIL -->|"2. Si idtoken se descifra"| API
+  FIL -->|"2. Si no rechaza idtoken"| API
   API -->|"3. Lee en cada consulta"| LIS
   API -->|"4. Escribe la copia"| TVOL
   APP -->|"5. Lee al arrancar"| CFG
@@ -34,7 +34,7 @@ flowchart LR
 **Paso a paso del diagrama**
 
 1. El cliente llama a la API. Toda petición pasa primero por el filtro de sesión de la librería interna de seguridad. Ver [Filtro de sesión](../api/index.md#filtro-de-sesión). `SessionFilter.class` en `commons-dale-security-1.0.1.jar`
-2. Si el filtro puede descifrar `idtoken`, la petición sigue al controlador; si no, responde él mismo un error. `SessionFilter.class` en el mismo `.jar`, [PaymentMethodController.java · 85-90](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods/blob/8cea59a48e0d4cd4387610b3ee522da938986c8a/src/main/java/com/avaldigitallabs/ms/application/controller/PaymentMethodController.java#L85-L90)
+2. Si el filtro puede descifrar y leer `idtoken`, o si la cabecera falta o llega vacía, deja seguir la petición. Si no puede, responde él mismo un error. Sin la cabecera, la API responde `4100` antes de llegar al controlador. `SessionFilter.class` en el mismo `.jar`, [PaymentMethodController.java · 85-90](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods/blob/8cea59a48e0d4cd4387610b3ee522da938986c8a/src/main/java/com/avaldigitallabs/ms/application/controller/PaymentMethodController.java#L85-L90)
 3. La API pide a Parameter Store el parámetro con la lista. Lo hace en cada consulta, sin guardarlo en memoria. [PSPaymentMethodsAdapter.java · 35-51](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods/blob/8cea59a48e0d4cd4387610b3ee522da938986c8a/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/PSPaymentMethodsAdapter.java#L35-L51), [PSPaymentMethodsProviderImpl.java · 29-41](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods/blob/8cea59a48e0d4cd4387610b3ee522da938986c8a/src/main/java/com/avaldigitallabs/ms/infrastructure/provider/ps/impl/PSPaymentMethodsProviderImpl.java#L29-L41)
 4. Guarda una copia de la respuesta en la tabla de datos volátiles, con la librería interna. [PaymentMethodService.java · 108-118](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods/blob/8cea59a48e0d4cd4387610b3ee522da938986c8a/src/main/java/com/avaldigitallabs/ms/domain/service/PaymentMethodService.java#L108-L118), [CommonUtil.java · 43-46](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods/blob/8cea59a48e0d4cd4387610b3ee522da938986c8a/src/main/java/com/avaldigitallabs/ms/domain/util/CommonUtil.java#L43-L46)
 5. Al arrancar, la aplicación lee su configuración de Parameter Store, bajo una ruta que depende del ambiente. [bootstrap.yml · 6-13](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods/blob/8cea59a48e0d4cd4387610b3ee522da938986c8a/src/main/resources/bootstrap.yml#L6-L13)

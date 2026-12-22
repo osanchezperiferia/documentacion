@@ -28,7 +28,8 @@ Estos errores los producen el filtro de sesión, Micronaut o los manejadores del
 |---|---|---|
 | Falta la cabecera `idtoken` | 200 | `{"stateCode":"4100"}`. La petición no llega al controlador. [UnsatisfiedHeaderRouteExceptionHandler.java · 28-36](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods/blob/8cea59a48e0d4cd4387610b3ee522da938986c8a/src/main/java/com/avaldigitallabs/ms/domain/exception/handler/UnsatisfiedHeaderRouteExceptionHandler.java#L28-L36) |
 | `idtoken` que no se descifra | 500 | `{"code":400,"message":"Invalid idtoken"}`, del [filtro de sesión](#filtro-de-sesión). La petición no llega al controlador |
-| `idtoken` que se descifra, pero cuya segunda parte no es JSON | 500 | `{"code":500,"message":"Cannot load the token information"}`, del [filtro de sesión](#filtro-de-sesión). La petición no llega al controlador |
+| `idtoken` que se descifra, pero cuya segunda parte no es Base64 válido | 500 | `{"code":500,"message":"Internal Server Error"}`, del [filtro de sesión](#filtro-de-sesión). La petición no llega al controlador |
+| `idtoken` que se descifra, pero cuya segunda parte es Base64 y no contiene JSON | 500 | `{"code":500,"message":"Cannot load the token information"}`, del [filtro de sesión](#filtro-de-sesión). La petición no llega al controlador |
 | `GlobalException` | 200 | `{"stateCode":"5005"}`, o el código que corresponda a la causa. [GlobalExceptionHandler.java · 32-72](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods/blob/8cea59a48e0d4cd4387610b3ee522da938986c8a/src/main/java/com/avaldigitallabs/ms/domain/exception/handler/GlobalExceptionHandler.java#L32-L72) |
 | Cualquier otra excepción | 500 | JSON de error de Micronaut, con el mensaje de la excepción |
 
@@ -59,7 +60,7 @@ La documentación OpenAPI del controlador marca como obligatorias también `Requ
 La librería interna `commons-dale-security` trae un filtro HTTP que Micronaut aplica a todas las rutas (`/**`), aunque el código del servicio no lo nombra. Si la ruta es `/health`, o si `idtoken` no viene o llega vacío, deja pasar la petición sin tocarla. Si lo trae:
 
 1. Lo descifra con AES, con las propiedades `cipher.aes.secret-key` y `cipher.aes.transformation`. Si no puede, responde HTTP 500 con `{"code":400,"message":"Invalid idtoken"}`.
-2. Si el texto descifrado tiene al menos dos partes separadas por punto, lee la segunda como JSON, sin verificar la firma. Si no puede, responde HTTP 500 con `{"code":500,"message":"Cannot load the token information"}`.
+2. Si el texto descifrado tiene al menos dos partes separadas por punto, decodifica la segunda de Base64 y la lee como JSON, sin verificar la firma. Si no es Base64 válido, responde HTTP 500 con `{"code":500,"message":"Internal Server Error"}`. Si no contiene JSON, responde HTTP 500 con `{"code":500,"message":"Cannot load the token information"}`.
 3. Copia en la petición, como atributos, `cognito:username`, `custom:commerce` y los que diga `cipher.id-token.session-attributes`, y la deja seguir.
 
 El servicio no lee esos atributos: el único método que lo haría, `getSessionAttribute`, no se llama. Comprobado en `SessionFilter.class`, `JwtUtil.class` y `AesDecryptionService.class` de `commons-dale-security-1.0.1.jar`, y con llamadas al servicio. [PaymentMethodService.java · 120-125](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods/blob/8cea59a48e0d4cd4387610b3ee522da938986c8a/src/main/java/com/avaldigitallabs/ms/domain/service/PaymentMethodService.java#L120-L125)

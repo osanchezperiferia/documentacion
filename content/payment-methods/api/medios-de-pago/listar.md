@@ -49,7 +49,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 |---|---|---|---|
 | `paymentMethods` | Lista | Sí, con `2000` | Los medios de pago, en el orden del parámetro. [PaymentMethodsResponse.java · 26](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods/blob/8cea59a48e0d4cd4387610b3ee522da938986c8a/src/main/java/com/avaldigitallabs/ms/application/data/response/PaymentMethodsResponse.java#L26) |
 | `paymentMethods[].identifier` | Texto | Si no está vacío en el parámetro | Identificador del medio. [PaymentMethodInfo.java · 25](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods/blob/8cea59a48e0d4cd4387610b3ee522da938986c8a/src/main/java/com/avaldigitallabs/ms/application/data/response/PaymentMethodInfo.java#L25) |
-| `paymentMethods[].description` | Texto | Sí | Nombre del medio. [PaymentMethodInfo.java · 31](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods/blob/8cea59a48e0d4cd4387610b3ee522da938986c8a/src/main/java/com/avaldigitallabs/ms/application/data/response/PaymentMethodInfo.java#L31) |
+| `paymentMethods[].description` | Texto | Si no está vacío en el parámetro | Nombre del medio. [PaymentMethodInfo.java · 31](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods/blob/8cea59a48e0d4cd4387610b3ee522da938986c8a/src/main/java/com/avaldigitallabs/ms/application/data/response/PaymentMethodInfo.java#L31) |
 
 ### Ejemplos
 
@@ -185,13 +185,15 @@ flowchart TD
   A["Llega la petición"] --> B{"¿Trae idtoken con valor?"}
   B -->|Sí| C{"¿El filtro lo descifra y lo lee?"}
   C -->|No| E500F["HTTP 500 del filtro de sesión"]
-  C -->|Sí| P["Pide el parámetro a Parameter Store"]
+  C -->|Sí| F{"¿Están las propiedades que necesita?"}
   B -->|No| D{"¿La cabecera existe, aunque esté vacía?"}
   D -->|No| R4100["HTTP 200, stateCode 4100"]
-  D -->|Sí| P
+  D -->|Sí| F
+  F -->|No| E500["HTTP 500 de Micronaut"]
+  F -->|Sí| P["Pide el parámetro a Parameter Store"]
   P --> G{"¿Lo pudo leer?"}
-  G -->|No| E500["HTTP 500 de Micronaut"]
-  G -->|Sí| H{"¿Cada medio trae identificador y nombre?"}
+  G -->|No| E500
+  G -->|Sí| H{"¿Cada parte se separa en al menos dos valores?"}
   H -->|No| E500
   H -->|Sí| I{"¿Hay al menos un medio?"}
   I -->|No| R4004["HTTP 200, stateCode 4004"]
@@ -234,8 +236,10 @@ El código no quita espacios ni valida los valores. Estas son las reglas que res
 |---|---|
 | Un `;` al final | Se ignora |
 | Una parte sin coma o sin nombre, como `1` o `1,` | HTTP 500 para toda la consulta |
-| Una parte vacía en medio, como `1,TC;;2,PSE` | HTTP 500 para toda la consulta |
+| Una parte vacía al inicio o en medio, como `;1,TC` o `1,TC;;2,PSE` | HTTP 500 para toda la consulta |
 | Más de una coma, como `1,TC,PSE` | Usa solo los dos primeros valores |
+| Un identificador vacío, como `,PSE` | Responde el medio sin `identifier` |
+| Un nombre vacío seguido de otra coma, como `1,,PSE` | Responde el medio sin `description` |
 | Solo `;` | Lista vacía: responde `4004` |
 
 Ficha en el diccionario de datos: [Lista de medios de pago](../../arquitectura/datos.md#lista-de-medios-de-pago).
