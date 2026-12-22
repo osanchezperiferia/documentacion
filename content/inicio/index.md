@@ -27,7 +27,7 @@ En los servicios documentados, los datos van sobre todo en tres lugares:
 | Redis | Datos de consulta rápida (caché) y contadores que vencen | El perfil del usuario y el del comercio, que solo lee, y el bloqueo por intentos fallidos |
 | Parameter Store | La configuración que no está en el repositorio, como las URLs de los otros sistemas | La lee al arrancar, bajo una ruta que depende del ambiente. Ver [Configuración](/qr-management/configuracion) |
 
-Además, Security Layer guarda los usuarios del portal en Cognito. QR Management MSC usa buckets de S3 para las tarjetas de exhibición y los comprobantes de reversión. Ver [Datos de Security Layer](/security-layer/arquitectura/datos) y [Datos de QR Management MSC](/qr-management-msc/arquitectura/datos).
+Además, Security Layer guarda los usuarios del portal en Cognito. QR Management MSC usa buckets de S3 para las tarjetas de exhibición y los comprobantes de reversión. Commerce Management los usa para la imagen de cada comercio y la de su QR. Ver [Datos de Security Layer](/security-layer/arquitectura/datos), [Datos de QR Management MSC](/qr-management-msc/arquitectura/datos) y [Datos de Commerce Management](/commerce-management/arquitectura/datos).
 
 ## Microservicios documentados
 

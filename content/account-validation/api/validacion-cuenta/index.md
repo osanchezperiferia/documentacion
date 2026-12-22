@@ -25,4 +25,4 @@ El producto dice para qué se valida la cuenta. Los valores válidos son `QR`, `
 
 El servicio no guarda las cuentas que valida. Guarda los intentos fallidos en DynamoDB y lee el usuario en Redis, los dos por librerías internas. Ver [Datos](../../arquitectura/datos.md).
 
-Fichas en el diccionario de datos: [Tabla de intentos](../../arquitectura/datos.md#tabla-de-intentos), [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario), [Tabla de datos volátiles](../../arquitectura/datos.md#tabla-de-datos-volátiles) y [Certificados](../../arquitectura/datos.md#certificados).
+Fichas en el diccionario de datos: [Tabla de intentos](../../arquitectura/datos.md#tabla-de-intentos), [Caché del usuario](../../arquitectura/datos.md#caché-del-usuario) y [Tabla de datos volátiles](../../arquitectura/datos.md#tabla-de-datos-volátiles). Los certificados están en [Integraciones](../../arquitectura/integraciones.md#certificados).

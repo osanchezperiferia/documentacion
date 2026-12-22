@@ -16,7 +16,7 @@ Security Layer implementa operaciones de usuarios, autenticación y contraseñas
 | Aspecto | Valor | Evidencia |
 |---|---|---|
 | Lenguaje | Java 11 | [build.gradle · 168-170](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/build.gradle#L168-L170) |
-| Framework | Micronaut 3.6.0 | [gradle.properties · 13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/gradle.properties#L13) |
+| Framework | Micronaut 3.6.0 | [gradle.properties · 11](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/gradle.properties#L11) |
 | Construcción | Gradle wrapper y Shadow | [gradle-wrapper.properties · 3](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/gradle/wrapper/gradle-wrapper.properties#L3), [build.gradle · 2-3](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/build.gradle#L2-L3) |
 | Servidor | Netty | [build.gradle · 26-28](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/build.gradle#L26-L28) |
 | Datos y caché | DynamoDB y Redis; ver [Datos](datos.md) | [build.gradle · 53-59](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/build.gradle#L53-L59) |

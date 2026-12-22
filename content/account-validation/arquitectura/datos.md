@@ -1,10 +1,10 @@
 ---
 title: Datos
-summary: Lo que Account Validation lee y escribe en DynamoDB, lo que lee en Redis, lo que baja de S3 y qué parte del servicio usa cada dato.
+summary: Lo que Account Validation lee y escribe en DynamoDB, lo que lee en Redis y qué parte del servicio usa cada dato.
 ---
 # Datos
 
-Esta página reúne la información que Account Validation guarda y consulta. El dato propio más importante es el conteo de intentos fallidos de cada comercio por producto, porque decide si el comercio queda bloqueado. Además lee los datos del usuario que valida, guarda el token de acceso a CSC y baja los certificados de sus clientes HTTP. Sirve para saber de dónde sale cada dato y qué parte del servicio lo usa.
+Esta página reúne la información que Account Validation guarda y consulta. El dato propio más importante es el conteo de intentos fallidos de cada comercio por producto, porque decide si el comercio queda bloqueado. Además lee los datos del usuario que valida y guarda el token de acceso a CSC. Los certificados que baja de S3 están en [Integraciones](integraciones.md#certificados). Sirve para saber de dónde sale cada dato y qué parte del servicio lo usa.
 
 El servicio no guarda las cuentas que valida. Todo el acceso a DynamoDB y a Redis pasa por las librerías internas: el código propio no abre conexiones a ellos. Las claves y los atributos están en el [Diccionario de datos](#diccionario-de-datos).
 
@@ -13,7 +13,6 @@ El servicio no guarda las cuentas que valida. Todo el acceso a DynamoDB y a Redi
 | Tabla de intentos | DynamoDB | Cuántas validaciones fallidas lleva un comercio en un producto y si quedó bloqueado | [Validar cuenta](../api/validacion-cuenta/validar-cuenta.md) y [Validar cuenta con datos del cliente](../api/validacion-publica/validar-cuenta-banco.md), cuando la cuenta no se encuentra o falla DALE | Los tres endpoints | [Tabla de intentos](#tabla-de-intentos) |
 | Caché del usuario | Redis | El perfil del usuario, que la librería busca con el usuario y el comercio del token `idtoken` | Ninguno: el servicio no la escribe | [Validar cuenta](../api/validacion-cuenta/validar-cuenta.md) | [Caché del usuario](#caché-del-usuario) |
 | Tabla de datos volátiles | DynamoDB | El token de acceso a CSC mientras está vigente | Las dos validaciones, por la librería, cuando no hay un token vigente | Las dos validaciones, por la librería, antes de llamar a CSC | [Tabla de datos volátiles](#tabla-de-datos-volátiles) |
-| Certificados | S3 | Los almacenes de llaves con que los clientes de CSC y de DALE se identifican | Ninguno: el servicio no los escribe en S3 | Las dos validaciones, la primera vez que se crea cada cliente HTTP | [Certificados](#certificados) |
 
 `RetryService` usa `DynamoDBMapper` del AWS SDK v1 con la región `us-east-2`, fija en la librería. La tabla de datos volátiles usa el mismo cliente. Comprobado en `RetryService.class`, `AwsConfiguration.class` y `VolatileData.class` de `dale-pasarela-commons-1.1.0-6.jar`. [Application.java · 22](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/Application.java#L22)
 
@@ -103,14 +102,3 @@ Otros servicios pueden guardar más campos; aquí están solo los que usa este s
 | `expiration` | Número | Momento, en segundos desde 1970, en que vence el token | Ahora más el `expiresIn` del token | Las dos validaciones con CSC, por la librería → al guardar el token | La librería → si ya pasó, no devuelve el token y se pide uno nuevo | `VolatileData.class` en el mismo `.jar` |
 
 La librería solo devuelve el dato si `expiration` es mayor que la hora actual en segundos; si no, lo trata como si no existiera. Comprobado en `VolatileData.class`.
-
-### Certificados
-
-| Dato | Valor | Evidencia |
-|---|---|---|
-| Nombre real | El bucket de `aws.s3.bucket`. El certificado de CSC es el archivo de `aws.s3.key` y el de DALE, el de `aws.s3.key-dale` | [SslConfig.java · 24-31](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/SslConfig.java#L24-L31) |
-| Tipo de dato | Almacén de llaves JKS, con la clave de `csc.certificate-password` o de `dale.certificate-password` | [HttpClientCscConfiguration.java · 36-37](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/provider/csc/HttpClientCscConfiguration.java#L36-L37), [HttpClientCscConfiguration.java · 88-95](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/provider/csc/HttpClientCscConfiguration.java#L88-L95), [UtilConstant.java · 17-22](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/domain/constant/UtilConstant.java#L17-L22) |
-| Copia local | `csc.jks` y `dale.jks`, en el directorio de trabajo. Si el archivo existe, no lo vuelve a bajar | [HttpClientCscConfiguration.java · 76-87](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/provider/csc/HttpClientCscConfiguration.java#L76-L87) |
-| Cómo responde si falla | Un error al copiar solo va al log, y el cliente se arma con un archivo que puede no existir | [HttpClientCscConfiguration.java · 85-87](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation/blob/fd5c31dfb9530a7e8b4c9779070327e2259d9e78/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/provider/csc/HttpClientCscConfiguration.java#L85-L87) |
-
-La librería `dale-pasarela-commons` baja además su propio certificado para pedir el token de CSC: bucket del parámetro `/<ruta>/lib/s3/bucket` y archivo de `/<ruta>/lib/csc/s3/key`. Comprobado en `CscTokenService.class` y `AwsConfiguration.class` de `dale-pasarela-commons-1.1.0-6.jar`.
