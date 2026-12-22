@@ -70,11 +70,11 @@ dependencies {
 
 Se usa la versión que indica `build.gradle`; si ese `.jar` no está disponible, la más reciente de esa librería. Hoy difiere una: `dale-pasarela-commons`. `build.gradle` pide 1.1.0-9, que no está. Se usa 1.1.0-6, la más reciente que trae la clase `Util`; la 1.2.0 no la trae.
 
-Con ese cambio, `./gradlew compileJava` con Java 11 falla con un solo error: `AthTokenManager.java:31` llama a `Util.gouTokenResponse(String)`, y ese método no existe. Se buscó en `dale-pasarela-commons` 1.1.0-5, 1.1.0-6 y 1.2.0. [AthTokenManager.java · 28-35](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/infraestructure/adapter/lib/token/AthTokenManager.java#L28-L35)
+Además, `dale-pasarela-application-log` deja de ir por `inpath` y va como `implementation`: AspectJ no la teje, y en local no salen en el log las líneas de las anotaciones de traza.
+
+Con el cambio de `build.gradle`, `./gradlew compileJava` con Java 11 falla con un solo error: `AthTokenManager.java:31` llama a `Util.gouTokenResponse(String)`, y ese método no existe. Se buscó en `dale-pasarela-commons` 1.1.0-5, 1.1.0-6 y 1.2.0. [AthTokenManager.java · 28-35](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/infraestructure/adapter/lib/token/AthTokenManager.java#L28-L35)
 
 > **Importante.** Ningún `.jar` disponible de `dale-pasarela-commons` trae `Util.gouTokenResponse(String)`. Mientras no haya uno con ese método, el proyecto no compila ni arranca en local.
-
-> **Por validar.** Dónde está el `.jar` de `dale-pasarela-commons` 1.1.0-9 que pide `build.gradle`, y si trae `Util.gouTokenResponse(String)`.
 
 > **Advertencia.** Este cambio es solo para correr en local. La carpeta `librerias/` y el cambio de `build.gradle` no se suben al repositorio. `.gitignore` ya ignora los `.jar`, pero `build.gradle` aparece como modificado: no lo incluyas en un commit. [.gitignore · 150](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/.gitignore#L150)
 
@@ -140,7 +140,7 @@ $env:DALE_ENVIRONMENT="<ambiente>"
 
 El servicio escucha en el puerto 8080, el de Micronaut, porque `application.yml` deja comentado el puerto. Si está ocupado, se cambia con `MICRONAUT_SERVER_PORT`. [application.yml · 4-5](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/resources/application.yml#L4-L5)
 
-Para comprobar que respondió, pide `GET /health` al puerto del servicio: responde HTTP 200 cuando el servicio está arriba. El endpoint existe porque el proyecto incluye `micronaut-management` y `application.yml` lo activa. [build.gradle · 56](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/build.gradle#L56), [application.yml · 8-10](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/resources/application.yml#L8-L10)
+Para comprobar que respondió, pide `GET /health` al puerto del servicio: responde HTTP 200 cuando el servicio está arriba. El endpoint existe porque el proyecto incluye `micronaut-management`, que lo activa por defecto. La línea `micronaut.endpoints.health.enabled` de `application.yml` no cambia nada: ver [Inconsistencias](../configuracion/inconsistencias.md). [build.gradle · 56](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/build.gradle#L56)
 
 Las pruebas no necesitan Parameter Store: su `bootstrap.yml` lo apaga. [bootstrap.yml (test) · 4-8](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/test/resources/bootstrap.yml#L4-L8)
 

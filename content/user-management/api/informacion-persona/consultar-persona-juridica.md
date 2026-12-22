@@ -16,11 +16,11 @@ No recibe body.
 
 Las tres cabeceras son obligatorias: si falta alguna, Micronaut responde HTTP 400 sin llegar al controlador. [UserInformationController.java · 32-37](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/infraestructure/entry/points/controller/UserInformationController.java#L32-L37)
 
-| Nombre | Dónde | Qué es | Ejemplo |
-|---|---|---|---|
-| `companyId` | Cabecera | Código del banco. Se envía a GOU como `X-CompanyId` | `0001` |
-| `documentType` | Cabecera | Tipo de documento de la empresa | `NI` |
-| `documentNumber` | Cabecera | Número de documento de la empresa | `900000001` |
+| Nombre | Dónde | Tipo | Obligatorio | Qué es | Ejemplo |
+|---|---|---|---|---|---|
+| `companyId` | Cabecera | Texto | Sí | Código del banco. Se envía a GOU como `X-CompanyId` | `0001` |
+| `documentType` | Cabecera | Texto | Sí | Tipo de documento de la empresa | `NI` |
+| `documentNumber` | Cabecera | Texto | Sí | Número de documento de la empresa | `900000001` |
 
 **Entrada · lo que recibe**
 

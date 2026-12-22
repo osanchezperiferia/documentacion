@@ -16,9 +16,9 @@ No recibe body.
 
 Es obligatoria: si falta, Micronaut responde HTTP 400 sin llegar al controlador. [SignUpController.java · 74-77](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/infraestructure/entry/points/controller/SignUpController.java#L74-L77)
 
-| Nombre | Dónde | Qué es | Ejemplo |
-|---|---|---|---|
-| `commerceId` | Cabecera | Id del comercio | `COM-1` |
+| Nombre | Dónde | Tipo | Obligatorio | Qué es | Ejemplo |
+|---|---|---|---|---|---|
+| `commerceId` | Cabecera | Texto | Sí | Id del comercio | `COM-1` |
 
 **Entrada · lo que recibe**
 
@@ -127,7 +127,6 @@ flowchart TD
 ### Recorrido de la tabla
 
 No usa un índice: hace un `scan`. DynamoDB lee la tabla completa y descarta después las filas de otros comercios. El tiempo y el costo crecen con el total de usuarios del portal, no con los del comercio. [QueryProfileDynamoRepository.java · 189-195](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/infraestructure/adapter/repository/QueryProfileDynamoRepository.java#L189-L195)
-
 
 ## Elementos
 

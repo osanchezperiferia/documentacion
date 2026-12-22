@@ -16,10 +16,10 @@ No recibe body.
 
 Las dos son obligatorias: si falta alguna, Micronaut responde HTTP 400 sin llegar al controlador. [AliasController.java · 22-25](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/infraestructure/entry/points/controller/AliasController.java#L22-L25)
 
-| Nombre | Dónde | Qué es | Ejemplo |
-|---|---|---|---|
-| `alias` | Cabecera | Alias del usuario o, si `incomeType` no es `USER`, su número de documento | `aperez0000` |
-| `incomeType` | Cabecera | `USER`, en mayúsculas o minúsculas, para buscar por alias. Cualquier otro valor se toma como tipo de documento | `USER` |
+| Nombre | Dónde | Tipo | Obligatorio | Qué es | Ejemplo |
+|---|---|---|---|---|---|
+| `alias` | Cabecera | Texto | Sí | Alias del usuario o, si `incomeType` no es `USER`, su número de documento | `aperez0000` |
+| `incomeType` | Cabecera | Texto | Sí | `USER`, en mayúsculas o minúsculas, para buscar por alias. Cualquier otro valor se toma como tipo de documento | `USER` |
 
 [ValidateFirstLoginHandler.java · 20-33](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/application/handler/ValidateFirstLoginHandler.java#L20-L33)
 

@@ -123,7 +123,7 @@ flowchart TD
 
 El registro guarda el estado `ACTIVE`; aquí se acepta cualquier texto. [ProfileBodyFactory.java · 26](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/application/factory/ProfileBodyFactory.java#L26), [UpdateProfileDynamoRepository.java · 86](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/infraestructure/adapter/repository/UpdateProfileDynamoRepository.java#L86)
 
-> **Por validar.** Qué valores de `status` son válidos. El código solo escribe `ACTIVE` y no compara el estado en ninguna operación.
+Ninguna operación compara el estado: cambiarlo no impide, por ejemplo, consultar al usuario ni completar su primer ingreso.
 
 ## Elementos
 

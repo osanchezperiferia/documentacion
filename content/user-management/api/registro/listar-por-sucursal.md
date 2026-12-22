@@ -14,12 +14,12 @@ No recibe body.
 
 ### Cabeceras
 
-Las dos son obligatorias: si falta, Micronaut responde HTTP 400 sin llegar al controlador. [SignUpController.java · 68-71](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/infraestructure/entry/points/controller/SignUpController.java#L68-L71)
+Las dos son obligatorias: si falta alguna, Micronaut responde HTTP 400 sin llegar al controlador. [SignUpController.java · 68-71](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/infraestructure/entry/points/controller/SignUpController.java#L68-L71)
 
-| Nombre | Dónde | Qué es | Ejemplo |
-|---|---|---|---|
-| `commerceId` | Cabecera | Id del comercio | `COM-1` |
-| `branchId` | Cabecera | Alcance que se busca, con su prefijo: `BRANCH#<sucursal>` o `CITY#<municipio>` | `BRANCH#B1` |
+| Nombre | Dónde | Tipo | Obligatorio | Qué es | Ejemplo |
+|---|---|---|---|---|---|
+| `commerceId` | Cabecera | Texto | Sí | Id del comercio | `COM-1` |
+| `branchId` | Cabecera | Texto | Sí | Alcance que se busca, con su prefijo: `BRANCH#<sucursal>` o `CITY#<municipio>` | `BRANCH#B1` |
 
 **Entrada · lo que recibe**
 
@@ -130,10 +130,9 @@ flowchart TD
 
 El perfil guarda la clave del índice con el alcance completo, por ejemplo `COM-1#BRANCH#B1`. El endpoint no agrega el prefijo: con `branchId` en `B1` busca `COM-1#B1` y no encuentra a nadie. [UserProfileDynamoRepository.java · 37](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/infraestructure/adapter/repository/UserProfileDynamoRepository.java#L37), [ProfileBodyFactory.java · 51](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/application/factory/ProfileBodyFactory.java#L51), [QueryIndexHandler.java · 20](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/application/handler/QueryIndexHandler.java#L20)
 
-> **Por validar.** Si se espera que `branchId` llegue con el prefijo `BRANCH#`, o si al endpoint le falta agregarlo.
+Ver [Inconsistencias](../../configuracion/inconsistencias.md#registro-y-datos).
 
 Con el texto `null` en `branchId`, la búsqueda devuelve a los administradores y a los `SUPERUSER`, que no tienen alcance. [UserProfileDynamoRepository.java · 37](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/infraestructure/adapter/repository/UserProfileDynamoRepository.java#L37)
-
 
 ## Elementos
 

@@ -14,7 +14,7 @@ La API de User Management es REST y trabaja con JSON. Esta página reúne sus gr
 | Primer ingreso | Saber si a un usuario le falta completar su primer ingreso y marcarlo como completado | 2 | [Primer ingreso](primer-ingreso/index.md) |
 | Información de persona | Buscar los datos de una persona natural en ATH o de una jurídica en GOU | 2 | [Información de persona](informacion-persona/index.md) |
 
-Con estos tres grupos quedan documentadas las 12 rutas de los controladores. Micronaut publica además `GET /health`, que el repositorio activa en su configuración. [application.yml · 8-10](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/resources/application.yml#L8-L10)
+Con estos tres grupos quedan documentadas las 12 rutas de los controladores. Micronaut publica además `GET /health`, que `micronaut-management` activa por defecto. [build.gradle · 56](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/build.gradle#L56)
 
 ## Cómo responde la API
 

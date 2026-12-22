@@ -16,12 +16,12 @@ No recibe body.
 
 Las cuatro cabeceras son obligatorias: si falta alguna, Micronaut responde HTTP 400 sin llegar al controlador. [UserInformationController.java · 21-29](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/infraestructure/entry/points/controller/UserInformationController.java#L21-L29)
 
-| Nombre | Dónde | Qué es | Ejemplo |
-|---|---|---|---|
-| `companyId` | Cabecera | Código del banco. Se envía a ATH como `X-CompanyId` | `0001` |
-| `identificationNumber` | Cabecera | Número de documento | `1000000001` |
-| `identificationType` | Cabecera | Tipo de documento | `CC` |
-| `kPub` | Cabecera | Llave pública con la que se cifran el correo y el teléfono de la respuesta, cifrada a su vez con AES | `<llave cifrada>` |
+| Nombre | Dónde | Tipo | Obligatorio | Qué es | Ejemplo |
+|---|---|---|---|---|---|
+| `companyId` | Cabecera | Texto | Sí | Código del banco. Se envía a ATH como `X-CompanyId` | `0001` |
+| `identificationNumber` | Cabecera | Texto | Sí | Número de documento | `1000000001` |
+| `identificationType` | Cabecera | Texto | Sí | Tipo de documento | `CC` |
+| `kPub` | Cabecera | Texto | Sí | Llave pública con la que se cifran el correo y el teléfono de la respuesta, cifrada a su vez con AES | `<llave cifrada>` |
 
 **Entrada · lo que recibe**
 
@@ -48,9 +48,12 @@ Este endpoint atrapa todos sus errores y responde con su propio formato: un obje
 | 412 | `"500"` | Falló la llamada a ATH. `message`: uno de los de la tabla de [Llamada a ATH](#llamada-a-ath) |
 | 412 | El de ATH | La respuesta de ATH trae un estado. `code` y `message`: su `StatusCode` y su `StatusDesc` |
 | 500 | `"500"` | Falla Redis, el token de ATH o el descifrado de `kPub`, o es un cuarto intento. `message`: el del error, que puede faltar |
+| 500 | `"500"` | ATH envía `MsgRsHdr` sin `Status`, o un estado sin `StatusCode` y sin datos. No cuenta un intento |
 | 400 | — | Falta una de las cuatro cabeceras. JSON de Micronaut |
 
 [ValidateResponseHandler.java · 26-44](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/application/handler/ValidateResponseHandler.java#L26-L44), [NaturalPersonHandler.java · 44-66](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/application/handler/NaturalPersonHandler.java#L44-L66), [ClientExceptionEnum.java · 10-15](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/domain/exception/ClientExceptionEnum.java#L10-L15)
+
+El código lee `MsgRsHdr.Status.StatusCode` sin comprobar que `Status` exista. Si solo falta `StatusCode`, sigue como si hubiera datos: falla si no llegaron. [NaturalPersonHandler.java · 51-52](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/application/handler/NaturalPersonHandler.java#L51-L52), [NaturalPersonHandler.java · 76-78](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/application/handler/NaturalPersonHandler.java#L76-L78)
 
 Si el estado de ATH trae `StatusCode` `00`, la respuesta es HTTP 200 con ese `status` y sin datos, y también cuenta un intento. [ValidateResponseHandler.java · 29-34](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/application/handler/ValidateResponseHandler.java#L29-L34), [NaturalPersonHandler.java · 51-61](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/application/handler/NaturalPersonHandler.java#L51-L61)
 
@@ -162,14 +165,17 @@ flowchart TD
   E -->|No| R500
   E -->|Sí| F{"¿Qué respondió ATH?"}
   F -->|"Error, sin respuesta o JSON inválido"| S500["Estado 500"]
-  F -->|"HTTP 206 con estado"| SATH["Estado de ATH"]
-  F -->|"Otra respuesta correcta"| G{"¿Trae solo un estado?"}
-  G -->|Sí| SATH
+  F -->|"HTTP 206 con estado"| M{"¿Trae Status con StatusCode?"}
+  F -->|"Otra respuesta correcta"| G{"¿Trae solo MsgRsHdr?"}
+  G -->|Sí| M
+  M -->|Sí| SATH["Estado de ATH"]
+  M -->|No| R500
   G -->|No| H{"¿Están todos los datos?"}
   H -->|No| S04["Estado 04"]
-  H -->|Sí| I{"¿Trae además un estado?"}
-  I -->|Sí| SATH
-  I -->|No| J{"¿Se pudo descifrar kPub y cifrar?"}
+  H -->|Sí| I{"¿Trae además MsgRsHdr?"}
+  I -->|"Con StatusCode"| SATH
+  I -->|"Sin Status"| R500
+  I -->|"No, o sin StatusCode"| J{"¿Se pudo descifrar kPub y cifrar?"}
   J -->|No| R500
   J -->|Sí| R200["HTTP 200 con los datos"]
   S500 --> K["Suma un intento"]

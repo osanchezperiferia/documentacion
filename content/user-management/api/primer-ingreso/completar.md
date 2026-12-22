@@ -16,9 +16,9 @@ No recibe body.
 
 Es obligatoria: si falta, Micronaut responde HTTP 400 sin llegar al controlador. [AliasController.java · 28-31](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management/blob/d895b035350a52985beba3b58712c0bf1968b96b/src/main/java/com/avaldigitallabs/commerceportal/ms/user/management/infraestructure/entry/points/controller/AliasController.java#L28-L31)
 
-| Nombre | Dónde | Qué es | Ejemplo |
-|---|---|---|---|
-| `alias` | Cabecera | Alias del usuario, sin cifrar | `aperez0000` |
+| Nombre | Dónde | Tipo | Obligatorio | Qué es | Ejemplo |
+|---|---|---|---|---|---|
+| `alias` | Cabecera | Texto | Sí | Alias del usuario, sin cifrar | `aperez0000` |
 
 **Entrada · lo que recibe**
 
