@@ -27,6 +27,7 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Core Rieles | Sistema externo en el que QR Management valida el comercio | [Validar comercio en Core Rieles](/qr-management/api/inscripcion-qr/validar-comercio-rieles) |
 | CSC | Sistema externo. Account Validation consulta en él las cuentas de un cliente en un banco para saber si la cuenta pedida existe | [Validar cuenta](/account-validation/api/validacion-cuenta/validar-cuenta) |
 | Cuenta seleccionada | Cuenta bancaria que un comercio elige para recibir el dinero de un producto. Account Selection la guarda en estado `Pendiente` y la pasa a `Asociada` | [Cuenta seleccionada](/account-selection/api/cuenta-seleccionada) |
+| Datos volátiles | Datos que se guardan en una tabla de DynamoDB con fecha de vencimiento. Payment Methods deja ahí una copia de la lista de medios de pago | [Datos](/payment-methods/arquitectura/datos#tabla-de-datos-volátiles) |
 | DALE | Sistema externo. Account Validation le pregunta si existe un usuario con el número de la cuenta que se valida | [Validar cuenta](/account-validation/api/validacion-cuenta/validar-cuenta) |
 | Devolución | Reverso de un pago con QR que hace el comercio. Llega como un mensaje en una cola, y cada paso deja una fila con un código de estado | [Devolución del QR](/qr-management/procesos/devolucion-qr) |
 | DynamoDB | Base de datos de AWS. QR Management guarda en ella cuatro tablas: sucursales, inscripciones, devoluciones y soporte | [Datos](/qr-management/arquitectura/datos) |

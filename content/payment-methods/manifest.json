@@ -1,0 +1,51 @@
+{
+  "id": "payment-methods",
+  "name": "Payment Methods",
+  "description": "Devuelve los medios de pago disponibles, que lee de Parameter Store, y guarda una copia en DynamoDB.",
+  "group": "Microservicios",
+  "order": 14,
+  "repo": "https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-payment-methods",
+  "version": "1.2.4-0",
+  "icon": "code",
+  "badge": "PY",
+  "tags": ["Java", "Micronaut", "DynamoDB"],
+  "branch": "develop",
+  "commit": "8cea59a48e0d4cd4387610b3ee522da938986c8a",
+  "updated": "2026-12-22",
+  "status": "En revisión",
+  "pages": {
+    "": { "order": 1 },
+    "primeros-pasos/correr-en-local": { "order": 2 },
+    "arquitectura": { "order": 3 },
+    "arquitectura/contexto": { "order": 4 },
+    "arquitectura/contenedores": { "order": 5 },
+    "arquitectura/componentes": { "order": 6 },
+    "arquitectura/desviaciones": { "order": 7 },
+    "arquitectura/datos": { "order": 8 },
+    "arquitectura/integraciones": { "order": 9 },
+    "api": { "order": 10, "postman": true },
+    "api/medios-de-pago": { "order": 11 },
+    "api/medios-de-pago/listar": { "order": 12 },
+    "configuracion": { "order": 13 },
+    "configuracion/archivos-y-variables": { "order": 14 },
+    "configuracion/propiedades": { "order": 15 },
+    "configuracion/inconsistencias": { "order": 16 }
+  },
+  "sections": {
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "api": {
+      "title": "API"
+    },
+    "api/medios-de-pago": {
+      "title": "Medios de pago"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
+  }
+}

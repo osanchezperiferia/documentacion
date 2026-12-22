@@ -1,0 +1,62 @@
+{
+  "info": {
+    "name": "Payment Methods",
+    "description": "Endpoints HTTP de Payment Methods, generados desde su controlador. Commit 8cea59a4 (rama develop), el del manifest del visor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Medios de pago",
+      "item": [
+        {
+          "name": "Listar medios de pago",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Token del usuario cifrado con AES. Obligatorio"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/payment/methods",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payment",
+                "methods"
+              ]
+            },
+            "description": "Devuelve los medios de pago disponibles, con su identificador y su nombre.\n\nPágina en el visor: /payment-methods/api/medios-de-pago/listar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management), activo por defecto.\n\nPágina en el visor: /payment-methods/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}
