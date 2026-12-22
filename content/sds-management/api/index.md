@@ -14,7 +14,7 @@ La API de SDS Management es REST y trabaja con JSON. Esta página reúne sus gru
 | Contraseña | Cambiar en SDS la contraseña de un usuario | 1 | [Contraseña](contrasena/index.md) |
 | Registro | Registrar un usuario en SDS o, si ya existe, asignarle la contraseña | 1 | [Registro](registro/index.md) |
 
-Con estos tres grupos quedan documentadas las 3 rutas de los controladores. Micronaut publica además `GET /health`, que el repositorio activa en su configuración. [application.yml · 7-9](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/resources/application.yml#L7-L9)
+Con estos tres grupos quedan documentadas las 3 rutas de los controladores. Micronaut publica además `GET /health`, que `micronaut-management` activa por defecto. [build.gradle · 52](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/build.gradle#L52)
 
 Lo que hace el servicio al leer colas de SQS no pasa por la API: está en [Procesos asíncronos](../procesos/index.md).
 

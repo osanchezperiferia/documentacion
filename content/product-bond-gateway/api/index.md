@@ -12,7 +12,7 @@ La API de Product Bond Gateway es REST y trabaja con JSON. Esta página reúne s
 |---|---|---|---|
 | Vinculación al modelo Gateway | Recibir y guardar la solicitud de un comercio para vincularse a un producto del modelo Gateway | 1 | [Vinculación al modelo Gateway](vinculacion/index.md) |
 
-Con este grupo queda documentada la única ruta del controlador. Micronaut publica además `GET /health`, que el repositorio activa en su configuración, y las rutas de la documentación OpenAPI: `/swagger/**`, `/rapidoc/**` y `/swagger-ui/**`. [application.yml · 4-20](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-bond-gateway/blob/1c3b95feae3138fe5694f430bc6f45ee06424245/src/main/resources/application.yml#L4-L20)
+Con este grupo queda documentada la única ruta del controlador. Micronaut publica además `GET /health`, que `micronaut-management` activa por defecto, y las rutas de la documentación OpenAPI: `/swagger/**`, `/rapidoc/**` y `/swagger-ui/**`. [application.yml · 4-20](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-bond-gateway/blob/1c3b95feae3138fe5694f430bc6f45ee06424245/src/main/resources/application.yml#L4-L20), [build.gradle · 50](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-bond-gateway/blob/1c3b95feae3138fe5694f430bc6f45ee06424245/build.gradle#L50)
 
 El servicio no lee colas: todo su trabajo entra por la API.
 

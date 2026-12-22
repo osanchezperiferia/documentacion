@@ -15,7 +15,7 @@ La API de Key Management es REST y trabaja con JSON. Esta página reúne sus gru
 | Términos | Guardar y consultar si una persona aceptó los términos de la llave | 2 | [Términos](terminos/index.md) |
 | Trazabilidad | Guardar un registro de quién hizo una operación | 1 | [Trazabilidad](trazabilidad/index.md) |
 
-Con estos cuatro grupos quedan documentadas las 13 rutas de los controladores. Micronaut publica además `GET /health`, que el repositorio activa en su configuración. [application.yml · 8-10](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/src/main/resources/application.yml#L8-L10)
+Con estos cuatro grupos quedan documentadas las 13 rutas de los controladores. Micronaut publica además `GET /health`, que `micronaut-management` activa por defecto. [build.gradle · 52](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-key-management/blob/9d6dbba8e0ce72dc946ce180bb4722851e5aeef0/build.gradle#L52)
 
 ## Cómo responde la API
 

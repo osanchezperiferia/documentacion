@@ -25,7 +25,7 @@ La API de Security Layer es REST y trabaja con JSON. Sirve para iniciar y cerrar
 | Habilitar usuario | Habilitar la cuenta de un usuario | 1 | [Habilitar usuario](habilitar/index.md) |
 | Descifrar | Descifrar un texto cifrado con AES | 1 | [Descifrar](descifrar/index.md) |
 
-Con estos grupos quedan documentadas las 25 rutas de los 14 controladores. Micronaut publica además `GET /health`, que el repositorio activa en su configuración. [application.yml · 9-11](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/resources/application.yml#L9-L11)
+Con estos grupos quedan documentadas las 25 rutas de los 14 controladores. Micronaut publica además `GET /health`, que `micronaut-management` activa por defecto. [build.gradle · 48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/build.gradle#L48)
 
 Lo que hace el servicio al leer colas de SQS no pasa por la API: está en [Procesos asíncronos](../procesos/index.md).
 

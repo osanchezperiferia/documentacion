@@ -12,7 +12,7 @@ La API de Product Transactions es REST y responde en JSON. Tiene un solo endpoin
 |---|---|---|---|
 | Transacciones | Consultar las transacciones de un producto del comercio en un rango de fechas, por páginas | 1 | [Transacciones](transacciones/index.md) |
 
-Con este grupo queda documentada la única ruta del controlador. Micronaut publica además `GET /health`, que el repositorio activa en su configuración. [application.yml · 18-20](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/src/main/resources/application.yml#L18-L20)
+Con este grupo queda documentada la única ruta del controlador. Micronaut publica además `GET /health`, que `micronaut-management` activa por defecto. [build.gradle · 58](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions/blob/c5d10e91a477bec496a7145e14ae2da649ce6be0/build.gradle#L58)
 
 ## Cómo responde la API
 

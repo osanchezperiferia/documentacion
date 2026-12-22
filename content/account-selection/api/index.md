@@ -12,7 +12,7 @@ La API de Account Selection es REST y responde en JSON. Tiene cinco endpoints en
 |---|---|---|---|
 | Cuenta seleccionada | Guardar la cuenta de un producto como `Pendiente`, pasarla a `Asociada`, consultarla como token y entregar la cuenta del QR de un comercio | 5 | [Cuenta seleccionada](cuenta-seleccionada/index.md) |
 
-El grupo corresponde al único controlador, con la ruta base `/account`. Con él quedan documentadas todas las rutas del código. Micronaut publica además `GET /health`, que el repositorio activa en su configuración. [AccountController.java · 46](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/application/controller/AccountController.java#L46), [application.yml · 18-20](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/resources/application.yml#L18-L20)
+El grupo corresponde al único controlador, con la ruta base `/account`. Con él quedan documentadas todas las rutas del código. Micronaut publica además `GET /health`, que `micronaut-management` activa por defecto. [AccountController.java · 46](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/application/controller/AccountController.java#L46), [build.gradle · 52](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/build.gradle#L52)
 
 El servicio no tiene procesos asíncronos: no escucha colas.
 

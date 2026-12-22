@@ -16,7 +16,7 @@ La API de QR Management es REST y trabaja con JSON. Esta página reúne sus grup
 | Errores de QR | Guardar un error de QR que reporta quien llama y enviar el correo que lo avisa | 2 | [Errores de QR](errores-qr/index.md) |
 | Usuario Aval | Consultar los datos de una persona en ATH por su banco y su documento | 1 | [Usuario Aval](usuario-aval/index.md) |
 
-Con estos cinco grupos quedan documentadas las 17 rutas de los controladores. Micronaut publica además `GET /health`, que el repositorio activa en su configuración. [application.yml · 7-9](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/application.yml#L7-L9)
+Con estos cinco grupos quedan documentadas las 17 rutas de los controladores. Micronaut publica además `GET /health`, que `micronaut-management` activa por defecto. [build.gradle · 47](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/build.gradle#L47)
 
 Lo que hace el servicio al leer colas de SQS no pasa por la API: está en [Procesos asíncronos](../procesos/index.md).
 

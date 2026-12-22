@@ -12,7 +12,7 @@ La API de Product Management es REST y trabaja con JSON. Tiene tres endpoints, t
 |---|---|---|---|
 | Productos | Registrar un producto del comercio, listar sus productos y actualizar uno | 3 | [Productos](productos/index.md) |
 
-Con este grupo quedan documentadas las 3 rutas del único controlador. Micronaut publica además `GET /health`, que el repositorio activa en su configuración. [application.yml · 18-20](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/2d96632f5eb44f97e1f29545a11b3e41d31f6033/src/main/resources/application.yml#L18-L20)
+Con este grupo quedan documentadas las 3 rutas del único controlador. Micronaut publica además `GET /health`, que `micronaut-management` activa por defecto. [build.gradle · 53](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/2d96632f5eb44f97e1f29545a11b3e41d31f6033/build.gradle#L53)
 
 Lo que hace el servicio al leer su cola de SQS no pasa por la API: está en [Procesos asíncronos](../procesos/index.md).
 
