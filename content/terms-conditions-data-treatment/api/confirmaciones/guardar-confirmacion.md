@@ -79,9 +79,12 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 200 | `5005` | Falló DynamoDB al leer la versión vigente o al guardar |
 | 200 | `5005` | La fila de la versión vigente no tiene número de versión |
 | 200 | `5005` | El documento del usuario en la caché no combina letras y números, como `CC1000000001` |
+| 200 | `5005` | El perfil del usuario en la caché no tiene `commerceId`: falla al guardar, porque es la clave de la fila |
+| 200 | `5005` | `jwt-hash` no es Base64 válido o tiene menos de 64 bytes al decodificarla: no se puede firmar la huella |
+| 200 | `5005` | La segunda parte del `idtoken` trae `-` o `_`: el filtro de sesión la lee, pero la librería de Redis no. Ver [Inconsistencias](../../configuracion/inconsistencias.md#respuestas-y-eventos) |
 | 400 | — | La petición llegó sin body, con un JSON mal formado o con un tipo de dato que no corresponde |
 | 500 | — | `data` falta o llega nulo, o la lista trae un elemento nulo |
-| 500 | — | El usuario no está en la caché, no tiene documento, o no hay conexión con Redis |
+| 500 | — | El usuario no está en la caché, no tiene documento o no es un JSON válido, o no hay conexión con Redis |
 | 500 | — | Llegó un `idtoken` que el [filtro de sesión](../index.md#filtro-de-sesión) no puede leer |
 
 > **Importante.** Un error no siempre quiere decir que no se guardó nada. El servicio valida y guarda las versiones una por una: si falla la segunda, la primera ya quedó guardada y no se deshace. [TermsConfirmationService.java · 98-103](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-terms-conditions-data-treatment/blob/3f703eda250e5822d254c1cfa8b530741f16f4ea/src/main/java/com/avaldigitallabs/ms/domain/service/TermsConfirmationService.java#L98-L103)
@@ -194,7 +197,7 @@ flowchart TD
   N -->|Sí| L{"¿La lista tiene versiones con id y version, y las cabeceras son válidas?"}
   L -->|No| E4100["stateCode 4100"]
   L -->|Sí| T{"¿Qué pasa con idtoken?"}
-  T -->|"No llegó"| E5005T["stateCode 5005"]
+  T -->|"No llegó, o la librería de Redis no puede decodificarlo"| E5005T["stateCode 5005"]
   T -->|"No tiene forma de token"| E4109["stateCode 4109"]
   T -->|"Se lee bien"| U{"¿La caché devuelve el usuario con su documento?"}
   U -->|No| E500U["HTTP 500"]
@@ -207,8 +210,8 @@ flowchart TD
   W -->|"Existe"| X{"¿La versión enviada es igual a la vigente?"}
   X -->|No| E4107V["stateCode 4107"]
   X -->|Sí| G["Firma la huella y guarda la fila"]
-  G --> H{"¿Se guardó?"}
-  H -->|No| E5005G["stateCode 5005"]
+  G --> H{"¿Se firmó y se guardó?"}
+  H -->|"No: jwt-hash no sirve, falta commerceId o falló DynamoDB"| E5005G["stateCode 5005"]
   H -->|Sí| M{"¿Quedan versiones en la lista?"}
   M -->|Sí| V
   M -->|No| OK["stateCode 2000"]
@@ -220,11 +223,11 @@ Todo error que ocurre después de la primera vuelta deja guardadas las versiones
 
 El servicio decide el `stateCode` buscando un texto dentro del mensaje del error. Si el error no trae mensaje, esa búsqueda falla con otro error que nadie atrapa, y Micronaut responde HTTP 500. [TermsConfirmationService.java · 114-115](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-terms-conditions-data-treatment/blob/3f703eda250e5822d254c1cfa8b530741f16f4ea/src/main/java/com/avaldigitallabs/ms/domain/service/TermsConfirmationService.java#L114-L115)
 
-Ocurre en tres casos: el usuario no está en la caché, su perfil no tiene documento, o Redis no responde. En ninguno queda un evento de analítica. El de Redis se debe a que la excepción `DataException` de la librería guarda su texto en otro campo. Comprobado en `UserCacheJedis.class` y `DataException.class` de `dale-portal-lib-redis-utilities-3.6.0-0.12.jar`.
+Ocurre en cuatro casos: el usuario no está en la caché, su perfil no es un JSON válido, su perfil no tiene documento, o Redis no responde. Con un JSON inválido, la librería devuelve el perfil nulo, igual que si no existiera. En ninguno queda un evento de analítica. El de Redis se debe a que la excepción `DataException` de la librería guarda su texto en otro campo. Comprobado en `UserCacheJedis.class` y `DataException.class` de `dale-portal-lib-redis-utilities-3.6.0-0.12.jar`.
 
 ### Huella de la confirmación
 
-La huella es un token JWT firmado con HS512 que se guarda junto a la confirmación. Deja constancia de quién aceptó, cuándo y desde dónde. La clave es la propiedad `jwt-hash`, que debe estar en Base64. El token no vence. [TermsConfirmationService.java · 148-151](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-terms-conditions-data-treatment/blob/3f703eda250e5822d254c1cfa8b530741f16f4ea/src/main/java/com/avaldigitallabs/ms/domain/service/TermsConfirmationService.java#L148-L151), `JwtManger.class` en `dale-pasarela-commons`
+La huella es un token JWT firmado con HS512 que se guarda junto a la confirmación. Deja constancia de quién aceptó, cuándo y desde dónde. La clave es la propiedad `jwt-hash`, que debe estar en Base64 y tener al menos 64 bytes al decodificarla. El token no vence. [TermsConfirmationService.java · 148-151](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-terms-conditions-data-treatment/blob/3f703eda250e5822d254c1cfa8b530741f16f4ea/src/main/java/com/avaldigitallabs/ms/domain/service/TermsConfirmationService.java#L148-L151), `JwtManger.class` en `dale-pasarela-commons`
 
 Dentro del token, los datos van en `body`:
 
@@ -257,11 +260,11 @@ Junto a `body`, la librería agrega `iat`, la fecha de la firma, y `jti`, un UUI
     "userName": null,
     "documentNumber": "1000000001",
     "documentType": "CC",
-    "date": "1767225600000",
+    "date": "1767243600000",
     "sessionId": "<sesión>",
     "userAgent": "Mozilla/5.0"
   },
-  "iat": 1767225600,
+  "iat": 1767243600,
   "jti": "e4eaaaf2-0000-4000-8000-000000000001"
 }
 ```
@@ -337,7 +340,7 @@ En `details`, los eventos de éxito llevan `statusCode`, `commerceId`, `agree`, 
     },
     {
       "key": "dateConfirmation",
-      "value": 1767225600000
+      "value": 1767243600000
     },
     {
       "key": "TermsConditionsDataTreatmentList",

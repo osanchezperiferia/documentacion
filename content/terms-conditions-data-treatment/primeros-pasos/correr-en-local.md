@@ -79,6 +79,7 @@ Lo que el servicio necesita al arrancar en un equipo de desarrollo. Cómo se car
 - **Credenciales de AWS propias y vigentes**, con permiso para leer y descifrar los parámetros, usar las dos tablas y escribir en la cola. No uses credenciales que encuentres escritas en el repositorio.
 - **Región de AWS** para Parameter Store: define `AWS_REGION` o tenla en el perfil de AWS (`~/.aws/config`). Los clientes de DynamoDB y de SQS no la necesitan: toman la suya de `application.yml`. [application.yml · 40-46](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-terms-conditions-data-treatment/blob/3f703eda250e5822d254c1cfa8b530741f16f4ea/src/main/resources/application.yml#L40-L46)
 - **Redis no hace falta para arrancar.** Sí lo necesita guardar una confirmación, con las propiedades `aws.redis.primary-endpoint` y `aws.redis.port`, que llegan de Parameter Store.
+- **Propiedades de cifrado**, también de Parameter Store: `cipher.aes.secret-key`, `cipher.aes.transformation`, `cipher.rsa.private-key` y `cipher.rsa.transformation`. Las dos de RSA son obligatorias aunque el servicio no descifre con RSA. Ver [Seguridad y cifrado](../configuracion/propiedades.md#seguridad-y-cifrado).
 
 > **Por validar.** Qué perfil o rol de AWS usa un desarrollador para leer Parameter Store y usar las tablas y la cola desde su equipo: el repositorio no lo dice.
 

@@ -76,6 +76,6 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Tipo de persona | Si el comercio es de una persona natural (`PN`) o jurídica (`PJ`). Commerce Management lo usa para elegir la lista de bancos | [Listar bancos](/commerce-management/api/comercio/listar-bancos) |
 | Token | Texto que un servicio entrega para autorizar llamadas durante un tiempo. SDS Management pide uno, lo guarda mientras no vence y lo envía en cada llamada a SDS | [Integraciones](/sds-management/arquitectura/integraciones) |
 | Transacción | Pago que recibió un comercio por uno de sus productos. Product Transactions las consulta en ATH | [Transacciones](/product-transactions/api/transacciones) |
-| Tratamiento de datos | Texto legal sobre el uso de los datos personales, que el comercio acepta por aparte. Terms Conditions Data Treatment entrega su versión vigente | [Qué es el servicio](/terms-conditions-data-treatment) |
+| Tratamiento de datos | Texto legal sobre el uso de los datos personales, que el comercio acepta además de los términos y condiciones. Terms Conditions Data Treatment entrega su versión vigente | [Qué es el servicio](/terms-conditions-data-treatment) |
 | URL firmada | Dirección temporal de S3 que deja cargar o descargar un archivo sin credenciales de AWS, hasta que vence | [Tarjeta de exhibición](/qr-management-msc/api/tarjeta-exhibicion) |
 | Usuario Aval | Persona que se busca por su banco y su documento en un servicio de ATH | [Usuario Aval](/qr-management/api/usuario-aval) |
