@@ -33,6 +33,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 200 | `4004` | El comercio no tiene productos. Sin `data` |
 | 200 | `4100` | La cabecera `Application` falta o no es una de las permitidas |
 | 200 | `4109` | No se pudo leer el usuario del `idtoken` en Redis: falta el token, no se pudo leer o el usuario no está |
+| 200 | `4109` | La segunda parte del `idtoken` trae `-` o `_`: el filtro de sesión la lee, pero la librería de Redis no. Ver [Inconsistencias](../../configuracion/inconsistencias.md) |
 | 200 | `5005` | Falló la consulta a DynamoDB o cualquier otro paso |
 
 [ProductManagementService.java · 310-329](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/2d96632f5eb44f97e1f29545a11b3e41d31f6033/src/main/java/com/avaldigitallabs/ms/domain/service/ProductManagementService.java#L310-L329)

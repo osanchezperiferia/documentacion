@@ -68,6 +68,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | 200 | `4101` | Se agotó el tiempo de lectura de DALE. Suma un intento |
 | 200 | `5005`, o `4100`, `4103` o `4104` | DALE falla con otra excepción, como un error del token, de conexión o de lectura del JSON. El código depende del texto del error. Suma un intento |
 | 200 | `4106` | No se pudo leer el usuario en Redis: `idtoken` no se descifra, la llave no existe o no hay conexión |
+| 200 | `4106` | La segunda parte del `idtoken` trae `-` o `_`: el filtro de sesión la lee, pero la librería de Redis no. Ver [Inconsistencias](../../configuracion/inconsistencias.md) |
 | 200 | `4120` | El comercio está bloqueado para el producto. No llama a CSC ni a DALE |
 | 200 | `4121` | `x-load-type` es `CM` y falló la firma del token |
 | 200 | `5005` | Falló algo con CSC: el token de acceso, un `x-request-id` que no es UUID, un error HTTP, un tiempo agotado o una respuesta vacía o ilegible. No suma intento |

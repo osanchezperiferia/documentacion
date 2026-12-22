@@ -80,6 +80,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 200 | `4100` | La cabecera `Application` falta o no es una de las permitidas. Se revisa antes que el body |
 | 200 | `4100` | Un campo falta o no es válido, con las reglas de [Registrar producto](registrar.md#salida), o falta `siteId` en `Gateway` |
 | 200 | `4109` | No se pudo leer el usuario del `idtoken` en Redis: falta el token, no se pudo leer o el usuario no está |
+| 200 | `4109` | La segunda parte del `idtoken` trae `-` o `_`: el filtro de sesión la lee, pero la librería de Redis no. Ver [Inconsistencias](../../configuracion/inconsistencias.md) |
 | 200 | `4105` | En `QR` y `Agregador`: no existe la fila del producto con ese sitio en el comercio |
 | 200 | `4105` | En `Gateway`: no existe la fila del producto sin sitio, falló su lectura o su borrado, o ya existía la fila con el sitio nuevo |
 | 200 | `5005` | Falló la escritura por otro motivo, como un error de conexión con DynamoDB |

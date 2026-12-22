@@ -78,6 +78,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 200 | `4100` | En otro producto: `model` o `paymentMethods` faltan, o alguno no es válido |
 | 200 | `4100` | En `Agregador`: falta `siteId`. En `Gateway`: llegó `siteId` |
 | 200 | `4109` | No se pudo leer el usuario del `idtoken` en Redis: falta el token, no se pudo leer o el usuario no está |
+| 200 | `4109` | La segunda parte del `idtoken` trae `-` o `_`: el filtro de sesión la lee, pero la librería de Redis no. Ver [Inconsistencias](../../configuracion/inconsistencias.md) |
 | 200 | `4105` | Ya existe un producto con el mismo comercio, sitio y producto. No se cambia |
 | 200 | `5005` | Falló el guardado por otro motivo, como un error de conexión con DynamoDB |
 | 400 | — | La petición llegó sin body |

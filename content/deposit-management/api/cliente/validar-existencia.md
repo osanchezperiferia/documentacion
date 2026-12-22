@@ -47,6 +47,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | 200 | `4117` | No se pudo cifrar el número de documento |
 | 500 | Sin `stateCode` | Falta `x-request-id`, la llave del usuario no está en Redis o DALE responde un error HTTP. También un tiempo agotado o un `Result` sin `ExistProduct` |
 | 500 | Sin `stateCode` | En la caché del usuario, `phoneNumber` no existe o tiene menos de tres caracteres, o `ipAddress` no existe |
+| 500 | Sin `stateCode` | La segunda parte del `idtoken` trae `-` o `_`: el filtro de sesión la lee, pero la librería de Redis no. El servicio no atrapa ese error, así que no responde `4109`. Ver [Inconsistencias](../../configuracion/inconsistencias.md) |
 
 [IfRegisteredService.java · 50-114](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-deposit-management/blob/5fdbccbd5a5aa57068925f7f3a28b92cb2864af2/src/main/java/com/avaldigitallabs/ms/domain/service/IfRegisteredService.java#L50-L114), [Util.java · 34-42](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-deposit-management/blob/5fdbccbd5a5aa57068925f7f3a28b92cb2864af2/src/main/java/com/avaldigitallabs/ms/domain/util/Util.java#L34-L42), [IfRegisteredHandler.java · 35-44](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-deposit-management/blob/5fdbccbd5a5aa57068925f7f3a28b92cb2864af2/src/main/java/com/avaldigitallabs/ms/application/handler/IfRegisteredHandler.java#L35-L44)
 
@@ -117,7 +118,7 @@ flowchart TD
   C -->|No| R500F["HTTP 500 del filtro"]
   C -->|Sí| D{"¿Lee el usuario en Redis?"}
   D -->|Falla la librería| E4109["4109"]
-  D -->|No existe la llave| R500["HTTP 500"]
+  D -->|No existe la llave, o la librería no puede decodificar idtoken| R500["HTTP 500"]
   D -->|Sí| E{"¿Cifra el documento?"}
   E -->|No| E4117["4117"]
   E -->|Sí| P{"¿phoneNumber tiene tres caracteres o más?"}

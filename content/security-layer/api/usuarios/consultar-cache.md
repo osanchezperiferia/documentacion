@@ -31,6 +31,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 200 | — | Devuelve la información en JSON, o un cuerpo vacío si no la encuentra |
 | 400 | — | Falta `idtoken`. Responde Micronaut |
 | 500 | `"12"` | La librería no descifra el token. `message`: `DISABLED CACHE` |
+| 500 | — | La segunda parte del `idtoken` trae `-` o `_`, y la librería de Redis no puede decodificarla. Texto plano. Ver [Inconsistencias](../../configuracion/inconsistencias.md) |
 | 500 | — | Otro error de la librería o de Redis. Texto plano |
 
 Si la información no se puede convertir a JSON, también responde un cuerpo vacío. [UserFromCacheHandler.java · 33-41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/UserFromCacheHandler.java#L33-L41), [UserCacheLibrary.java · 36-44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/cache/UserCacheLibrary.java#L36-L44)
@@ -98,7 +99,9 @@ flowchart TD
   B -->|No| R400["HTTP 400 de Micronaut"]
   B -->|Sí| C{"¿La librería descifra el token?"}
   C -->|No| R12["HTTP 500, 12"]
-  C -->|Sí| D{"¿Hay información?"}
+  C -->|Sí| T{"¿La librería decodifica su segunda parte?"}
+  T -->|No| R500T["HTTP 500, texto plano"]
+  T -->|Sí| D{"¿Hay información?"}
   D -->|No| R200V["HTTP 200 vacío"]
   D -->|Sí| E{"¿Se convierte a JSON?"}
   E -->|No| R200V

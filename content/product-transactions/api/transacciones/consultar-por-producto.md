@@ -65,6 +65,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | 200 | `4100` | ATH no respondió a tiempo, falló la llamada, su respuesta no trae `MsgRsHdr`, trae `MsgRsHdr.status.statusCode` igual a `600`, o le faltan `MsgRsHdr.status` o `PmtInfo`. Envía la analítica con `4100` |
 | 200 | `4100` | Una transacción de ATH no trae un bloque que el servicio lee, como `PayerInfo` o `CurAmt`. Envía dos eventos de analítica: `2000` y `4100` |
 | 200 | `4109` | No se pudo leer la caché del usuario. No envía analítica |
+| 200 | `4109` | La segunda parte del `idtoken` trae `-` o `_`: el filtro de sesión la lee, pero la librería de Redis no. No envía analítica. Ver [Inconsistencias](../../configuracion/inconsistencias.md) |
 | 200 | `4110` | No se pudo leer la caché de comercios ni la tabla. Envía la analítica con `4110` |
 | 200 | `4117` | No se encontró la llave pública del usuario para cifrar el teléfono o el correo. Ya envió la analítica con `2000` |
 

@@ -111,6 +111,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | 200 | `4130` | DALE no completó su paso 7, el fin de la inscripción |
 | 200 | `4131` | No se pudo obtener la ciudad de DALE del municipio del comercio. Ver [Búsqueda de la ciudad](#búsqueda-de-la-ciudad) |
 | 500 | Sin `stateCode` | Falta `data`, la llave del usuario no está en Redis, o DynamoDB falla. También un error HTTP de DALE, un tiempo agotado o un error al pedir el token, salvo en la búsqueda de la ciudad |
+| 500 | Sin `stateCode` | La segunda parte del `idtoken` trae `-` o `_`: el filtro de sesión la lee, pero la librería de Redis no. El servicio no atrapa ese error, así que no responde `4109`. Ver [Inconsistencias](../../configuracion/inconsistencias.md) |
 
 [EnrollmentService.java · 93-197](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-deposit-management/blob/5fdbccbd5a5aa57068925f7f3a28b92cb2864af2/src/main/java/com/avaldigitallabs/ms/domain/service/EnrollmentService.java#L93-L197), [EnrollmentService.java · 504-581](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-deposit-management/blob/5fdbccbd5a5aa57068925f7f3a28b92cb2864af2/src/main/java/com/avaldigitallabs/ms/domain/service/EnrollmentService.java#L504-L581), [RequiredValueExceptionHandler.java · 30-40](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-deposit-management/blob/5fdbccbd5a5aa57068925f7f3a28b92cb2864af2/src/main/java/com/avaldigitallabs/ms/domain/exception/handler/RequiredValueExceptionHandler.java#L30-L40), [AttemptValidationExceptionHandler.java · 29-37](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-deposit-management/blob/5fdbccbd5a5aa57068925f7f3a28b92cb2864af2/src/main/java/com/avaldigitallabs/ms/domain/exception/handler/AttemptValidationExceptionHandler.java#L29-L37), [TermsConditionDataTreatmentAcceptedExceptionHandler.java · 48-77](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-deposit-management/blob/5fdbccbd5a5aa57068925f7f3a28b92cb2864af2/src/main/java/com/avaldigitallabs/ms/domain/exception/handler/TermsConditionDataTreatmentAcceptedExceptionHandler.java#L48-L77)
 
@@ -257,7 +258,7 @@ flowchart TD
   G -->|Sí| H
   F -->|No| H{"¿Lee el usuario en Redis?"}
   H -->|Falla la librería| E4109["4109"]
-  H -->|No existe la llave| R500
+  H -->|No existe la llave, o la librería no puede decodificar idtoken| R500
   H -->|Sí| I{"¿Lee el comercio?"}
   I -->|No| E4110["4110"]
   I -->|Sí| J{"¿Alguna fila de intentos está bloqueada?"}

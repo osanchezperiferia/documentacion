@@ -42,6 +42,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 | 500 | — | `idtoken` no se pudo descifrar o no se lee como JWT. Responde el [filtro de sesión](../index.md#filtro-de-sesión), antes del endpoint |
 | 412 | `"12"` | La librería de caché no pudo descifrar un dato al buscar la sesión. `message`: `DISABLED CACHE` |
 | 500 | — | No hubo conexión con la caché del usuario. Texto plano del manejador general |
+| 500 | — | La segunda parte del `idtoken` trae `-` o `_`: el filtro de sesión la lee, pero la librería de Redis no. Texto plano del manejador general. Ver [Inconsistencias](../../configuracion/inconsistencias.md) |
 | 500 | — | El usuario no está en la caché del usuario. Texto plano del manejador general |
 | 500 | `"12"` | Falló la lectura del comercio en la caché o en la tabla. `message`: `DISABLED CACHE`, `ERROR DATABASE` o `ERROR DATA LIBRARY` |
 | 500 | — | El comercio de la sesión no existe en la tabla de comercios. Texto plano del manejador general |
@@ -112,7 +113,7 @@ flowchart TD
   C -->|No| R500F["HTTP 500 del filtro de sesión"]
   C -->|Sí| D{"¿La librería pudo descifrar y conectar?"}
   D -->|"No descifró"| R412["HTTP 412, statusCode 12"]
-  D -->|"Sin conexión"| R500C["HTTP 500"]
+  D -->|"Sin conexión, o no puede decodificar idtoken"| R500C["HTTP 500"]
   D -->|Sí| E{"¿Está la sesión del usuario?"}
   E -->|No| R500U["HTTP 500"]
   E -->|Sí| F{"¿Se leyó el comercio sin error de caché o tabla?"}

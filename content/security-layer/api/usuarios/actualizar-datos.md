@@ -53,6 +53,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 400 | `"02"` | `numberPhone` tiene algo distinto de dígitos |
 | 400 | `"04"` | `numberPhone` no tiene 10 dígitos |
 | 500 | — | `Authorization` sin segunda parte, el usuario no está en la caché, o falla la cola. Texto plano |
+| 500 | — | La segunda parte del `idtoken` trae `-` o `_`, y la librería de Redis no puede decodificarla. Texto plano. No se cambia nada. Ver [Inconsistencias](../../configuracion/inconsistencias.md) |
 
 Si el usuario no está en la caché, Cognito ya quedó actualizado y la respuesta es 500: el servicio de la caché recibe `null` y falla al leer su clave. [UpdateUserEmailPhoneHandler.java · 121-128](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/UpdateUserEmailPhoneHandler.java#L121-L128), [UserInfoRedisRepository.java · 43-56](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/repository/redis/UserInfoRedisRepository.java#L43-L56)
 
@@ -121,7 +122,9 @@ flowchart TD
   C -->|No| R01["HTTP 400, 01"]
   C -->|Sí| D{"¿Cognito acepta el token?"}
   D -->|No| R06["HTTP 400, 06"]
-  D -->|Sí| E{"¿Llega email?"}
+  D -->|Sí| T{"¿La librería decodifica idtoken?"}
+  T -->|No| R500T["HTTP 500, texto plano"]
+  T -->|Sí| E{"¿Llega email?"}
   E -->|Sí| F{"¿Es válido?"}
   F -->|No| R03["HTTP 400, 03"]
   F -->|Sí| G["Envía el mensaje a la cola"]

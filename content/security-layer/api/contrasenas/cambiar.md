@@ -62,6 +62,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 423 | `"16"` | Pasó el bloqueo doble y debe recuperar la contraseña. `message`: `FORGOT PASSWORD` |
 | 500 | `"12"` | La librería de caché no descifra el `idtoken`. `message`: `DISABLED CACHE` |
 | 500 | — | `Authorization` sin segunda parte, sin sesión en la caché, error del servicio SDS, token de acceso vencido en Cognito u otro error sin manejador. Texto plano |
+| 500 | — | La segunda parte del `idtoken` trae `-` o `_`, y la librería de Redis no puede decodificarla. Texto plano. La contraseña no cambia. Ver [Inconsistencias](../../configuracion/inconsistencias.md) |
 
 Tres casos merecen detalle. El token de acceso vencido sale como `PasswordException`, que no tiene manejador, y responde 500 aunque su estado es `"05"`. El error del servicio SDS sale como `SingUpSdsException`, que tampoco tiene manejador. Si el usuario no está en la caché, el handler falla al leer su IP. [ChangePassAttemptsService.java · 97-101](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/service/password/ChangePassAttemptsService.java#L97-L101), [ChangePassSDSService.java · 27-43](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/service/ChangePassSDSService.java#L27-L43), [ChangePassHandler.java · 205-211](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/ChangePassHandler.java#L205-L211)
 
@@ -160,7 +161,7 @@ flowchart TD
   E -->|No| R10["HTTP 412, 10 o 400, 06"]
   E -->|Sí| F{"¿Hay sesión en la caché?"}
   F -->|"No descifra"| R12["HTTP 500, 12"]
-  F -->|"No hay sesión"| R500A["HTTP 500, texto plano"]
+  F -->|"No hay sesión, o no puede decodificar idtoken"| R500A["HTTP 500, texto plano"]
   F -->|Sí| G{"¿SDS responde sin statusCode?"}
   G -->|No| R500B["HTTP 500, texto plano"]
   G -->|Sí| H{"¿La nueva pasa diccionario, datos personales e igualdad?"}
