@@ -8,7 +8,7 @@ Esta página lista con qué habla Payment Methods hacia fuera. Hoy son solo dos 
 
 El código trae además llamadas a otros sistemas que ninguna consulta usa. Están aparte, para que nadie las tome por activas.
 
-## Servicios de AWS
+## Otros
 
 | Sistema | Para qué | Medio | Configuración (propiedad) | Detalle |
 |---|---|---|---|---|
