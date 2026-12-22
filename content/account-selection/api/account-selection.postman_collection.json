@@ -218,7 +218,7 @@
             "health"
           ]
         },
-        "description": "Responde si el servicio está arriba. Lo publica Micronaut porque application.yml activa el endpoint de salud.\n\nPágina en el visor: /account-selection/primeros-pasos/correr-en-local"
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management), activo por defecto.\n\nPágina en el visor: /account-selection/primeros-pasos/correr-en-local#arrancar-y-comprobar"
       }
     }
   ],

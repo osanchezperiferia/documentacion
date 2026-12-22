@@ -387,26 +387,21 @@
       ]
     },
     {
-      "name": "Salud",
-      "item": [
-        {
-          "name": "Salud",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "health"
-              ]
-            },
-            "description": "Dice si el servicio está arriba. La publica Micronaut.\n\nPágina en el visor: /user-management/api"
-          }
-        }
-      ]
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management), activo por defecto.\n\nPágina en el visor: /user-management/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
     }
   ],
   "variable": [
