@@ -32,7 +32,8 @@ Estos errores los producen Micronaut o los manejadores globales de excepciones, 
 | Petición sin body | 400 | JSON de Micronaut con `Required Body [request] not specified`. La petición no llega al controlador |
 | JSON mal formado | 400 | JSON de Micronaut con un mensaje que empieza por `Invalid JSON` y dice qué encontró y en qué línea y columna |
 | `Content-Type` que no es `application/json` | 415 | JSON de Micronaut con `Content Type [text/plain] not allowed. Allowed types: [application/json]` |
-| `idtoken` que no se descifra, o descifrado con partes separadas por punto y una carga que no es JSON | 500 | JSON del [filtro de sesión](#filtro-de-sesión): `{"code":500,"message":"Internal Server Error"}` o `{"code":500,"message":"Cannot load the token information"}`. La petición no llega al controlador |
+| `idtoken` que no se descifra, o que se descifra pero cuya segunda parte no es Base64 válido | 500 | `{"code":500,"message":"Internal Server Error"}`, del [filtro de sesión](#filtro-de-sesión). La petición no llega al controlador |
+| `idtoken` que se descifra, pero cuya segunda parte es Base64 y no contiene JSON | 500 | `{"code":500,"message":"Cannot load the token information"}`, del [filtro de sesión](#filtro-de-sesión). La petición no llega al controlador |
 | Excepción sin manejador | 500 | JSON de Micronaut con `Internal Server Error` |
 
 Por ejemplo, Solicitar vinculación sin body:
@@ -72,7 +73,7 @@ La cabecera `Application` no autentica: solo se compara con la lista de `validat
 La librería interna de cifrado trae un filtro HTTP que Micronaut aplica a todas las rutas (`/**`), aunque el código del servicio no lo nombra. Si la petición no trae `idtoken`, o llega vacío, la deja pasar sin tocarla. Si lo trae:
 
 1. Lo descifra con AES, con las propiedades `cipher.aes.secret-key` y `cipher.aes.transformation`. Si no puede, responde HTTP 500 con `{"code":500,"message":"Internal Server Error"}`.
-2. Si el texto descifrado tiene al menos dos partes separadas por punto, lee la segunda como JSON, sin verificar la firma. Si no puede, responde HTTP 500 con `{"code":500,"message":"Cannot load the token information"}`.
+2. Si el texto descifrado tiene al menos dos partes separadas por punto, decodifica la segunda de Base64 y la lee como JSON, sin verificar la firma. Si no es Base64 válido, responde HTTP 500 con `{"code":500,"message":"Internal Server Error"}`. Si no contiene JSON, responde HTTP 500 con `{"code":500,"message":"Cannot load the token information"}`.
 3. Copia en la petición, como atributos, `cognito:username`, `custom:commerce` y los que diga `cipher.id-token.session-attributes`, y la deja seguir. [application.yml · 42-48](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-bond-gateway/blob/1c3b95feae3138fe5694f430bc6f45ee06424245/src/main/resources/application.yml#L42-L48)
 
 `application.yml` pide los atributos `email`, `custom:last_name`, `custom:first_name` y `nickname`. El servicio lee `custom:commerce` con `SessionBean.getCommerceId()` para saber el comercio, y `email`, `custom:first_name` y `custom:last_name` para los correos. Ningún código lee `nickname`. [ProductBondService.java · 119-131](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-bond-gateway/blob/1c3b95feae3138fe5694f430bc6f45ee06424245/src/main/java/com/avaldigitallabs/ms/domain/service/ProductBondService.java#L119-L131), [NotificationService.java · 74-78](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-bond-gateway/blob/1c3b95feae3138fe5694f430bc6f45ee06424245/src/main/java/com/avaldigitallabs/ms/domain/service/NotificationService.java#L74-L78)

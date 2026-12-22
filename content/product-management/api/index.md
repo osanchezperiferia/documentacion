@@ -43,7 +43,8 @@ Estos errores los producen Micronaut o el filtro de sesión, antes o fuera del c
 | `POST` o `PUT` sin body | 400 | JSON de Micronaut con `Required Body [request] not specified`. La petición no llega al controlador |
 | JSON mal formado | 400 | JSON de Micronaut con un mensaje que empieza por `Invalid JSON`. La petición no llega al controlador |
 | Body sin el campo `data`, con una cabecera `Application` válida | 500 | JSON de Micronaut con `Internal Server Error`. El modelo del producto falla al leer el `data` nulo. [ProductManagementMapper.java · 20-22](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/2d96632f5eb44f97e1f29545a11b3e41d31f6033/src/main/java/com/avaldigitallabs/ms/application/mapper/ProductManagementMapper.java#L20-L22), [ProductManagement.java · 61](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/2d96632f5eb44f97e1f29545a11b3e41d31f6033/src/main/java/com/avaldigitallabs/ms/domain/model/ProductManagement.java#L61) |
-| `idtoken` que no se descifra, o descifrado con partes separadas por punto y una carga que no es JSON | 500 | JSON del [filtro de sesión](#filtro-de-sesión): `{"code":500,"message":"Internal Server Error"}` o `{"code":500,"message":"Cannot load the token information"}`. La petición no llega al controlador |
+| `idtoken` que no se descifra, o que se descifra pero cuya segunda parte no es Base64 válido | 500 | `{"code":500,"message":"Internal Server Error"}`, del [filtro de sesión](#filtro-de-sesión). La petición no llega al controlador |
+| `idtoken` que se descifra, pero cuya segunda parte es Base64 y no contiene JSON | 500 | `{"code":500,"message":"Cannot load the token information"}`, del [filtro de sesión](#filtro-de-sesión). La petición no llega al controlador |
 
 Por ejemplo, Registrar producto sin body:
 
@@ -87,10 +88,10 @@ Si falta `idtoken`, el filtro de sesión deja pasar la petición y el endpoint r
 La librería interna de cifrado trae un filtro HTTP que Micronaut aplica a todas las rutas (`/**`), aunque el código del servicio no lo nombra. Si la petición no trae `idtoken`, o llega vacío, la deja pasar sin tocarla. Si lo trae:
 
 1. Lo descifra con AES, con las propiedades `cipher.aes.secret-key` y `cipher.aes.transformation`. Si no puede, responde HTTP 500 con `{"code":500,"message":"Internal Server Error"}`.
-2. Si el texto descifrado tiene al menos dos partes separadas por punto, lee la segunda como JSON, sin verificar la firma. Si no puede, responde HTTP 500 con `{"code":500,"message":"Cannot load the token information"}`.
+2. Si el texto descifrado tiene al menos dos partes separadas por punto, decodifica la segunda de Base64 y la lee como JSON, sin verificar la firma. Si no es Base64 válido, responde HTTP 500 con `{"code":500,"message":"Internal Server Error"}`. Si no contiene JSON, responde HTTP 500 con `{"code":500,"message":"Cannot load the token information"}`.
 3. Copia en la petición, como atributos, `cognito:username`, `custom:commerce` y los que diga `cipher.id-token.session-attributes`, y la deja seguir. Ningún código del servicio lee esos atributos.
 
-Las dos respuestas llevan `Content-Type: application/json`, y el error va al log. Comprobado en `SessionFilter.class` de `dale-portal-lib-encryption-utilities-3.6.0-0.28.jar`; no se probó con una llamada.
+Las dos respuestas llevan `Content-Type: application/json`, y el error va al log. Comprobado en `SessionFilter.class` y `JwtUtil.class` de `dale-portal-lib-encryption-utilities-3.6.0-0.28.jar`; no se probó con una llamada.
 
 El repositorio tiene además su propio filtro, `GangwayClientFilter`, también sobre `/**`. No revisa nada: deja pasar la petición tal como llega. [GangwayClientFilter.java · 19-28](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-product-management/blob/2d96632f5eb44f97e1f29545a11b3e41d31f6033/src/main/java/com/avaldigitallabs/ms/domain/util/GangwayClientFilter.java#L19-L28)
 

@@ -35,7 +35,8 @@ Estos errores los producen los manejadores globales, Micronaut o el filtro de se
 | Falta una cabecera obligatoria (`id` en las consultas por comercio) | 400 | JSON de Micronaut con `Required Header [id] not specified`. La petición no llega al handler |
 | Falta el body o no es un JSON válido | 400 | JSON de Micronaut con el error de lectura del body |
 | Una excepción que ningún manejador convierte, como la falta del comercio en la sesión en Consultar cuenta o un `NullPointerException` | 500 | JSON de Micronaut con `Internal Server Error` y el mensaje de la excepción |
-| `idtoken` que no se descifra, o descifrado con partes separadas por punto y una carga que no es JSON | 500 | JSON del [filtro de sesión](#filtro-de-sesión): `{"code":500,"message":"Internal Server Error"}` o `{"code":500,"message":"Cannot load the token information"}`. La petición no llega al controlador |
+| `idtoken` que no se descifra, o que se descifra pero cuya segunda parte no es Base64 válido | 500 | `{"code":500,"message":"Internal Server Error"}`, del [filtro de sesión](#filtro-de-sesión). La petición no llega al controlador |
+| `idtoken` que se descifra, pero cuya segunda parte es Base64 y no contiene JSON | 500 | `{"code":500,"message":"Cannot load the token information"}`, del [filtro de sesión](#filtro-de-sesión). La petición no llega al controlador |
 
 Comprobado en Micronaut 3.6.0, la versión que fija el proyecto; no se probó con una llamada. [gradle.properties · 2](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/gradle.properties#L2)
 
@@ -63,10 +64,10 @@ La documentación OpenAPI declara la cabecera `RequestId` como obligatoria en gu
 La librería interna de cifrado trae un filtro HTTP que Micronaut aplica a todas las rutas (`/**`), aunque el código del servicio no lo nombra. Si la petición no trae `idtoken`, o llega vacío, la deja pasar sin tocarla. Si lo trae:
 
 1. Lo descifra con AES, con las propiedades `cipher.aes.secret-key` y `cipher.aes.transformation`. Si no puede, responde HTTP 500 con `{"code":500,"message":"Internal Server Error"}`.
-2. Si el texto descifrado tiene al menos dos partes separadas por punto, lee la segunda como JSON, sin verificar la firma. Si no puede, responde HTTP 500 con `{"code":500,"message":"Cannot load the token information"}`.
+2. Si el texto descifrado tiene al menos dos partes separadas por punto, decodifica la segunda de Base64 y la lee como JSON, sin verificar la firma. Si no es Base64 válido, responde HTTP 500 con `{"code":500,"message":"Internal Server Error"}`. Si no contiene JSON, responde HTTP 500 con `{"code":500,"message":"Cannot load the token information"}`.
 3. Copia en la petición, como atributos, `cognito:username`, `custom:commerce` y los que diga `cipher.id-token.session-attributes`, y la deja seguir.
 
-El servicio lee uno de esos atributos: `SessionBean.getCommerceId()` devuelve el `custom:commerce` que dejó el filtro. Si falta, guardar y asociar responden `4105` y consultar responde HTTP 500. Comprobado en `SessionFilter.class`, `FilterEnum.class` y `SessionBean.class` de `dale-portal-lib-encryption-utilities-3.6.0-0.25.jar`; no se probó con una llamada. [AccountService.java · 106-116](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/domain/service/AccountService.java#L106-L116)
+El servicio lee uno de esos atributos: `SessionBean.getCommerceId()` devuelve el `custom:commerce` que dejó el filtro. Si falta, guardar y asociar responden `4105` y consultar responde HTTP 500. Comprobado en `SessionFilter.class`, `JwtUtil.class`, `FilterEnum.class` y `SessionBean.class` de `dale-portal-lib-encryption-utilities-3.6.0-0.25.jar`; no se probó con una llamada. [AccountService.java · 106-116](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection/blob/06f964e12ae96e33b20bf18ec1d330417ac73a0c/src/main/java/com/avaldigitallabs/ms/domain/service/AccountService.java#L106-L116)
 
 `cipher.id-token.session-attributes` tiene un valor por defecto vacío en la librería, así que el servicio arranca aunque no esté configurada. Comprobado en `SessionFilterConfiguration.class` del mismo `.jar`.
 

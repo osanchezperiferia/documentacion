@@ -37,7 +37,8 @@ Estos errores los produce Micronaut, antes o después del código de cada endpoi
 | Petición sin body | 400 | JSON de Micronaut con `Required Body [requestDto] not specified`. La petición no llega al controlador |
 | Cabecera obligatoria ausente | 400 | JSON de Micronaut con `Required Header [<nombre>] not specified`. La petición no llega al controlador |
 | JSON mal formado | 400 | JSON de Micronaut con un mensaje que empieza por `Invalid JSON` |
-| `idtoken` que el [filtro de sesión](#filtro-de-sesión) no descifra | 500 | JSON del filtro: `{"code":500,"message":"Internal Server Error"}` o `{"code":500,"message":"Cannot load the token information"}`. La petición no llega al controlador |
+| `idtoken` que no se descifra, o que se descifra pero cuya segunda parte no es Base64 válido | 500 | `{"code":500,"message":"Internal Server Error"}`, del [filtro de sesión](#filtro-de-sesión). La petición no llega al controlador |
+| `idtoken` que se descifra, pero cuya segunda parte es Base64 y no contiene JSON | 500 | `{"code":500,"message":"Cannot load the token information"}`, del [filtro de sesión](#filtro-de-sesión). La petición no llega al controlador |
 | Excepción no controlada | 500 | JSON de Micronaut con `Internal Server Error` y, en `_embedded.errors`, `Internal Server Error: <mensaje de la excepción>` |
 
 Por ejemplo, Registrar usuario con un creador que no existe. En otros endpoints cambian `href` y el mensaje.
@@ -72,10 +73,10 @@ Los endpoints no autentican (no comprueban quién llama) ni autorizan (no compru
 La librería interna de cifrado trae un filtro HTTP que Micronaut aplica a todas las rutas (`/**`), aunque el código del servicio no lo nombra. Si la petición no trae la cabecera `idtoken`, o llega vacía, la deja pasar sin tocarla. Ningún endpoint la pide. Si la trae:
 
 1. La descifra con AES, con las propiedades `cipher.aes.secret-key` y `cipher.aes.transformation`. Si no puede, responde HTTP 500 con `{"code":500,"message":"Internal Server Error"}`.
-2. Si el texto descifrado tiene al menos dos partes separadas por punto, lee la segunda como JSON, sin verificar la firma. Si no puede, responde HTTP 500 con `{"code":500,"message":"Cannot load the token information"}`.
+2. Si el texto descifrado tiene al menos dos partes separadas por punto, decodifica la segunda de Base64 y la lee como JSON, sin verificar la firma. Si no es Base64 válido, responde HTTP 500 con `{"code":500,"message":"Internal Server Error"}`. Si no contiene JSON, responde HTTP 500 con `{"code":500,"message":"Cannot load the token information"}`.
 3. Copia en la petición, como atributos, `cognito:username`, `custom:commerce` y los que diga `cipher.id-token.session-attributes`, y la deja seguir. Ningún código del servicio lee esos atributos.
 
-Comprobado en `SessionFilter.class`, `SessionFilterConfiguration.class` y `AESDecryptionService.class` de `dale-portal-lib-encryption-utilities-3.6.0-0.28.jar`.
+Comprobado en `SessionFilter.class`, `JwtUtil.class`, `SessionFilterConfiguration.class` y `AESDecryptionService.class` de `dale-portal-lib-encryption-utilities-3.6.0-0.28.jar`.
 
 > **Por validar.** El código del servicio no declara `cipher.aes.secret-key` ni `cipher.aes.transformation`, que el filtro necesita. Falta confirmar que existen en Parameter Store.
 
