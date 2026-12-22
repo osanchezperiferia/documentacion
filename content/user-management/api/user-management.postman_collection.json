@@ -1,0 +1,419 @@
+{
+  "info": {
+    "name": "User Management",
+    "description": "Endpoints HTTP de User Management, generados desde sus controladores. Commit d895b035 (rama develop), el del manifest del visor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Registro de usuarios",
+      "item": [
+        {
+          "name": "Registrar administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/signup/admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "signup",
+                "admin"
+              ]
+            },
+            "description": "Registra al administrador de un comercio, guarda el comercio y su perfil, y pide el correo con el alias y la contraseña inicial.\n\nPágina en el visor: /user-management/api/registro/registrar-administrador",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"<correo cifrado con RSA>\",\n  \"documentType\": \"CC\",\n  \"documentNumber\": \"<documento cifrado con RSA>\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Perez Gomez\",\n  \"phoneNumber\": \"<teléfono cifrado con RSA>\",\n  \"commerceDocumentType\": \"NIT\",\n  \"commerceDocumentNumber\": \"<documento del comercio cifrado con RSA>\",\n  \"roleCode\": \"<rol>\",\n  \"businessName\": \"Comercio Prueba\",\n  \"legalName\": \"Comercio Prueba SAS\",\n  \"economicActivity\": \"5611\",\n  \"department\": \"Bogotá D.C.\",\n  \"municipality\": \"Bogotá\",\n  \"municipalityCode\": \"11001\",\n  \"address\": \"Calle 1 # 2-3\",\n  \"addressReference\": \"Local 1\",\n  \"neighborhood\": \"Centro\",\n  \"bankId\": \"0001\",\n  \"accountNumber\": \"<cuenta cifrada con RSA>\",\n  \"accountType\": \"<tipo de cuenta>\",\n  \"dateExpeditionIdentity\": \"2008-01-01\",\n  \"information\": \"<información>\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"userAgent\": \"Mozilla/5.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registrar usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/signup/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "signup",
+                "users"
+              ]
+            },
+            "description": "Registra a un usuario de un comercio ya existente, con el rol que le da su creador, y pide el correo con el alias y la contraseña inicial.\n\nPágina en el visor: /user-management/api/registro/registrar-usuario",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"<correo cifrado con RSA>\",\n  \"documentType\": \"CC\",\n  \"documentNumber\": \"<documento cifrado con RSA>\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Perez Gomez\",\n  \"phoneNumber\": \"<teléfono cifrado con RSA>\",\n  \"aliasCreator\": \"jlopez0002\",\n  \"roleCode\": \"SELLER\",\n  \"municipalityCode\": \"11001\",\n  \"branchId\": \"B1\",\n  \"branchName\": \"Sucursal Prueba\",\n  \"information\": \"<información>\",\n  \"ipAddress\": \"0.0.0.0\",\n  \"userAgent\": \"Mozilla/5.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cambiar estado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/signup/update/state",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "signup",
+                "update",
+                "state"
+              ]
+            },
+            "description": "Cambia el estado de un usuario del portal, buscado por su alias.\n\nPágina en el visor: /user-management/api/registro/cambiar-estado",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"aliasRequest\": \"aperez0000\",\n  \"status\": \"<estado>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/signup/delete/user",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "signup",
+                "delete",
+                "user"
+              ]
+            },
+            "description": "Elimina de la tabla el perfil de un usuario del portal, buscado por su alias.\n\nPágina en el visor: /user-management/api/registro/eliminar-usuario",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"aliasRequest\": \"aperez0000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consultar comercio de un usuario",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "alias",
+                "value": "aperez0000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/signup/query/commerceid/alias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "signup",
+                "query",
+                "commerceid",
+                "alias"
+              ]
+            },
+            "description": "Da el id del comercio al que pertenece un usuario, buscado por su alias.\n\nPágina en el visor: /user-management/api/registro/consultar-comercio"
+          }
+        },
+        {
+          "name": "Consultar identificación",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "alias",
+                "value": "aperez0000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/signup/query/identification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "signup",
+                "query",
+                "identification"
+              ]
+            },
+            "description": "Da el tipo y el número de documento de un usuario, cifrados, buscado por su alias.\n\nPágina en el visor: /user-management/api/registro/consultar-identificacion"
+          }
+        },
+        {
+          "name": "Listar usuarios de una sucursal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "commerceId",
+                "value": "COM-1",
+                "type": "text"
+              },
+              {
+                "key": "branchId",
+                "value": "BRANCH#B1",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/signup/query/index",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "signup",
+                "query",
+                "index"
+              ]
+            },
+            "description": "Lista los usuarios de un comercio que cubren una sucursal o una ciudad.\n\nPágina en el visor: /user-management/api/registro/listar-por-sucursal"
+          }
+        },
+        {
+          "name": "Listar usuarios de un comercio",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "commerceId",
+                "value": "COM-1",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/signup/query/commerceid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "signup",
+                "query",
+                "commerceid"
+              ]
+            },
+            "description": "Lista todos los usuarios de un comercio, con su rol, su estado y sus datos.\n\nPágina en el visor: /user-management/api/registro/listar-por-comercio"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Primer ingreso",
+      "item": [
+        {
+          "name": "Validar primer ingreso",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "alias",
+                "value": "aperez0000",
+                "type": "text"
+              },
+              {
+                "key": "incomeType",
+                "value": "USER",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/validate-first-login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "validate-first-login"
+              ]
+            },
+            "description": "Dice si a un usuario le falta completar su primer ingreso, buscándolo por su alias o por su documento.\n\nPágina en el visor: /user-management/api/primer-ingreso/validar"
+          }
+        },
+        {
+          "name": "Completar primer ingreso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "alias",
+                "value": "aperez0000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/check-login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "check-login"
+              ]
+            },
+            "description": "Marca en el perfil de un usuario que ya completó su primer ingreso.\n\nPágina en el visor: /user-management/api/primer-ingreso/completar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Información de persona",
+      "item": [
+        {
+          "name": "Consultar persona natural",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "companyId",
+                "value": "0001",
+                "type": "text"
+              },
+              {
+                "key": "identificationNumber",
+                "value": "1000000001",
+                "type": "text"
+              },
+              {
+                "key": "identificationType",
+                "value": "CC",
+                "type": "text"
+              },
+              {
+                "key": "kPub",
+                "value": "<llave cifrada>",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/natural-person",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "natural-person"
+              ]
+            },
+            "description": "Busca a una persona natural por banco y documento en ATH y devuelve sus datos, con el correo y el teléfono cifrados, o el motivo por el que no.\n\nPágina en el visor: /user-management/api/informacion-persona/consultar-persona-natural"
+          }
+        },
+        {
+          "name": "Consultar persona jurídica",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "companyId",
+                "value": "0001",
+                "type": "text"
+              },
+              {
+                "key": "documentType",
+                "value": "NI",
+                "type": "text"
+              },
+              {
+                "key": "documentNumber",
+                "value": "900000001",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/legal-person",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "legal-person"
+              ]
+            },
+            "description": "Busca a una persona jurídica por banco y documento en GOU, completa la ciudad y el departamento de su dirección y devuelve sus datos.\n\nPágina en el visor: /user-management/api/informacion-persona/consultar-persona-juridica"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Salud",
+      "item": [
+        {
+          "name": "Salud",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Dice si el servicio está arriba. La publica Micronaut.\n\nPágina en el visor: /user-management/api"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "user-management",
+  "name": "User Management",
+  "description": "Gestiona los perfiles de los usuarios del portal: registro, estado, primer ingreso y consulta de datos de personas.",
+  "group": "Microservicios",
+  "order": 13,
+  "repo": "https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-user-management",
+  "version": "1.0.0",
+  "icon": "code",
+  "badge": "UM",
+  "tags": ["Java", "Micronaut", "DynamoDB"],
+  "branch": "develop",
+  "commit": "d895b035350a52985beba3b58712c0bf1968b96b",
+  "updated": "2026-12-22",
+  "status": "En revisión",
+  "pages": {
+    "": { "order": 1 },
+    "primeros-pasos/correr-en-local": { "order": 2 },
+    "arquitectura": { "order": 3 },
+    "arquitectura/contexto": { "order": 4 },
+    "arquitectura/contenedores": { "order": 5 },
+    "arquitectura/componentes": { "order": 6 },
+    "arquitectura/desviaciones": { "order": 7 },
+    "arquitectura/datos": { "order": 8 },
+    "arquitectura/integraciones": { "order": 9 },
+    "api": { "order": 10, "postman": true },
+    "api/registro": { "order": 11 },
+    "api/registro/registrar-administrador": { "order": 12 },
+    "api/registro/registrar-usuario": { "order": 13 },
+    "api/registro/cambiar-estado": { "order": 14 },
+    "api/registro/eliminar-usuario": { "order": 15 },
+    "api/registro/consultar-comercio": { "order": 16 },
+    "api/registro/consultar-identificacion": { "order": 17 },
+    "api/registro/listar-por-sucursal": { "order": 18 },
+    "api/registro/listar-por-comercio": { "order": 19 },
+    "api/primer-ingreso": { "order": 20 },
+    "api/primer-ingreso/validar": { "order": 21 },
+    "api/primer-ingreso/completar": { "order": 22 },
+    "api/informacion-persona": { "order": 23 },
+    "api/informacion-persona/consultar-persona-natural": { "order": 24 },
+    "api/informacion-persona/consultar-persona-juridica": { "order": 25 },
+    "configuracion": { "order": 26 },
+    "configuracion/archivos-y-variables": { "order": 27 },
+    "configuracion/propiedades": { "order": 28 },
+    "configuracion/inconsistencias": { "order": 29 }
+  },
+  "sections": {
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "api": {
+      "title": "API"
+    },
+    "api/registro": {
+      "title": "Registro de usuarios"
+    },
+    "api/primer-ingreso": {
+      "title": "Primer ingreso"
+    },
+    "api/informacion-persona": {
+      "title": "Información de persona"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
+  }
+}

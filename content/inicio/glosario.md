@@ -9,6 +9,8 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Término | Qué significa | Dónde aparece |
 |---|---|---|
 | Adaptador | Pieza del código que conecta el servicio con algo de afuera, como un servicio externo o una tabla de DynamoDB. Cumple lo que pide un puerto | [Visión general](/qr-management/arquitectura) |
+| Alcance | Parte del comercio que cubre un usuario: todo el comercio, una ciudad o una sucursal. User Management lo asigna según el rol | [Registrar usuario](/user-management/api/registro/registrar-usuario#alcance-según-el-rol) |
+| Alias | Nombre de usuario de una persona en el portal. User Management lo arma con la inicial del nombre, el primer apellido y cuatro dígitos del documento | [Registrar usuario](/user-management/api/registro/registrar-usuario#contraseña-inicial-y-alias) |
 | API REST | Forma de ofrecer funciones por internet: cada función tiene su dirección (ruta) y su método, como `GET` o `POST`, y los datos van y vuelven en JSON | [Introducción a la API](/qr-management/api) |
 | AppSync | Servicio de AWS al que QR Management avisa el estado de cada paso de la inscripción y de la devolución del QR | [Integraciones](/qr-management/arquitectura/integraciones) |
 | Arquitectura hexagonal | Forma de ordenar el código que deja las reglas del negocio en el centro, sin que sepan nada de HTTP, bases de datos ni colas. También se llama de puertos y adaptadores | [Visión general](/qr-management/arquitectura) |
@@ -31,6 +33,7 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Endpoint | Una dirección de la API a la que se llama con un método HTTP, por ejemplo `POST /v1/qr/validate-keys`. QR Management tiene 17 | [Introducción a la API](/qr-management/api) |
 | Evento de analítica | Registro de lo que pasó en una operación, que un servicio deja en una cola de SQS. Product Transactions deja uno por cada consulta de transacciones | [Consultar transacciones por producto](/product-transactions/api/transacciones/consultar-por-producto#mensaje-a-la-cola-de-analítica) |
 | Filtro de sesión | Pieza de una librería interna que revisa cada petición antes que el servicio: descifra el token `idtoken` y guarda en la petición el usuario y el comercio | [Filtro de sesión](/product-transactions/api#filtro-de-sesión) |
+| GOU | Sistema externo. User Management le pide los datos de una empresa por su banco y su documento | [Consultar persona jurídica](/user-management/api/informacion-persona/consultar-persona-juridica) |
 | Handler | Pieza del código que atiende un caso de uso: recibe la petición o el mensaje y pide a los servicios del negocio lo que haga falta. Hay uno por caso de uso | [Visión general](/qr-management/arquitectura) |
 | Índice | Otra forma de buscar en una tabla de DynamoDB, por un dato distinto de su clave. Por ejemplo, `registry-index` busca las filas de una inscripción por el id del comercio | [Inscripción del QR](/qr-management/procesos/inscripcion-qr) |
 | Inscripción | Alta del QR de cobro de un comercio. Llega como un mensaje en una cola, y cada paso deja una fila con un código de estado | [Inscripción del QR](/qr-management/procesos/inscripcion-qr) |
@@ -53,10 +56,12 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Parameter Store | Servicio de AWS del que el servicio lee al arrancar la configuración que no está en el repositorio, bajo una ruta que depende del ambiente | [Configuración](/qr-management/configuracion) |
 | Pasarela | Sistema externo que da la cuenta de pago del comercio en la inscripción | [Integraciones](/qr-management/arquitectura/integraciones) |
 | Perfil del comercio | Ficha completa de un comercio: nombre, dirección, documento, administrador, imagen y datos del QR. Commerce Management la guarda en DynamoDB, con una copia en Redis | [Perfil del comercio](/commerce-management/api/perfil-comercio) |
+| Primer ingreso | Marca del perfil que dice si un usuario ya entró al portal por primera vez. Queda pendiente al registrarlo | [Primer ingreso](/user-management/api/primer-ingreso) |
 | Producto | Medio con el que el comercio cobra: la pasarela de pagos, el link de pagos o el QR. Product Transactions consulta las transacciones de uno | [Transacciones](/product-transactions/api/transacciones) |
 | Puerto | Lo que el negocio necesita de afuera, escrito como una interfaz del código. Un adaptador lo cumple | [Visión general](/qr-management/arquitectura) |
 | QR de cobro | Código QR con el que un comercio cobra. QR Management gestiona su inscripción y sus devoluciones | [Qué es el servicio](/qr-management) |
 | Redis | Almacén de datos en memoria, rápido de consultar. QR Management lo usa para la caché del usuario, la de comercios y el bloqueo por intentos | [Datos](/qr-management/arquitectura/datos) |
+| Rol | Tipo de usuario del portal: `SUPERUSER`, `ADMIN_GLOBAL`, `ADMIN_BRANCH` o `SELLER`. Decide el alcance del usuario | [Registrar usuario](/user-management/api/registro/registrar-usuario#alcance-según-el-rol) |
 | S3 | Servicio de AWS para guardar archivos. Key Management lee de él el certificado con el que llama a los bancos | [Integraciones](/key-management/arquitectura/integraciones) |
 | SDS | Sistema externo de usuarios. SDS Management registra en él a los usuarios, les asigna o cambia la contraseña y los autentica | [Con quién se comunica](/sds-management/arquitectura/contexto) |
 | Sitio | Lugar donde un comercio cobra con un producto, identificado por su `siteId`. El modelo agregador lo exige desde el registro | [Productos](/product-management/api/productos) |
