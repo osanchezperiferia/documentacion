@@ -23,7 +23,7 @@ El listener recibe cada mensaje como un `UserSDSData`, la misma clase del body d
 | `email`, `numberPhone`, `username`, `bank`, `commercialAdvisor` | Texto | No | Se aceptan pero no se usan. [UserSDSData.java · 19-34](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/data/UserSDSData.java#L19-L34) |
 | `bulkLoad` | Booleano | No | Se acepta pero no se usa. [UserSDSData.java · 31](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/data/UserSDSData.java#L31) |
 
-El servicio no valida el contenido de ningún campo. Que falle el proceso quiere decir que no se llama a SDS y el error sale del listener (ver [Qué pasa con el resultado](index.md#qué-pasa-con-el-resultado)).
+El servicio no valida el contenido de ningún campo. Que falle el proceso quiere decir que no se llama a SDS y el error sale del listener (ver [Qué pasa si falla un mensaje](index.md#qué-pasa-si-falla-un-mensaje)).
 
 **Entrada · lo que recibe**
 

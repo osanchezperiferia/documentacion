@@ -22,7 +22,7 @@ El listener recibe cada mensaje como un `UserPasswordSDSData`, la misma clase de
 | `ipAddress` | Texto | Sí | Dirección IP del usuario. Va a SDS en la cabecera `X-IPAddr`. Si llega nula, el proceso falla. [RequestHeadersFactory.java · 75](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L75) |
 | `sessionId` | Texto | Sí | Identificador de la sesión. Va a SDS en la cabecera `X-SessKey`. Si llega nulo, el proceso falla. [RequestHeadersFactory.java · 31](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/application/factory/RequestHeadersFactory.java#L31) |
 
-El servicio no valida el contenido de ningún campo. Que falle el proceso quiere decir que no se llama a SDS y el error sale del listener (ver [Qué pasa con el resultado](index.md#qué-pasa-con-el-resultado)).
+El servicio no valida el contenido de ningún campo. Que falle el proceso quiere decir que no se llama a SDS y el error sale del listener (ver [Qué pasa si falla un mensaje](index.md#qué-pasa-si-falla-un-mensaje)).
 
 **Entrada · lo que recibe**
 

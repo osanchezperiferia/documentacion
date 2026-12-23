@@ -26,6 +26,7 @@ flowchart LR
     TINS[("Tabla de inscripciones")]
     TDEV[("Tabla de devoluciones")]
     TSOP[("Tabla de soporte")]
+    TVOL[("Tabla de datos volátiles")]
   end
   RED[("Redis")]
   QGEN["Cola de generación del QR<br/>(SQS)"]
@@ -49,6 +50,7 @@ flowchart LR
   API -->|"15. HTTP"| EXT
   LIS -->|"16. HTTP"| EXT
   APP -->|"17. Lee al arrancar"| PST
+  APP -->|"18. Lee y escribe"| TVOL
 ```
 
 **Paso a paso del diagrama**
@@ -70,6 +72,7 @@ flowchart LR
 15. Los endpoints llaman a los servicios externos por HTTP. Ver [Integraciones](integraciones.md).
 16. Los procesos también, incluida la suscripción de estado en AppSync. Ver [Integraciones](integraciones.md).
 17. Al arrancar, la aplicación lee su configuración de Parameter Store, bajo una ruta que depende del ambiente. [bootstrap.yml · 6-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/resources/bootstrap.yml#L6-L13)
+18. Consultar usuario Aval y la devolución piden el token de ATH a la librería `dale-pasarela-commons`, que lo guarda en la tabla de datos volátiles y lo reutiliza mientras no vence. `Util.class` y `VolatileData.class` en `dale-pasarela-commons-1.1.0-6.jar`, [AthTokenManager.java · 29-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/lib/token/AthTokenManager.java#L29-L40)
 
 ## Elementos
 
@@ -82,6 +85,7 @@ flowchart LR
 | Tabla de inscripciones | DynamoDB | Una fila por paso de la inscripción y por QR físico. Ver [Datos](datos.md) | [QrTraceRegisterDynamodbTable.java · 25](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/QrTraceRegisterDynamodbTable.java#L25) |
 | Tabla de devoluciones | DynamoDB | Una fila por paso de la devolución. Ver [Datos](datos.md) | [QrTraceGiveBackDynamodbTable.java · 24](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/QrTraceGiveBackDynamodbTable.java#L24) |
 | Tabla de soporte | DynamoDB | Una fila por error de QR. Ver [Datos](datos.md) | [QrErrorDynamodbTable.java · 19](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/QrErrorDynamodbTable.java#L19) |
+| Tabla de datos volátiles | DynamoDB, dentro de `dale-pasarela-commons` | `dale-volatile_data`: el token de ATH mientras está vigente. Ver [Datos](datos.md#tabla-de-datos-volátiles) | [AthTokenManager.java · 29-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/lib/token/AthTokenManager.java#L29-L40) |
 | Cliente de DynamoDB | AWS SDK v2, cliente mejorado | Lo crea la aplicación con la región de `aws.params.defaultRegion` | [DynamodbConfiguration.java · 30-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/configuration/aws/dynamodb/DynamodbConfiguration.java#L30-L42), [build.gradle · 52](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/build.gradle#L52) |
 | Redis | Jedis | Cachés de usuarios y de comercios, y bloqueo por intentos. Se conecta con `aws.redis.primary-endpoint` y `aws.redis.port`. Ver [Datos](datos.md) | [RedisParameter.java · 21-25](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/configuration/aws/parameter/RedisParameter.java#L21-L25), [UserProfileRedisDao.java · 43-44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/redis/UserProfileRedisDao.java#L43-L44), [build.gradle · 55](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/build.gradle#L55) |
 | Cola de inscripción | SQS | La lee el listener de inscripción. Propiedad `aws.sqs.qr-enroll-queue` | [QrEnrollListener.java · 42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/queue/QrEnrollListener.java#L42) |

@@ -15,7 +15,7 @@ Los dos listeners leen con la concurrencia de `aws.sqs.concurrency`, que `applic
 
 El servicio no escribe en ninguna cola. `aws.sqs.update-commerce-queue` está en `application.yml`, pero ningún código la usa. [application.yml · 45](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/resources/application.yml#L45)
 
-## Qué pasa con el resultado
+## Qué pasa si falla un mensaje
 
 El listener llama al handler y descarta lo que devuelve: un resultado con `success` en `false` no se guarda, no se publica y no se reintenta. Queda solo en el log de las anotaciones de traza. Un error del procesamiento, como un fallo del token o de la llamada a SDS, sale del listener sin que el servicio lo atrape. [UserSDSListener.java · 40-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/queue/UserSDSListener.java#L40-L42), [ChangePassSDSListener.java · 40-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-sds-management/blob/cb84c3b109f35547346a70a84a078d1be21e03d5/src/main/java/com/avaldigitallabs/commerceportal/ms/sds/management/infraestructure/adapter/queue/ChangePassSDSListener.java#L40-L42)
 

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Terms Conditions Data Treatment",
-    "description": "Endpoints HTTP de Terms Conditions Data Treatment, generados desde sus controladores. Commit 3f703eda250e5822d254c1cfa8b530741f16f4ea (rama develop), el del manifest del visor.",
+    "description": "Endpoints HTTP de Terms Conditions Data Treatment, generados desde sus controladores. Commit 3f703eda (rama develop), el del manifest del visor.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [

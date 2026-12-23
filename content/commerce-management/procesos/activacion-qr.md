@@ -14,7 +14,7 @@ El listener recibe cada mensaje como un `QRCommerceUpdateData`. Ningún campo ll
 
 | Campo | Tipo | Qué es |
 |---|---|---|
-| `idCommerce` | Texto | Comercio que se activa. Es la clave de la tabla de comercios, de la caché del comercio y el `idCommerce` de cada fila de generaciones |
+| `idCommerce` | Texto | Comercio que se activa. Es la clave de la tabla de comercios, de la caché del comercio y el `idCommerce` de cada fila de la tabla de trazas |
 | `qrData` | Texto | Datos del QR. Se guardan en `qr_data` del comercio |
 | `merchantId` | Texto | Llave del comercio. Se guarda cifrada con RSA en `agreement_id` |
 | `idMachine` | Texto | Va como `variables.id` en cada publicación en AppSync |
