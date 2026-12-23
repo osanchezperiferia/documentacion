@@ -1,0 +1,151 @@
+{
+  "info": {
+    "name": "Legal Matter",
+    "description": "Endpoints HTTP de Legal Matter, generados desde sus controladores. Commit 97322041 (rama develop), el del manifest del visor. Los valores entre < y > se reemplazan por los reales.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Términos del portal",
+      "item": [
+        {
+          "name": "Aceptar términos del portal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ana Prueba\",\n  \"userIdNumber\": \"1000000001\",\n  \"userIdType\": \"CC\",\n  \"info\": \"Acepto\",\n  \"ipAddress\": \"192.0.2.10\",\n  \"browser\": \"Mozilla/5.0\",\n  \"operatingSystem\": \"Windows\",\n  \"fingerPrint\": \"<huella>\",\n  \"logs\": \"Registro de prueba\",\n  \"version\": \"1.0\",\n  \"acceptanceDate\": 1767243600000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/terms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "terms"
+              ]
+            },
+            "description": "Registra que una persona aceptó los términos del portal. version es opcional; si va, tiene que ser la vigente.\n\nPágina en el visor: /legal-matter/api/terminos-portal/aceptar-terminos"
+          }
+        },
+        {
+          "name": "Aceptar términos con ruta de token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ana Prueba\",\n  \"userIdNumber\": \"1000000001\",\n  \"userIdType\": \"CC\",\n  \"info\": \"Acepto\",\n  \"ipAddress\": \"192.0.2.10\",\n  \"browser\": \"Mozilla/5.0\",\n  \"operatingSystem\": \"Windows\",\n  \"fingerPrint\": \"<huella>\",\n  \"logs\": \"Registro de prueba\",\n  \"version\": \"1.0\",\n  \"acceptanceDate\": 1767243600000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/token/terms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "token",
+                "terms"
+              ]
+            },
+            "description": "Hace lo mismo que Aceptar términos del portal, en otra ruta.\n\nPágina en el visor: /legal-matter/api/terminos-portal/aceptar-terminos-token"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Términos del QR",
+      "item": [
+        {
+          "name": "Aceptar términos del QR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idtoken",
+                "value": "<token cifrado>",
+                "description": "Obligatoria. JWT de sesión, cifrado con AES"
+              },
+              {
+                "key": "ipAddress",
+                "value": "192.0.2.10",
+                "description": "Obligatoria. IP de la persona"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"info\": \"Acepto\",\n  \"browser\": \"Mozilla/5.0\",\n  \"operatingSystem\": \"Windows\",\n  \"fingerPrint\": \"<huella>\",\n  \"logs\": \"Registro de prueba\",\n  \"version\": \"1.0\",\n  \"acceptanceDate\": 1767243600000,\n  \"url\": \"<ruta del archivo>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/qr/terms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "qr",
+                "terms"
+              ]
+            },
+            "description": "Registra que una persona con sesión aceptó los términos del QR, con los datos de su token.\n\nPágina en el visor: /legal-matter/api/terminos-qr/aceptar-terminos-qr"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management), activo por defecto.\n\nPágina en el visor: /legal-matter/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}

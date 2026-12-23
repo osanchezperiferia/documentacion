@@ -1,0 +1,100 @@
+{
+  "id": "legal-matter",
+  "name": "Legal Matter",
+  "description": "Registra en DynamoDB que una persona aceptó los términos y condiciones del portal o los del QR, con el documento cifrado. De los del portal deja un evento de analítica.",
+  "group": "Microservicios",
+  "order": 19,
+  "repo": "https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter",
+  "version": "1.0.26",
+  "icon": "code",
+  "badge": "LM",
+  "tags": [
+    "Java",
+    "Micronaut",
+    "DynamoDB"
+  ],
+  "branch": "develop",
+  "commit": "97322041c057d405bd585f1df660bdf88cc67b3e",
+  "updated": "2026-12-23",
+  "status": "En revisión",
+  "pages": {
+    "": {
+      "order": 1
+    },
+    "primeros-pasos/correr-en-local": {
+      "order": 2
+    },
+    "arquitectura": {
+      "order": 3
+    },
+    "arquitectura/contexto": {
+      "order": 4
+    },
+    "arquitectura/contenedores": {
+      "order": 5
+    },
+    "arquitectura/componentes": {
+      "order": 6
+    },
+    "arquitectura/desviaciones": {
+      "order": 7
+    },
+    "arquitectura/datos": {
+      "order": 8
+    },
+    "arquitectura/integraciones": {
+      "order": 9
+    },
+    "api": {
+      "order": 10,
+      "postman": true
+    },
+    "api/terminos-portal": {
+      "order": 11
+    },
+    "api/terminos-portal/aceptar-terminos": {
+      "order": 12
+    },
+    "api/terminos-portal/aceptar-terminos-token": {
+      "order": 13
+    },
+    "api/terminos-qr": {
+      "order": 14
+    },
+    "api/terminos-qr/aceptar-terminos-qr": {
+      "order": 15
+    },
+    "configuracion": {
+      "order": 16
+    },
+    "configuracion/archivos-y-variables": {
+      "order": 17
+    },
+    "configuracion/propiedades": {
+      "order": 18
+    },
+    "configuracion/inconsistencias": {
+      "order": 19
+    }
+  },
+  "sections": {
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "api": {
+      "title": "API"
+    },
+    "api/terminos-portal": {
+      "title": "Términos del portal"
+    },
+    "api/terminos-qr": {
+      "title": "Términos del QR"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
+  }
+}

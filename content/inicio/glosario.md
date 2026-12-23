@@ -8,6 +8,7 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 
 | Término | Qué significa | Dónde aparece |
 |---|---|---|
+| Aceptación de términos | Constancia de que una persona aceptó un texto legal, con su fecha, su versión y los datos de su equipo. Legal Matter guarda una fila por cada una | [Términos del portal](/legal-matter/api/terminos-portal) |
 | Adaptador | Pieza del código que conecta el servicio con algo de afuera, como un servicio externo o una tabla de DynamoDB. Cumple lo que pide un puerto | [Visión general](/qr-management/arquitectura) |
 | Alcance | Parte del comercio que cubre un usuario: todo el comercio, una ciudad o una sucursal. User Management lo asigna según el rol | [Registrar usuario](/user-management/api/registro/registrar-usuario#alcance-según-el-rol) |
 | Alias | Nombre de usuario de una persona en el portal. User Management lo arma con la inicial del nombre, el primer apellido y cuatro dígitos del documento | [Registrar usuario](/user-management/api/registro/registrar-usuario#contraseña-inicial-y-alias) |
@@ -86,3 +87,4 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | Tratamiento de datos | Texto legal sobre el uso de los datos personales, que el comercio acepta además de los términos y condiciones. Terms Conditions Data Treatment entrega su versión vigente | [Qué es el servicio](/terms-conditions-data-treatment) |
 | URL firmada | Dirección temporal de S3 que deja cargar o descargar un archivo sin credenciales de AWS, hasta que vence | [Tarjeta de exhibición](/qr-management-msc/api/tarjeta-exhibicion) |
 | Usuario Aval | Persona que se busca por su banco y su documento en un servicio de ATH | [Usuario Aval](/qr-management/api/usuario-aval) |
+| X-Ray | Servicio de AWS que reúne trazas para ver por dónde pasó una petición y cuánto tardó. Legal Matter tiene código para usarlo, pero sus trazas no se envían | [Inconsistencias](/legal-matter/configuracion/inconsistencias#trazas-de-x-ray) |
