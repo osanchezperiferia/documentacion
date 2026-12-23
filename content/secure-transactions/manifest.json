@@ -1,0 +1,112 @@
+{
+  "id": "secure-transactions",
+  "name": "Secure Transactions",
+  "description": "Genera y valida en ATH los códigos OTP de una transacción, con o sin usuario en sesión, y bloquea la generación tras varios intentos fallidos.",
+  "group": "Microservicios",
+  "order": 17,
+  "repo": "https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions",
+  "version": "0.1.31",
+  "icon": "code",
+  "badge": "ST",
+  "tags": [
+    "Java",
+    "Micronaut",
+    "DynamoDB"
+  ],
+  "branch": "develop",
+  "commit": "74a3eecd3168f3560e833d644222e701bc72cf28",
+  "updated": "2026-12-23",
+  "status": "En revisión",
+  "pages": {
+    "": {
+      "order": 1
+    },
+    "primeros-pasos/correr-en-local": {
+      "order": 2
+    },
+    "arquitectura": {
+      "order": 3
+    },
+    "arquitectura/contexto": {
+      "order": 4
+    },
+    "arquitectura/contenedores": {
+      "order": 5
+    },
+    "arquitectura/componentes": {
+      "order": 6
+    },
+    "arquitectura/desviaciones": {
+      "order": 7
+    },
+    "arquitectura/datos": {
+      "order": 8
+    },
+    "arquitectura/integraciones": {
+      "order": 9
+    },
+    "api": {
+      "order": 10,
+      "postman": true
+    },
+    "api/otp-con-sesion": {
+      "order": 11
+    },
+    "api/otp-con-sesion/generar-otp": {
+      "order": 12
+    },
+    "api/otp-con-sesion/autorizar-otp": {
+      "order": 13
+    },
+    "api/otp-con-sesion/generar-reto": {
+      "order": 14
+    },
+    "api/otp-con-sesion/consultar-intentos": {
+      "order": 15
+    },
+    "api/otp-sin-sesion": {
+      "order": 16
+    },
+    "api/otp-sin-sesion/generar-otp": {
+      "order": 17
+    },
+    "api/otp-sin-sesion/validar-otp": {
+      "order": 18
+    },
+    "api/otp-sin-sesion/consultar-intentos": {
+      "order": 19
+    },
+    "configuracion": {
+      "order": 20
+    },
+    "configuracion/archivos-y-variables": {
+      "order": 21
+    },
+    "configuracion/propiedades": {
+      "order": 22
+    },
+    "configuracion/inconsistencias": {
+      "order": 23
+    }
+  },
+  "sections": {
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "api": {
+      "title": "API"
+    },
+    "api/otp-con-sesion": {
+      "title": "OTP con sesión"
+    },
+    "api/otp-sin-sesion": {
+      "title": "OTP sin sesión"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
+  }
+}

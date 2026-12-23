@@ -1,0 +1,312 @@
+{
+  "info": {
+    "name": "Secure Transactions",
+    "description": "Endpoints HTTP de Secure Transactions, generados desde sus controladores. Commit 74a3eecd (rama develop), el del manifest del visor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "OTP con sesión",
+      "item": [
+        {
+          "name": "Generar OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Application",
+                "value": "MF_PASARELA_AS",
+                "description": "Obligatoria. Aplicación que llama; se acepta cualquier valor no vacío"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Obligatoria. Token del usuario, cifrado con AES"
+              },
+              {
+                "key": "Authorization",
+                "value": "<token>",
+                "description": "Obligatoria. Solo se revisa que no esté vacía"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountBank\": \"BBOG\",\n  \"transactionType\": \"TransactionAccountAssociation\",\n  \"product\": \"QR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transaction/risk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transaction",
+                "risk"
+              ]
+            },
+            "description": "Pide a ATH un código OTP para el usuario en sesión y guarda los datos de la transacción.\n\nPágina en el visor: /secure-transactions/api/otp-con-sesion/generar-otp"
+          }
+        },
+        {
+          "name": "Autorizar OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Application",
+                "value": "MF_PASARELA_AS",
+                "description": "Obligatoria. Aplicación que llama; se acepta cualquier valor no vacío"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Obligatoria. Token del usuario, cifrado con AES"
+              },
+              {
+                "key": "Authorization",
+                "value": "<token>",
+                "description": "Obligatoria. Solo se revisa que no esté vacía"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"71916ed7-2158-42a7-9d69-a82aec452b64\",\n  \"transactionType\": \"TransactionAccountAssociation\",\n  \"otp\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transaction/authorize",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transaction",
+                "authorize"
+              ]
+            },
+            "description": "Pregunta a ATH si el código es correcto y suma un intento si no lo es.\n\nPágina en el visor: /secure-transactions/api/otp-con-sesion/autorizar-otp"
+          }
+        },
+        {
+          "name": "Generar reto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Application",
+                "value": "MF_PASARELA_AS",
+                "description": "Obligatoria. Debe ser uno de los valores de validate-header.application"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Obligatoria. Token del usuario, cifrado con AES"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"transactionId\": \"71916ed7-2158-42a7-9d69-a82aec452b64\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transaction/challenge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transaction",
+                "challenge"
+              ]
+            },
+            "description": "Pide a ATH un reto para una transacción que ya tiene código.\n\nPágina en el visor: /secure-transactions/api/otp-con-sesion/generar-reto"
+          }
+        },
+        {
+          "name": "Consultar intentos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Application",
+                "value": "MF_PASARELA_AS",
+                "description": "Obligatoria. Debe ser uno de los valores de validate-header.application"
+              },
+              {
+                "key": "idtoken",
+                "value": "<idtoken cifrado>",
+                "description": "Obligatoria. Token del usuario, cifrado con AES"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/transaction/authorize-retries?process=TransactionAccountAssociation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transaction",
+                "authorize-retries"
+              ],
+              "query": [
+                {
+                  "key": "process",
+                  "value": "TransactionAccountAssociation",
+                  "description": "Obligatorio. Tipo de transacción"
+                }
+              ]
+            },
+            "description": "Dice cuántos intentos fallidos lleva el comercio y si está bloqueado.\n\nPágina en el visor: /secure-transactions/api/otp-con-sesion/consultar-intentos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "OTP sin sesión",
+      "item": [
+        {
+          "name": "Generar OTP con datos del cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountBank\": \"BBOG\",\n  \"transactionType\": \"TransactionAccountAssociation\",\n  \"product\": \"QR\",\n  \"ipAddress\": \"192.0.2.10\",\n  \"documentType\": \"CC\",\n  \"documentNumber\": \"1000000001\",\n  \"bankId\": \"0001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transaction/generate/otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transaction",
+                "generate",
+                "otp"
+              ]
+            },
+            "description": "Pide a ATH un código OTP para un cliente sin sesión.\n\nPágina en el visor: /secure-transactions/api/otp-sin-sesion/generar-otp"
+          }
+        },
+        {
+          "name": "Validar OTP con datos del cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"71916ed7-2158-42a7-9d69-a82aec452b64\",\n  \"transactionType\": \"TransactionAccountAssociation\",\n  \"otp\": \"123456\",\n  \"ipAddress\": \"192.0.2.10\",\n  \"documentType\": \"CC\",\n  \"documentNumber\": \"1000000001\",\n  \"bankId\": \"0001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transaction/validate/otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transaction",
+                "validate",
+                "otp"
+              ]
+            },
+            "description": "Pregunta a ATH si el código es correcto y suma un intento al cliente si no lo es.\n\nPágina en el visor: /secure-transactions/api/otp-sin-sesion/validar-otp"
+          }
+        },
+        {
+          "name": "Consultar intentos del cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionType\": \"TransactionAccountAssociation\",\n  \"documentType\": \"CC\",\n  \"documentNumber\": \"1000000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transaction/retries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transaction",
+                "retries"
+              ]
+            },
+            "description": "Dice cuántos intentos fallidos lleva el cliente y si está bloqueado.\n\nPágina en el visor: /secure-transactions/api/otp-sin-sesion/consultar-intentos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management), activo por defecto.\n\nPágina en el visor: /secure-transactions/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}

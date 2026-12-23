@@ -66,6 +66,7 @@ Los términos que usa la documentación, en orden alfabético y explicados en le
 | QR de cobro | Código QR con el que un comercio cobra. QR Management gestiona su inscripción y sus devoluciones | [Qué es el servicio](/qr-management) |
 | Redis | Almacén de datos en memoria, rápido de consultar. QR Management lo usa para la caché del usuario, la de comercios y el bloqueo por intentos | [Datos](/qr-management/arquitectura/datos) |
 | Reintento | Repetición automática de una llamada que falló, después de una espera. Notificación Vinculación EKS repite hasta tres veces la búsqueda del comercio | [Notificar vinculación](/notificacion-vinculacion/api/vinculacion/notificar-vinculacion#reintentos-y-respaldo) |
+| Reto | Comprobación adicional que ATH genera para una transacción que ya tiene su código OTP. Secure Transactions lo pide con el documento, el celular y el correo del usuario | [Generar reto](/secure-transactions/api/otp-con-sesion/generar-reto) |
 | Rol | Tipo de usuario del portal: `SUPERUSER`, `ADMIN_GLOBAL`, `ADMIN_BRANCH` o `SELLER`. Decide el alcance del usuario | [Registrar usuario](/user-management/api/registro/registrar-usuario#alcance-según-el-rol) |
 | S3 | Servicio de AWS para guardar archivos. Key Management lee de él el certificado con el que llama a los bancos | [Integraciones](/key-management/arquitectura/integraciones) |
 | SDS | Sistema externo de usuarios. SDS Management registra en él a los usuarios, les asigna o cambia la contraseña y los autentica | [Con quién se comunica](/sds-management/arquitectura/contexto) |
