@@ -1,10 +1,10 @@
 ---
 title: Desviaciones del estilo
-summary: Los puntos en que el código de Notificación Vinculación no sigue la regla de dependencias del estilo hexagonal, con su impacto y su evidencia.
+summary: Los puntos en que el código de Notificación Vinculación EKS no sigue la regla de dependencias del estilo hexagonal, con su impacto y su evidencia.
 ---
 # Desviaciones del estilo
 
-El código de Notificación Vinculación está ordenado para que las reglas del negocio queden separadas de la tecnología que usa. Esa forma de ordenarlo se llama estilo hexagonal. Una desviación es un punto en que esa separación no se cumple. Importa porque ahí un cambio de tecnología obliga a tocar el negocio. Las reglas del estilo están en [Estilo de arquitectura](index.md#estilo-de-arquitectura).
+El código de Notificación Vinculación EKS está ordenado para que las reglas del negocio queden separadas de la tecnología que usa. Esa forma de ordenarlo se llama estilo hexagonal. Una desviación es un punto en que esa separación no se cumple. Importa porque ahí un cambio de tecnología obliga a tocar el negocio. Las reglas del estilo están en [Estilo de arquitectura](index.md#estilo-de-arquitectura).
 
 La más importante es una: el servicio de dominio usa las excepciones y los mensajes de infraestructura, que ya traen el código HTTP de la respuesta. Las otras dos son leves y no cambian el comportamiento.
 

@@ -1,6 +1,6 @@
 ---
 title: Inconsistencias
-summary: Configuraciones de Notificación Vinculación que existen pero no hacen lo que parece.
+summary: Configuraciones de Notificación Vinculación EKS que existen pero no hacen lo que parece.
 ---
 # Inconsistencias
 

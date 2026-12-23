@@ -1,10 +1,10 @@
 ---
 title: Introducción
-summary: El grupo de endpoints de la API de Notificación Vinculación, las reglas de sus respuestas, el acceso y la trazabilidad.
+summary: El grupo de endpoints de la API de Notificación Vinculación EKS, las reglas de sus respuestas, el acceso y la trazabilidad.
 ---
 # Introducción
 
-La API de Notificación Vinculación es REST y trabaja con JSON. Esta página reúne su grupo de endpoints y las reglas comunes de sus respuestas; lo propio del endpoint está en su página.
+La API de Notificación Vinculación EKS es REST y trabaja con JSON. Esta página reúne su grupo de endpoints y las reglas comunes de sus respuestas; lo propio del endpoint está en su página.
 
 ## Grupos de endpoints
 

@@ -1,6 +1,6 @@
 ---
 title: Propiedades
-summary: Cada propiedad que lee Notificación Vinculación, para qué sirve, de dónde sale y qué clases la leen.
+summary: Cada propiedad que lee Notificación Vinculación EKS, para qué sirve, de dónde sale y qué clases la leen.
 ---
 # Propiedades
 

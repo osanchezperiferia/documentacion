@@ -1,10 +1,10 @@
 ---
 title: Piezas del servicio
-summary: Las piezas que forman Notificación Vinculación, con qué se conectan y de dónde sale su configuración.
+summary: Las piezas que forman Notificación Vinculación EKS, con qué se conectan y de dónde sale su configuración.
 ---
 # Piezas del servicio
 
-Esta página abre la caja de Notificación Vinculación y muestra sus piezas: lo que atiende las peticiones, a quién llama, dónde publica y de dónde saca su configuración. Sirve para saber qué necesita el servicio para funcionar. No hay tablas ni caché, porque el servicio no guarda datos.
+Esta página abre la caja de Notificación Vinculación EKS y muestra sus piezas: lo que atiende las peticiones, a quién llama, dónde publica y de dónde saca su configuración. Sirve para saber qué necesita el servicio para funcionar. No hay tablas ni caché, porque el servicio no guarda datos.
 
 Vista de contenedores, C4 nivel 2. Los sistemas externos están en [Con quién se comunica](contexto.md).
 
@@ -12,10 +12,10 @@ Vista de contenedores, C4 nivel 2. Los sistemas externos están en [Con quién s
 
 ```mermaid
 flowchart LR
-  accTitle: Piezas de Notificación Vinculación
+  accTitle: Piezas de Notificación Vinculación EKS
   accDescr: La API HTTP, el cliente de Commerce Management, el cliente de SNS y la configuración
   CLI["Cliente de la API"]
-  subgraph APP["Notificación Vinculación · una aplicación Micronaut"]
+  subgraph APP["Notificación Vinculación EKS · una aplicación Micronaut"]
     API["API HTTP"]
     HTC["Cliente HTTP"]
     SNC["Cliente de SNS"]
@@ -44,7 +44,7 @@ flowchart LR
 
 | Elemento | Tecnología | Qué es | Evidencia |
 |---|---|---|---|
-| Notificación Vinculación | Micronaut, Java | Una sola aplicación, con un solo punto de entrada | [Application.java · 13-18](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/configuration/Application.java#L13-L18), [build.gradle · 3](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/build.gradle#L3) |
+| Notificación Vinculación EKS | Micronaut, Java | Una sola aplicación, con un solo punto de entrada | [Application.java · 13-18](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/configuration/Application.java#L13-L18), [build.gradle · 3](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/build.gradle#L3) |
 | API HTTP | Servidor HTTP de Micronaut (Netty) | Un controlador con un endpoint. Ver [API](../api/index.md) | [BondingNotificationController.java · 30-49](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/application/controller/BondingNotificationController.java#L30-L49), [build.gradle · 23](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/build.gradle#L23) |
 | Cliente HTTP | Cliente declarativo de Micronaut | Llama a Commerce Management. Su tiempo de espera de conexión y de lectura sale de la configuración | [CommerceHttpClient.java · 19-24](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/adapter/web/commerce/CommerceHttpClient.java#L19-L24), [MicronautHttpClientTimeoutListener.java · 30-37](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/configuration/httpclient/MicronautHttpClientTimeoutListener.java#L30-L37) |
 | Cliente de SNS | AWS SDK v2, cliente síncrono | Lo crea la aplicación con la región de `aws.sns.region` | [SnsFactory.java · 24-28](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/configuration/aws/SnsFactory.java#L24-L28), [build.gradle · 47](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/build.gradle#L47) |

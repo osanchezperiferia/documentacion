@@ -15,7 +15,7 @@ En los servicios documentados, el trabajo llega de dos maneras:
 - **Por su API HTTP**: alguien llama a un endpoint, el servicio hace lo pedido y responde en ese momento, en JSON.
 - **Por colas de SQS**: alguien deja un mensaje en una cola, y el servicio lo lee y lo procesa después, sin responder a quien lo dejó.
 
-Para hacer su trabajo, el servicio llama por HTTP a otros sistemas y deja mensajes en otras colas. Notificación Vinculación, en cambio, publica su mensaje en un tema SNS. En QR Management, por ejemplo, la inscripción y la devolución del QR llegan por cola, y las sucursales se gestionan por la API. Ver [Con quién se comunica](/qr-management/arquitectura/contexto).
+Para hacer su trabajo, el servicio llama por HTTP a otros sistemas y deja mensajes en otras colas. Notificación Vinculación EKS, en cambio, publica su mensaje en un tema SNS. En QR Management, por ejemplo, la inscripción y la devolución del QR llegan por cola, y las sucursales se gestionan por la API. Ver [Con quién se comunica](/qr-management/arquitectura/contexto).
 
 ## Dónde guardan sus datos
 
@@ -48,4 +48,4 @@ Además, Security Layer guarda los usuarios del portal en Cognito. QR Management
 | User Management | Gestiona los perfiles de los usuarios del portal: registra administradores y usuarios, cambia su estado, los elimina y controla su primer ingreso. También consulta los datos de personas naturales en ATH y de personas jurídicas en GOU | [User Management](/user-management) |
 | Payment Methods | Devuelve los medios de pago disponibles, con su identificador y su nombre. Lee la lista de Parameter Store en cada consulta y guarda una copia en DynamoDB | [Payment Methods](/payment-methods) |
 | Terms Conditions Data Treatment | Entrega la versión vigente de los términos y condiciones y del tratamiento de datos, y guarda en DynamoDB la aceptación de cada comercio con una huella firmada. Deja eventos de analítica de las aceptaciones y de algunos rechazos | [Terms Conditions Data Treatment](/terms-conditions-data-treatment) |
-| Notificación Vinculación | Recibe el aviso de que un comercio quedó vinculado a uno o más productos de pago, busca el comercio por el documento de su dueño y publica los datos de la vinculación en un tema SNS. No guarda datos | [Notificación Vinculación](/notificacion-vinculacion) |
+| Notificación Vinculación EKS | Recibe el aviso de que un comercio quedó vinculado a uno o más productos de pago, busca el comercio por el documento de su dueño y publica los datos de la vinculación en un tema SNS. No guarda datos | [Notificación Vinculación EKS](/notificacion-vinculacion) |

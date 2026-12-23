@@ -148,7 +148,7 @@ sequenceDiagram
   accTitle: Notificación de la vinculación de un comercio
   autonumber
   participant C as Cliente
-  participant S as Notificación Vinculación
+  participant S as Notificación Vinculación EKS
   participant M as Commerce Management
   participant T as Tema de vinculaciones
   C->>S: POST con la vinculación y X-RqUID

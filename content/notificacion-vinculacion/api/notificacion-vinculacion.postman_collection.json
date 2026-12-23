@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Notificación Vinculación",
-    "description": "Endpoints HTTP de Notificación Vinculación, generados desde sus controladores. Commit 5438b9f0 (rama develop), el del manifest del visor.",
+    "name": "Notificación Vinculación EKS",
+    "description": "Endpoints HTTP de Notificación Vinculación EKS, generados desde sus controladores. Commit 5438b9f0 (rama develop), el del manifest del visor.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [

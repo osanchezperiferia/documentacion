@@ -1,14 +1,14 @@
 ---
 title: Visión general
-summary: Qué hace Notificación Vinculación, con qué está construido, cómo está organizado su código y dónde no sigue sus propias reglas.
+summary: Qué hace Notificación Vinculación EKS, con qué está construido, cómo está organizado su código y dónde no sigue sus propias reglas.
 ---
 # Visión general
 
-Esta página cuenta, en pocas líneas, qué hace Notificación Vinculación para el negocio, con qué herramientas está construido y cómo está ordenado por dentro. Sirve para entender el servicio antes de entrar al detalle y para saber dónde el código se aparta de su propio orden.
+Esta página cuenta, en pocas líneas, qué hace Notificación Vinculación EKS para el negocio, con qué herramientas está construido y cómo está ordenado por dentro. Sirve para entender el servicio antes de entrar al detalle y para saber dónde el código se aparta de su propio orden.
 
 ## Qué hace el servicio
 
-Notificación Vinculación se encarga de un solo paso: avisar que un comercio quedó vinculado. Recibe el documento del dueño del comercio y los datos de la vinculación: productos, entidad, convenio y medios de pago. Con el documento busca el comercio. Si lo encuentra, publica un mensaje que une los datos del comercio con los de la vinculación. Si no lo encuentra, lo dice en la respuesta y no publica nada.
+Notificación Vinculación EKS se encarga de un solo paso: avisar que un comercio quedó vinculado. Recibe el documento del dueño del comercio y los datos de la vinculación: productos, entidad, convenio y medios de pago. Con el documento busca el comercio. Si lo encuentra, publica un mensaje que une los datos del comercio con los de la vinculación. Si no lo encuentra, lo dice en la respuesta y no publica nada.
 
 El servicio no guarda datos: no tiene base de datos ni caché. Tampoco lee colas: todo su trabajo llega por la API. El detalle está en [Notificar vinculación](../api/vinculacion/notificar-vinculacion.md).
 

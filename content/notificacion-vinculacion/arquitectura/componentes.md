@@ -1,10 +1,10 @@
 ---
 title: Organización del código
-summary: Cómo está ordenado el código de Notificación Vinculación en anillos hexagonales y en qué orden los recorre una petición.
+summary: Cómo está ordenado el código de Notificación Vinculación EKS en anillos hexagonales y en qué orden los recorre una petición.
 ---
 # Organización del código
 
-Esta página muestra cómo está ordenado por dentro el código de Notificación Vinculación: qué parte recibe el trabajo, qué parte tiene las reglas del negocio y qué parte habla con los demás sistemas. Sirve para saber dónde buscar o dónde poner un cambio sin mezclar esas partes.
+Esta página muestra cómo está ordenado por dentro el código de Notificación Vinculación EKS: qué parte recibe el trabajo, qué parte tiene las reglas del negocio y qué parte habla con los demás sistemas. Sirve para saber dónde buscar o dónde poner un cambio sin mezclar esas partes.
 
 Vista de componentes, C4 nivel 3. El estilo de arquitectura está en [Estilo de arquitectura](index.md#estilo-de-arquitectura), y dónde no se cumple, en [Desviaciones del estilo](desviaciones.md).
 
@@ -14,7 +14,7 @@ El código se reparte en cuatro anillos. Las flechas llenas son dependencias que
 
 ```mermaid
 flowchart TB
-  accTitle: Estructura hexagonal de Notificación Vinculación
+  accTitle: Estructura hexagonal de Notificación Vinculación EKS
   accDescr: Los cuatro anillos del código y hacia dónde van sus dependencias
   subgraph ENT["Entrada"]
     CTL["Controlador"]
@@ -59,7 +59,7 @@ El diagrama usa el único endpoint del servicio, [Notificar vinculación](../api
 
 ```mermaid
 flowchart TD
-  accTitle: Capas del código de Notificación Vinculación
+  accTitle: Capas del código de Notificación Vinculación EKS
   accDescr: El recorrido de una petición desde el controlador hasta los sistemas externos y los manejadores de excepciones
   CLI["Cliente de la API"]
   CTL["Controlador"]

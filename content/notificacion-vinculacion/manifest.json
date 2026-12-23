@@ -1,6 +1,6 @@
 {
   "id": "notificacion-vinculacion",
-  "name": "Notificación Vinculación",
+  "name": "Notificación Vinculación EKS",
   "description": "Recibe el aviso de que un comercio quedó vinculado, busca el comercio y publica los datos de la vinculación en un tema SNS.",
   "group": "Microservicios",
   "order": 16,

@@ -1,6 +1,6 @@
 ---
 title: Cómo se carga
-summary: Qué lee Notificación Vinculación al arrancar, en qué orden y qué valor gana si una propiedad está en más de un lugar.
+summary: Qué lee Notificación Vinculación EKS al arrancar, en qué orden y qué valor gana si una propiedad está en más de un lugar.
 ---
 # Cómo se carga
 
@@ -20,9 +20,9 @@ Los entornos los detecta `DefaultEnvironment`, en micronaut-inject 3.6.0. Las do
 
 ```mermaid
 sequenceDiagram
-  accTitle: Arranque de la configuración de Notificación Vinculación
+  accTitle: Arranque de la configuración de Notificación Vinculación EKS
   autonumber
-  participant S as Notificación Vinculación
+  participant S as Notificación Vinculación EKS
   participant R as Archivos del repositorio
   participant V as Variables de entorno
   participant P as Parameter Store

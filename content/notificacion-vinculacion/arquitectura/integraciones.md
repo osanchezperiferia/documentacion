@@ -1,10 +1,10 @@
 ---
 title: Integraciones
-summary: El servicio HTTP al que llama Notificación Vinculación, el tema SNS en el que publica y de dónde lee su configuración.
+summary: El servicio HTTP al que llama Notificación Vinculación EKS, el tema SNS en el que publica y de dónde lee su configuración.
 ---
 # Integraciones
 
-Esta página lista lo que Notificación Vinculación envía fuera: el servicio al que le pregunta por el comercio y el tema en el que publica la vinculación. Las cabeceras, el cuerpo y lo que lee de cada respuesta están en la sección enlazada en *Detalle*.
+Esta página lista lo que Notificación Vinculación EKS envía fuera: el servicio al que le pregunta por el comercio y el tema en el que publica la vinculación. Las cabeceras, el cuerpo y lo que lee de cada respuesta están en la sección enlazada en *Detalle*.
 
 El servicio no lee colas ni guarda datos en tablas o caché.
 

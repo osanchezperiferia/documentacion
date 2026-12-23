@@ -1,10 +1,10 @@
 ---
 title: Correr en local
-summary: Qué hace falta para levantar Notificación Vinculación en un equipo de desarrollo, cómo arrancarlo y cómo comprobar que respondió.
+summary: Qué hace falta para levantar Notificación Vinculación EKS en un equipo de desarrollo, cómo arrancarlo y cómo comprobar que respondió.
 ---
 # Correr en local
 
-Para levantar Notificación Vinculación en un equipo de desarrollo basta con Java 11 y el repositorio: arranca sin AWS y sin librerías internas. Pero clonar y ejecutar no es suficiente para probarlo con tranquilidad. Los archivos del repositorio apuntan a un ambiente real, así que antes de llamar a la API conviene cambiar esas direcciones.
+Para levantar Notificación Vinculación EKS en un equipo de desarrollo basta con Java 11 y el repositorio: arranca sin AWS y sin librerías internas. Pero clonar y ejecutar no es suficiente para probarlo con tranquilidad. Los archivos del repositorio apuntan a un ambiente real, así que antes de llamar a la API conviene cambiar esas direcciones.
 
 ## Requisitos
 
