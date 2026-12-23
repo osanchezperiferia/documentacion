@@ -12,11 +12,11 @@ Registra que una persona con sesión en el portal aceptó los términos del QR. 
 
 ### Cabeceras
 
-| Cabecera | Obligatoria | Qué es | Ejemplo |
-|---|---|---|---|
-| `idtoken` | Sí. Si falta, HTTP 400 | Token de sesión: un JWT cifrado con AES. De él salen los datos de la persona | `<token cifrado>` |
-| `ipAddress` | Sí. Si falta, HTTP 400 | Dirección IP de la persona. Micronaut también la acepta como `ip-address` | `192.0.2.10` |
-| `Content-Type` | Sí. Otro valor da HTTP 415 | Formato del body | `application/json` |
+| Cabecera | Tipo | Obligatorio | Qué es | Ejemplo |
+|---|---|---|---|---|
+| `idtoken` | Texto | Sí. Si falta, HTTP 400 | Token de sesión: un JWT cifrado con AES. De él salen los datos de la persona | `<token cifrado>` |
+| `ipAddress` | Texto | Sí. Si falta, HTTP 400 | Dirección IP de la persona. Si llega vacía, se acepta y se guarda vacía. Micronaut también la acepta como `ip-address` | `192.0.2.10` |
+| `Content-Type` | Texto | Sí. Otro valor da HTTP 415 | Formato del body | `application/json` |
 
 [QrTermsController.java · 55-61](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/infraestructure/entry/points/controller/QrTermsController.java#L55-L61)
 
@@ -43,13 +43,17 @@ El body es obligatorio, pero puede ir vacío (`{}`): ningún campo hace falta.
 | `version` | Texto | No. Si falta, se usa `qr.terms.version` | Versión aceptada. No se compara con la vigente | `1.0` |
 | `acceptanceDate` | Número entero | No. Si falta, se guarda `0` | Fecha en que la persona aceptó. Vale `0` o un número desde `1557688987` | `1767243600000` |
 | `url` | Texto | No. Si falta, se usa `terms.pathFileVersion` | Ruta del archivo aceptado. Se guarda como `pathFileVersion`, sin validarla | `<ruta del archivo>` |
-| `name`, `userIdNumber`, `userIdType` | Texto | No | El código los recibe, pero los reemplaza por los del token | — |
+| `name` | Texto | No | El código lo recibe, pero lo reemplaza por el nombre y el apellido del token | — |
+| `userIdNumber` | Texto | No | El código lo recibe, pero lo reemplaza por `nickname` del token | — |
+| `userIdType` | Texto | No | El código lo recibe, pero lo reemplaza por `custom:type_document` del token | — |
 | `ipAddress` | Texto | No | El código lo recibe, pero lo reemplaza por la cabecera | — |
 | `pathFileVersion` | Texto | No | El código lo recibe, pero lo reemplaza por `url` o por la configuración | — |
 
 [TermsData.java · 24-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/data/TermsData.java#L24-L36), [QrTermsData.java · 20-33](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/data/QrTermsData.java#L20-L33), [QrTermsHandler.java · 84-105](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/QrTermsHandler.java#L84-L105)
 
-Hay dos puntos del body Por validar, la unidad de `acceptanceDate` y el contenido de `info` y `logs`. Están en [Aceptar términos del portal](../terminos-portal/aceptar-terminos.md#body).
+El servicio guarda `info` y `logs` como texto, sin interpretarlos. [QrFactoryItemTerms.java · 29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/infraestructure/adapter/dto/QrFactoryItemTerms.java#L29), [QrFactoryItemTerms.java · 35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/infraestructure/adapter/dto/QrFactoryItemTerms.java#L35)
+
+La unidad de `acceptanceDate` está Por validar. Ver el aviso en [Aceptar términos del portal](../terminos-portal/aceptar-terminos.md#body).
 
 **Entrada · lo que recibe**
 
@@ -72,15 +76,15 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
 ### Respuestas
 
-| HTTP | Código | Cuándo ocurre | Cuerpo |
+| HTTP | `stateCode` | Cuándo ocurre | Cuerpo |
 |---|---|---|---|
-| 200 | `stateCode` `"200"` | La aceptación quedó guardada | `stateCode` |
-| 200 | `stateCode` `"01"` | `idtoken` llegó vacío, no es un JWT o le falta uno de los cuatro datos | `stateCode` |
-| 200 | `stateCode` `"01"` | `acceptanceDate` es menor que `1557688987` y no es `0` | `stateCode` y `message` |
-| 200 | `stateCode` `"01"` | Falló el cifrado del documento o el guardado en DynamoDB | `stateCode` y el texto del error |
+| 200 | `"200"` | La aceptación quedó guardada | `stateCode` |
+| 200 | `"01"` | `idtoken` llegó vacío, no es un JWT o le falta uno de los cuatro datos | `stateCode` |
+| 200 | `"01"` | `acceptanceDate` es menor que `1557688987` y no es `0` | `stateCode` y `message` |
+| 200 | `"01"` | Falló el cifrado del documento o el guardado en DynamoDB | `stateCode` y el texto del error |
 | 400 | — | Falta `idtoken`, `ipAddress` o el body, o el body no es un JSON válido | JSON de Micronaut |
 | 415 | — | `Content-Type` no es `application/json` | JSON de Micronaut |
-| 500 | `code` `500` | `idtoken` no se puede descifrar, o su segunda parte no es un JSON. Lo responde el [filtro de sesión](../index.md#filtro-de-sesión) | `code` y `message` |
+| 500 | — | `idtoken` no se puede descifrar, o su segunda parte no es Base64 válido o no contiene un JSON. Lo responde el [filtro de sesión](../index.md#filtro-de-sesión) | `code` `500` y `message` |
 
 [QrTermsController.java · 55-81](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/infraestructure/entry/points/controller/QrTermsController.java#L55-L81), [QrTermsHandler.java · 80-117](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/QrTermsHandler.java#L80-L117), [ArgumentValidator.java · 25-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/domain/validator/ArgumentValidator.java#L25-L30)
 
@@ -152,7 +156,7 @@ sequenceDiagram
 5. Convierte los datos en un modelo y cifra el documento con RSA. [QrTermsHandler.java · 107](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/QrTermsHandler.java#L107), [PortalTermsService.java · 85-86](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/domain/service/PortalTermsService.java#L85-L86)
 6. Guarda la fila. [QrTermsDynamoRepository.java · 41-47](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/infraestructure/adapter/repository/dynamodb/QrTermsDynamoRepository.java#L41-L47). Ficha en el diccionario de datos: [Tabla de términos del QR](../../arquitectura/datos.md#tabla-de-términos-del-qr).
 7. Responde que la aceptación quedó guardada. [QrTermsHandler.java · 109-110](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/QrTermsHandler.java#L109-L110)
-8. Si falló algún paso entre el 3 y el 6, responde `"01"`. El error no queda en el log del handler ni en la analítica. [QrTermsHandler.java · 111-117](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/QrTermsHandler.java#L111-L117)
+8. Si falló algún paso entre el 3 y el 6, responde `"01"`. Los fallos de cifrado o de tabla quedan en el log; los del token y la fecha, no. Ver [Trazabilidad](../index.md#trazabilidad). [QrTermsHandler.java · 111-117](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/QrTermsHandler.java#L111-L117)
 
 ### Flujo
 

@@ -12,10 +12,10 @@ Registra que una persona aceptó los términos y condiciones del portal y el tra
 
 ### Cabeceras
 
-| Cabecera | Obligatoria | Qué es | Ejemplo |
-|---|---|---|---|
-| `Content-Type` | Sí. Otro valor da HTTP 415 | Formato del body | `application/json` |
-| `idtoken` | No. Si llega y no se puede leer, HTTP 500 | Token de sesión. El endpoint no lo usa; lo revisa el [filtro de sesión](../index.md#filtro-de-sesión) | `<token cifrado>` |
+| Cabecera | Tipo | Obligatorio | Qué es | Ejemplo |
+|---|---|---|---|---|
+| `Content-Type` | Texto | Sí. Otro valor da HTTP 415 | Formato del body | `application/json` |
+| `idtoken` | Texto | No. Si llega y no se puede leer, HTTP 500 | Token de sesión. El endpoint no lo usa; lo revisa el [filtro de sesión](../index.md#filtro-de-sesión) | `<token cifrado>` |
 
 ### Body
 
@@ -51,9 +51,9 @@ SCRIPT ONLOAD SRC IMG
 
 Por el guion y el apóstrofo, un nombre como `Ana-María` o `D'Angelo` se rechaza con HTTP 400.
 
-> **Por validar.** El código no dice en qué unidad debe llegar `acceptanceDate`. El mínimo que exige, `1557688987`, está en segundos, pero la prueba del controlador envía milisegundos. Se aceptan y se guardan los dos. Falta confirmar cuál es la correcta. [PortalTermsHandler.java · 41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/PortalTermsHandler.java#L41), [ArgumentValidator.java · 25-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/domain/validator/ArgumentValidator.java#L25-L30), [PortalTermsControllerTest.java · 53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/test/java/com/avaldigitallabs/ms/legalmatter/infraestructure/entry/points/controller/PortalTermsControllerTest.java#L53)
+> **Por validar.** El código no dice en qué unidad guarda el servicio `acceptanceDate`. El mínimo que exige, `1557688987`, es el 12 de mayo de 2019 en segundos, pero la prueba del controlador usa milisegundos. El servicio acepta y guarda los dos sin convertirlos. Falta confirmar cuál es la unidad de la tabla. [PortalTermsHandler.java · 41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/PortalTermsHandler.java#L41), [ArgumentValidator.java · 25-30](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/domain/validator/ArgumentValidator.java#L25-L30), [PortalTermsControllerTest.java · 53](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/test/java/com/avaldigitallabs/ms/legalmatter/infraestructure/entry/points/controller/PortalTermsControllerTest.java#L53)
 
-> **Por validar.** El código no dice qué contenido se espera en `info` y `logs`: los guarda como texto, sin interpretarlos. Falta confirmar qué debe enviar quien llama. [PortalFactoryItemTerms.java · 29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/infraestructure/adapter/dto/PortalFactoryItemTerms.java#L29), [PortalFactoryItemTerms.java · 35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/infraestructure/adapter/dto/PortalFactoryItemTerms.java#L35)
+El servicio guarda `info` y `logs` como texto, sin interpretarlos. [PortalFactoryItemTerms.java · 29](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/infraestructure/adapter/dto/PortalFactoryItemTerms.java#L29), [PortalFactoryItemTerms.java · 35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/infraestructure/adapter/dto/PortalFactoryItemTerms.java#L35)
 
 **Entrada · lo que recibe**
 
@@ -79,21 +79,21 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
 ### Respuestas
 
-| HTTP | Código | Cuándo ocurre | Cuerpo |
+| HTTP | `stateCode` | Cuándo ocurre | Cuerpo |
 |---|---|---|---|
-| 200 | `stateCode` `"200"` | La aceptación quedó guardada y el evento, en la cola | `stateCode` |
-| 200 | `stateCode` `"01"` | `version` llegó y no es la vigente, o tiene más de 4 caracteres | `stateCode` y `message` |
-| 200 | `stateCode` `"01"` | `acceptanceDate` es menor que `1557688987` y no es `0` | `stateCode` y `message` |
-| 200 | `stateCode` `"01"` | Falló el cifrado del documento o el guardado en DynamoDB | `stateCode` y el texto del error |
-| 200 | `stateCode` `"01"` | Falló el evento de éxito, pero el de error sí salió. **La aceptación ya quedó guardada** | `stateCode` y el texto del error |
-| 400 | `statusCode` `"01"` | `userIdType`, `info`, `logs` o `name` trae un símbolo no permitido | `statusCode` y `message` |
+| 200 | `"200"` | La aceptación quedó guardada y el evento, en la cola | `stateCode` |
+| 200 | `"01"` | `version` llegó y no es la vigente, o tiene más de 4 caracteres | `stateCode` y `message` |
+| 200 | `"01"` | `acceptanceDate` es menor que `1557688987` y no es `0` | `stateCode` y `message` |
+| 200 | `"01"` | Falló el cifrado del documento o el guardado en DynamoDB | `stateCode` y el texto del error |
+| 200 | `"01"` | Falló el evento de éxito, pero el de error sí salió. **La aceptación ya quedó guardada** | `stateCode` y el texto del error |
+| 400 | — | `userIdType`, `info`, `logs` o `name` trae un símbolo no permitido | `statusCode` `"01"` y `message` |
 | 400 | — | Falta el body, no es un JSON válido o `acceptanceDate` no es un número | JSON de Micronaut |
 | 415 | — | `Content-Type` no es `application/json` | JSON de Micronaut |
 | 500 | — | Falta `userIdNumber` o `userIdType` | Vacío |
 | 500 | — | Falta `name`. La aceptación ya quedó guardada | Vacío |
 | 500 | — | `userIdNumber` tiene menos de tres caracteres | El texto del error, como `String index out of range: -1` |
 | 500 | — | Tampoco se pudo dejar el evento de error en la cola | El texto del error |
-| 500 | `code` `500` | Llegó un `idtoken` que no se puede leer | `code` y `message` |
+| 500 | — | Llegó un `idtoken` que no se puede leer. Lo responde el [filtro de sesión](../index.md#filtro-de-sesión) | `code` `500` y `message` |
 
 [PortalTermsController.java · 58-90](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/infraestructure/entry/points/controller/PortalTermsController.java#L58-L90), [PortalTermsHandler.java · 74-123](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/PortalTermsHandler.java#L74-L123), [PortalTermsMapper.java · 23-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/mapper/PortalTermsMapper.java#L23-L40), [PortalTermsModel.java · 60-70](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/domain/model/PortalTermsModel.java#L60-L70), [LoggerUtil.java · 19-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/utils/LoggerUtil.java#L19-L22), [DataExceptionHandler.java · 30-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/exception/handler/DataExceptionHandler.java#L30-L38), [GeneralExceptionHandler.java · 24-27](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/exception/GeneralExceptionHandler.java#L24-L27)
 
@@ -173,7 +173,7 @@ sequenceDiagram
 8. Deja el [evento de éxito](#mensaje-a-la-cola-de-analítica) en la cola. [PortalTermsService.java · 74](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/domain/service/PortalTermsService.java#L74), [PortalTermsService.java · 91-104](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/domain/service/PortalTermsService.java#L91-L104)
 9. Responde que la aceptación quedó guardada. [PortalTermsHandler.java · 94-95](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/PortalTermsHandler.java#L94-L95)
 10. Si falló algún paso entre el 4 y el 8, deja el [evento de error](#evento-de-error). [PortalTermsHandler.java · 96-117](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/PortalTermsHandler.java#L96-L117)
-11. Responde `"01"` con el texto del error. [PortalTermsHandler.java · 118-122](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/PortalTermsHandler.java#L118-L122)
+11. Responde `"01"` con el texto del error. Si falló la versión o la fecha, el motivo solo va en la respuesta: no queda en el log ni en el evento. Ver [Trazabilidad](../index.md#trazabilidad). [PortalTermsHandler.java · 118-122](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/PortalTermsHandler.java#L118-L122)
 
 ### Flujo
 

@@ -16,6 +16,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "idtoken",
+                "value": "<token cifrado>",
+                "disabled": true,
+                "description": "Opcional. El endpoint no lo usa; si va y no se puede leer, responde HTTP 500"
               }
             ],
             "body": {
@@ -48,6 +54,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "idtoken",
+                "value": "<token cifrado>",
+                "disabled": true,
+                "description": "Opcional. El endpoint no lo usa; si va y no se puede leer, responde HTTP 500"
               }
             ],
             "body": {

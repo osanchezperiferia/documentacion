@@ -80,5 +80,5 @@ Si falta una propiedad sin valor por defecto, el error no sale al arrancar, sino
 | Página | Qué responde |
 |---|---|
 | [Archivos y variables](archivos-y-variables.md) | Qué archivos de configuración tiene el proyecto, qué configura cada uno y qué variables de entorno hacen falta |
-| [Propiedades](propiedades.md) | Cada propiedad que lee el servicio, para qué sirve y de dónde sale |
+| [Propiedades](propiedades.md) | Cada propiedad que lee el servicio, para qué sirve y de dónde sale, y las clases que la leen |
 | [Inconsistencias](inconsistencias.md) | Configuraciones y código que existen pero no hacen lo que parece |

@@ -47,8 +47,8 @@ Estos errores los producen Micronaut o el filtro, antes de llegar al controlador
 | El body no es un JSON válido | 400 | JSON de Micronaut con `Invalid JSON` y el detalle |
 | `acceptanceDate` no es un número | 400 | JSON de Micronaut con `Failed to convert argument` y el detalle |
 | `Content-Type` distinto de `application/json` | 415 | JSON de Micronaut con `Unsupported Media Type` |
-| `idtoken` que no se descifra | 500 | `{"code":500,"message":"Internal Server Error"}`, del [filtro de sesión](#filtro-de-sesión) |
-| `idtoken` que se descifra, pero no trae un JSON en su segunda parte | 500 | `{"code":500,"message":"Cannot load the token information"}`, del mismo filtro |
+| `idtoken` que no se descifra, o que se descifra pero cuya segunda parte no es Base64 válido | 500 | `{"code":500,"message":"Internal Server Error"}`, del [filtro de sesión](#filtro-de-sesión) |
+| `idtoken` que se descifra, pero cuya segunda parte es Base64 y no contiene un JSON | 500 | `{"code":500,"message":"Cannot load the token information"}`, del mismo filtro |
 
 Se comprobaron con llamadas al servicio en una copia local, con DynamoDB y la cola simulados.
 
@@ -90,10 +90,12 @@ El servicio no usa un módulo de seguridad y no comprueba la firma ni el vencimi
 La librería interna de cifrado trae un filtro HTTP que Micronaut aplica a todas las rutas (`/**`), aunque el código del servicio no lo nombra. Si la petición no trae `idtoken`, o llega vacío, la deja pasar sin tocarla. Si lo trae:
 
 1. Lo descifra con AES, con las propiedades `cipher.aes.secret-key` y `cipher.aes.transformation`. Si no puede, responde HTTP 500 con `{"code":500,"message":"Internal Server Error"}`.
-2. Decodifica de Base64 la segunda parte del texto, entre puntos, y la lee como JSON, sin verificar la firma. Si no es un JSON, responde HTTP 500 con `Cannot load the token information`.
+2. Si el texto descifrado tiene al menos dos partes separadas por punto, decodifica la segunda de Base64 y la lee como JSON, sin verificar la firma. Si no es Base64 válido, responde HTTP 500 con `{"code":500,"message":"Internal Server Error"}`. Si no contiene un JSON, responde HTTP 500 con `{"code":500,"message":"Cannot load the token information"}`.
 3. Copia en la petición, como atributos, `cognito:username`, `custom:commerce` y los que diga `cipher.id-token.session-attributes`, y la deja seguir.
 
-Ningún endpoint usa esos atributos. El del QR vuelve a descifrar `idtoken` por su cuenta. Los del portal no lo necesitan, pero si llega y no se puede leer, la petición falla igual. Comprobado en `SessionFilter.class` y `JwtUtil.class` de `dale-portal-lib-encryption-utilities-3.6.0-0.25.jar`.
+Un texto descifrado con una sola parte también pasa el filtro. En el QR falla después, en el handler, con `stateCode` `"01"`.
+
+Ningún endpoint usa esos atributos. El del QR vuelve a descifrar `idtoken` por su cuenta. Los del portal no lo necesitan, pero si llega y no se puede leer, la petición falla igual. Comprobado en `SessionFilter.class` y `JwtUtil.class` de `dale-portal-lib-encryption-utilities-3.6.0-0.25.jar`, y con llamadas en una copia local.
 
 ## Trazabilidad
 
@@ -101,9 +103,19 @@ Tres anotaciones de la librería interna `dale-pasarela-application-log` escribe
 
 El formato de cada línea es `fecha [nivel] clase(línea) - mensaje`. No incluye un identificador de la petición, así que dos peticiones simultáneas no se pueden separar en el log. [logback.xml · 8](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/resources/logback.xml#L8)
 
+No todos los errores quedan en el log. Los handlers los convierten en `stateCode` `"01"` sin escribirlos, así que solo aparecen los que pasan antes por un método anotado:
+
+| Error | ¿Queda en el log? | Evidencia |
+|---|---|---|
+| Falló el cifrado del documento, el guardado o, en el portal, el evento de éxito | Sí, con el texto `TRACELOGGING FAILED` y el método `savePortalTerms` o `saveQrTerms` | [PortalTermsService.java · 69-75](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/domain/service/PortalTermsService.java#L69-L75), [PortalTermsService.java · 83-89](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/domain/service/PortalTermsService.java#L83-L89) |
+| La versión o la fecha no son válidas | No. El motivo solo va en `message` | [PortalTermsHandler.java · 79-83](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/PortalTermsHandler.java#L79-L83), [PortalTermsHandler.java · 96-122](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/PortalTermsHandler.java#L96-L122), [QrTermsHandler.java · 102-103](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/QrTermsHandler.java#L102-L103), [QrTermsHandler.java · 111-116](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/QrTermsHandler.java#L111-L116) |
+| Al token del QR le falta un dato o no es un JWT | No, y la respuesta tampoco trae `message` | [QrTermsHandler.java · 81-87](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/QrTermsHandler.java#L81-L87), [QrTermsHandler.java · 111-116](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/QrTermsHandler.java#L111-L116), [QrTermsHandler.java · 123-130](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/handler/QrTermsHandler.java#L123-L130) |
+
+En los casos que no quedan, el log del handler termina con `Result: success`, aunque la respuesta sea `"01"`. Comprobado en una copia local.
+
 El log también guarda datos personales:
 
 | Qué guarda | Evidencia |
 |---|---|
-| En los términos del portal, el nombre, el tipo de documento, la IP, el navegador, la huella, `info` y `logs`, sin enmascarar. Del número de documento solo muestra los tres últimos caracteres | [PortalTermsController.java · 63-87](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/infraestructure/entry/points/controller/PortalTermsController.java#L63-L87), [LoggerUtil.java · 19-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/utils/LoggerUtil.java#L19-L22) |
-| En los términos del QR, `info`, el navegador, la huella y `logs`. No escribe el nombre ni el documento | [QrTermsController.java · 62-78](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/infraestructure/entry/points/controller/QrTermsController.java#L62-L78) |
+| En los términos del portal, el nombre, el tipo de documento, la IP, el sistema operativo, el navegador, la huella, `info`, `logs`, la versión y `url`, sin enmascarar. Del número de documento solo muestra los tres últimos caracteres | [PortalTermsController.java · 63-87](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/infraestructure/entry/points/controller/PortalTermsController.java#L63-L87), [LoggerUtil.java · 19-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/application/utils/LoggerUtil.java#L19-L22) |
+| En los términos del QR, `info`, el sistema operativo, el navegador, la huella, `logs`, la versión y `url`, a nivel debug, que `logback.xml` deja activo. No escribe el nombre ni el documento | [QrTermsController.java · 62-78](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/java/com/avaldigitallabs/commerceportal/ms/legalmatter/infraestructure/entry/points/controller/QrTermsController.java#L62-L78), [logback.xml · 19-21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/src/main/resources/logback.xml#L19-L21) |
