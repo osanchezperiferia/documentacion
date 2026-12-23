@@ -52,6 +52,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 400 | `"03"` | `email` o `numberPhone` llegan vacíos |
 | 400 | `"02"` | `numberPhone` tiene algo distinto de dígitos |
 | 400 | `"04"` | `numberPhone` no tiene 10 dígitos |
+| 500 | — | `idtoken` no se descifra, o su carga no es JSON. Responde el [filtro de sesión](../index.md#filtro-de-sesión), antes del endpoint |
 | 500 | — | `Authorization` sin segunda parte, el usuario no está en la caché, o falla la cola. Texto plano |
 | 500 | — | La segunda parte del `idtoken` trae `-` o `_`, y la librería de Redis no puede decodificarla. Texto plano. No se cambia nada. Ver [Inconsistencias](../../configuracion/inconsistencias.md) |
 
@@ -118,7 +119,9 @@ flowchart TD
   accTitle: Decisiones al actualizar correo o celular
   A["Llega la petición"] --> B{"¿Trae cabeceras y body?"}
   B -->|No| R400["HTTP 400 de Micronaut"]
-  B -->|Sí| C{"¿El token se descifra?"}
+  B -->|Sí| FS{"¿idtoken se descifra?"}
+  FS -->|No| R500F["HTTP 500 del filtro de sesión"]
+  FS -->|Sí| C{"¿El token de acceso se descifra?"}
   C -->|No| R01["HTTP 400, 01"]
   C -->|Sí| D{"¿Cognito acepta el token?"}
   D -->|No| R06["HTTP 400, 06"]

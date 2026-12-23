@@ -49,7 +49,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 |---|---|---|
 | 200 | — | La contraseña se cambió. Sin cuerpo |
 | 400 | — | Falta `Authorization`, `idtoken` o el body. Responde Micronaut |
-| 400 | `"01"` | El token no se descifra con AES, o un campo no se descifra con RSA |
+| 400 | `"01"` | El token de acceso no se descifra con AES, o un campo no se descifra con RSA |
 | 400 | `"03"` | Falta `previousPass`, `proposedPass` o `userId`. `message`: por ejemplo `User ID must be entered` |
 | 400 | `"06"` | Cognito responde `NotAuthorizedException` al buscar el usuario. `message`: `INVALID TOKEN` |
 | 412 | `"10"` | El usuario no existe en Cognito. `message`: `USER NOT FOUND` |
@@ -60,7 +60,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 | 412 | `"14"` | Cognito rechazó la contraseña actual y el intento no bloquea. `message`: `INCORRECT PASSWORD` |
 | 423 | `"15"` | Hay un bloqueo vigente por intentos fallidos, de antes o por este intento. `message`: `USER BLOCKADE FOR FAILED ATTEMPTS`, con `timeRemaining` |
 | 423 | `"16"` | Pasó el bloqueo doble y debe recuperar la contraseña. `message`: `FORGOT PASSWORD` |
-| 500 | `"12"` | La librería de caché no descifra el `idtoken`. `message`: `DISABLED CACHE` |
+| 500 | — | `idtoken` no se descifra, o su carga no es JSON. Responde el [filtro de sesión](../index.md#filtro-de-sesión), antes del endpoint |
 | 500 | — | `Authorization` sin segunda parte, sin sesión en la caché, error del servicio SDS, token de acceso vencido en Cognito u otro error sin manejador. Texto plano |
 | 500 | — | La segunda parte del `idtoken` trae `-` o `_`, y la librería de Redis no puede decodificarla. Texto plano. La contraseña no cambia. Ver [Inconsistencias](../../configuracion/inconsistencias.md) |
 
@@ -133,7 +133,7 @@ sequenceDiagram
 3. Pide a Cognito el usuario con `adminGetUser`. Ver [Llamada a Cognito](#llamada-a-cognito). [ChangePassHandler.java · 168](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/ChangePassHandler.java#L168)
 4. Cognito devuelve sus atributos; si no existe, responde 412 `"10"`. [CognitoRepository.java · 201-221](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/repository/cognito/CognitoRepository.java#L201-L221)
 5. Lee de la caché la sesión del usuario con el `idtoken` cifrado. [ChangePassHandler.java · 185-186](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/ChangePassHandler.java#L185-L186), [ChangePassHandler.java · 237-240](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/ChangePassHandler.java#L237-L240)
-6. La librería de caché devuelve la IP, el agente y el `sessionId`; si no descifra el token, responde 500 `"12"`. [UserCacheLibrary.java · 36-44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/cache/UserCacheLibrary.java#L36-L44)
+6. La librería de caché devuelve la IP, el agente y el `sessionId`. Si el `idtoken` no se pudiera descifrar, la petición no llega aquí: el [filtro de sesión](../index.md#filtro-de-sesión) ya respondió HTTP 500. [UserCacheLibrary.java · 36-44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/cache/UserCacheLibrary.java#L36-L44)
 7. Envía al servicio SDS el documento, los datos de la sesión y las dos contraseñas aún cifradas. Ver [Llamada al servicio SDS](#llamada-al-servicio-sds). [ChangePassHandler.java · 205-215](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/ChangePassHandler.java#L205-L215)
 8. Si la respuesta trae un `statusCode`, el cambio se detiene con 500. [ChangePassSDSService.java · 27-51](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/service/ChangePassSDSService.java#L27-L51)
 9. Busca la contraseña nueva en la tabla de contraseñas prohibidas; si está, responde 412 `"02"`. [PasswordService.java · 68-90](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/service/password/PasswordService.java#L68-L90)
@@ -153,14 +153,15 @@ flowchart TD
   accTitle: Decisiones al cambiar la contraseña
   A["Llega la petición"] --> B{"¿Trae las cabeceras y el body?"}
   B -->|No| R400["HTTP 400 de Micronaut"]
-  B -->|Sí| C{"¿Se descifran token y campos?"}
+  B -->|Sí| FS{"¿idtoken se descifra?"}
+  FS -->|No| R500F["HTTP 500 del filtro de sesión"]
+  FS -->|Sí| C{"¿Se descifran el token de acceso y los campos?"}
   C -->|No| R01["HTTP 400, 01"]
   C -->|Sí| D{"¿Llegan los tres campos?"}
   D -->|No| R03["HTTP 400, 03"]
   D -->|Sí| E{"¿Cognito encuentra el usuario?"}
   E -->|No| R10["HTTP 412, 10 o 400, 06"]
   E -->|Sí| F{"¿Hay sesión en la caché?"}
-  F -->|"No descifra"| R12["HTTP 500, 12"]
   F -->|"No hay sesión, o no puede decodificar idtoken"| R500A["HTTP 500, texto plano"]
   F -->|Sí| G{"¿SDS responde sin statusCode?"}
   G -->|No| R500B["HTTP 500, texto plano"]

@@ -30,9 +30,9 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 |---|---|---|
 | 200 | — | Devuelve la etapa. Si el usuario no tiene fila o no tiene etapa, `stage` va en `null` |
 | 400 | — | Falta `idtoken`. Responde Micronaut |
-| 400 | `"01"` | `idtoken` no se descifra con AES |
-| 400 | `"06"` | El token descifrado no se puede leer como JWT. `message`: `INVALID TOKEN` |
+| 400 | `"06"` | El token se descifró, pero no se puede leer como JWT. `message`: `INVALID TOKEN` |
 | 412 | `"10"` | Cognito no tiene un usuario con el `cognito:username` del token. `message`: `USER NOT FOUND` |
+| 500 | — | `idtoken` no se descifra, o su carga no es JSON. Responde el [filtro de sesión](../index.md#filtro-de-sesión), antes del endpoint |
 | 500 | — | Otro error de DynamoDB o Cognito. Texto plano |
 
 `StageDto` incluye siempre `stage`, aunque sea `null`. [StageDto.java · 19-21](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/dto/StageDto.java#L19-L21)
@@ -79,7 +79,7 @@ sequenceDiagram
 **Paso a paso del diagrama**
 
 1. El controlador recibe la cabecera y llama al handler. [SignupController.java · 164-165](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/entry/points/controller/SignupController.java#L164-L165)
-2. El handler descifra el token con AES y lee `cognito:username`, sin verificar la firma del token. [StageHandler.java · 69-73](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/StageHandler.java#L69-L73), [TokenService.java · 28-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/service/TokenService.java#L28-L42)
+2. El handler descifra el token con AES y lee `cognito:username`, sin verificar la firma del token. Si no se pudiera descifrar, la petición no llega aquí: el [filtro de sesión](../index.md#filtro-de-sesión) ya respondió HTTP 500. [StageHandler.java · 69-73](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/StageHandler.java#L69-L73), [TokenService.java · 28-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/domain/service/TokenService.java#L28-L42)
 3. Busca en Cognito un usuario con ese nombre. [StageHandler.java · 82-84](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/StageHandler.java#L82-L84), [UserValidateExistsDaoCognito.java · 44-52](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/dao/cognito/UserValidateExistsDaoCognito.java#L44-L52)
 4. Si la lista llega vacía, responde 412 `"10"`. [StageHandler.java · 85-86](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/StageHandler.java#L85-L86)
 5. Busca la fila del usuario en la tabla de acceso, con su nombre en SHA-256. [StageHandler.java · 77-78](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/StageHandler.java#L77-L78)
@@ -94,7 +94,7 @@ flowchart TD
   A["Llega la petición"] --> B{"¿Trae idtoken?"}
   B -->|No| R400["HTTP 400 de Micronaut"]
   B -->|Sí| C{"¿idtoken se descifra?"}
-  C -->|No| R01["HTTP 400, 01"]
+  C -->|No| R500F["HTTP 500 del filtro de sesión"]
   C -->|Sí| D{"¿Se lee como JWT?"}
   D -->|No| R06["HTTP 400, 06"]
   D -->|Sí| E{"¿Cognito tiene el usuario?"}

@@ -30,7 +30,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 |---|---|---|
 | 200 | — | Devuelve la información en JSON, o un cuerpo vacío si no la encuentra |
 | 400 | — | Falta `idtoken`. Responde Micronaut |
-| 500 | `"12"` | La librería no descifra el token. `message`: `DISABLED CACHE` |
+| 500 | — | `idtoken` no se descifra, o su carga no es JSON. Responde el [filtro de sesión](../index.md#filtro-de-sesión), antes del endpoint |
 | 500 | — | La segunda parte del `idtoken` trae `-` o `_`, y la librería de Redis no puede decodificarla. Texto plano. Ver [Inconsistencias](../../configuracion/inconsistencias.md) |
 | 500 | — | Otro error de la librería o de Redis. Texto plano |
 
@@ -86,7 +86,7 @@ sequenceDiagram
 
 1. El controlador recibe la cabecera y llama al handler. [UserController.java · 139-140](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/entry/points/controller/UserController.java#L139-L140)
 2. El handler pide la información a `UserDataService`, de la librería de Redis, con el token cifrado. [UserFromCacheHandler.java · 33-35](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/UserFromCacheHandler.java#L33-L35), [UserCacheLibrary.java · 36-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/cache/UserCacheLibrary.java#L36-L40)
-3. La librería devuelve la información; si no descifra el token, responde 500 `"12"`. [UserCacheLibrary.java · 41-43](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/cache/UserCacheLibrary.java#L41-L43)
+3. La librería devuelve la información. Si el token no se pudiera descifrar, la petición no llega aquí: el [filtro de sesión](../index.md#filtro-de-sesión) ya respondió HTTP 500. [UserCacheLibrary.java · 36-44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/cache/UserCacheLibrary.java#L36-L44)
 4. El handler convierte la información a JSON con Jackson. [UserFromCacheHandler.java · 36-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/UserFromCacheHandler.java#L36-L38)
 5. Responde 200 con el JSON, o vacío si no había información. [UserController.java · 139-143](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/entry/points/controller/UserController.java#L139-L143)
 
@@ -97,8 +97,8 @@ flowchart TD
   accTitle: Decisiones al consultar la caché
   A["Llega la petición"] --> B{"¿Trae idtoken?"}
   B -->|No| R400["HTTP 400 de Micronaut"]
-  B -->|Sí| C{"¿La librería descifra el token?"}
-  C -->|No| R12["HTTP 500, 12"]
+  B -->|Sí| C{"¿idtoken se descifra?"}
+  C -->|No| R500F["HTTP 500 del filtro de sesión"]
   C -->|Sí| T{"¿La librería decodifica su segunda parte?"}
   T -->|No| R500T["HTTP 500, texto plano"]
   T -->|Sí| D{"¿Hay información?"}

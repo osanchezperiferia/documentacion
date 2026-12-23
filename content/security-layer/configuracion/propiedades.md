@@ -55,6 +55,13 @@ En Origen, "Parameter Store" quiere decir que la propiedad no está en ningún a
 | `otp.hash` | Valor usado durante el registro de usuarios | Parameter Store | [SignupHandler.java · 31-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/application/handler/SignupHandler.java#L31-L42) |
 | `cipher.aes.transformation`, `cipher.rsa.transformation` | Algoritmos de cifrado AES y RSA del servicio | Archivo del repo (`application.yml`) | [application.yml · 51-55](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/resources/application.yml#L51-L55) |
 
+La librería de cifrado lee además estas propiedades, comprobadas en sus `.class`:
+
+| Propiedad | Para qué sirve | Origen |
+|---|---|---|
+| `cipher.aes.secret-key` | Clave con la que los endpoints y el [filtro de sesión](../api/index.md#filtro-de-sesión) descifran los tokens | Parameter Store |
+| `cipher.id-token.session-attributes` | Atributos extra que el filtro copia en la petición | Parameter Store, con valor por defecto vacío en la librería |
+
 ## Servicios externos
 
 La dirección de cada servicio externo es una propiedad que llega de Parameter Store. Cada una, con su uso, está en [Integraciones](../arquitectura/integraciones.md).

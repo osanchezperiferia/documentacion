@@ -4,7 +4,7 @@ summary: Configuraciones y piezas de Secure Transactions que existen pero no hac
 ---
 # Inconsistencias
 
-Una inconsistencia es una configuración o una pieza del código que existe pero no hace lo que parece: un código de respuesta que nunca llega, una propiedad que no cambia nada o un dato que se trata distinto según el endpoint. Importan porque quien las lea o las cambie puede creer algo que no es cierto. Cada una está comprobada en el código.
+Una inconsistencia es una configuración o una pieza del código que existe pero no hace lo que parece. Por ejemplo, un código de respuesta que nunca llega, una propiedad que no cambia nada o un dato que se trata distinto según el endpoint. Importan porque quien las lea o las cambie puede creer algo que no es cierto. Cada una está comprobada en el código.
 
 ## Intentos y validación
 

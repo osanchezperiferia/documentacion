@@ -109,7 +109,7 @@ La librería interna de cifrado trae un filtro HTTP que Micronaut aplica a todas
 
 Comprobado en `SessionFilter.class`, `JwtUtil.class`, `SessionFilterConfiguration.class` y `AESDecryptionService.class` de `dale-portal-lib-encryption-utilities-3.6.0-0.28.jar`; no se probó con una llamada.
 
-> **Por validar.** El código del servicio no declara `cipher.aes.secret-key` ni `cipher.aes.transformation`, que el filtro necesita. Falta confirmar que existen en Parameter Store y que el `idToken` que llega está cifrado con esa clave.
+El código del servicio no declara `cipher.aes.secret-key` ni `cipher.aes.transformation`: las dos llegan de Parameter Store. Ver [Propiedades](../configuracion/propiedades.md#seguridad-y-cifrado).
 
 ## Trazabilidad
 
