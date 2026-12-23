@@ -1,0 +1,50 @@
+{
+  "id": "notificacion-vinculacion",
+  "name": "Notificación Vinculación",
+  "description": "Recibe el aviso de que un comercio quedó vinculado, busca el comercio y publica los datos de la vinculación en un tema SNS.",
+  "group": "Microservicios",
+  "order": 16,
+  "repo": "https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS",
+  "version": "1.0.5",
+  "icon": "code",
+  "badge": "NV",
+  "tags": ["Java", "Micronaut", "SNS"],
+  "branch": "develop",
+  "commit": "5438b9f0cea08c3aa524dd0909317ffc60e7dac9",
+  "updated": "2026-12-23",
+  "status": "En revisión",
+  "pages": {
+    "": { "order": 1 },
+    "primeros-pasos/correr-en-local": { "order": 2 },
+    "arquitectura": { "order": 3 },
+    "arquitectura/contexto": { "order": 4 },
+    "arquitectura/contenedores": { "order": 5 },
+    "arquitectura/componentes": { "order": 6 },
+    "arquitectura/desviaciones": { "order": 7 },
+    "arquitectura/integraciones": { "order": 8 },
+    "api": { "order": 9, "postman": true },
+    "api/vinculacion": { "order": 10 },
+    "api/vinculacion/notificar-vinculacion": { "order": 11 },
+    "configuracion": { "order": 12 },
+    "configuracion/archivos-y-variables": { "order": 13 },
+    "configuracion/propiedades": { "order": 14 },
+    "configuracion/inconsistencias": { "order": 15 }
+  },
+  "sections": {
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "api": {
+      "title": "API"
+    },
+    "api/vinculacion": {
+      "title": "Vinculación"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
+  }
+}

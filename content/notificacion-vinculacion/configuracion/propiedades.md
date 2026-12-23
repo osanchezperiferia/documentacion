@@ -1,0 +1,58 @@
+---
+title: Propiedades
+summary: Cada propiedad que lee Notificación Vinculación, para qué sirve, de dónde sale y qué clases la leen.
+---
+# Propiedades
+
+Una propiedad es un dato con nombre que el servicio lee al arrancar o al trabajar: una dirección, un tema, un tiempo de espera. Esta página nombra cada una, para qué sirve y de dónde sale. Los valores propios de un ambiente no se muestran.
+
+En Origen, "Archivo del repo" quiere decir que la propiedad tiene un valor en `src/main/resources`. Parameter Store o una variable de entorno pueden cambiarlo: ver [Flujo](index.md#flujo).
+
+## Servidor y aplicación
+
+| Propiedad | Para qué sirve | Origen | Evidencia |
+|---|---|---|---|
+| `micronaut.application.name` | Nombre del servicio. También arma su ruta propia en Parameter Store | Archivo del repo (`bootstrap.yml`, `application.yml`) | [bootstrap.yml · 2-3](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/bootstrap.yml#L2-L3), [application.yml · 2-3](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/application.yml#L2-L3) |
+| `micronaut.server.port` | Puerto HTTP: 8080 | Archivo del repo (`application.yml`) | [application.yml · 4-5](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/application.yml#L4-L5) |
+| `micronaut.server.cors.enabled` | Activa CORS con la configuración por defecto de Micronaut | Archivo del repo (`application.yml`) | [application.yml · 6-7](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/application.yml#L6-L7) |
+| `micronaut.router.static-resources.swagger` | Publica en `/swagger/**` el contrato que se genera al compilar | Archivo del repo (`application.yml`) | [application.yml · 8-12](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/application.yml#L8-L12) |
+| `micronaut.router.static-resources.swagger-ui` | Publica en `/swagger-ui/**` la página que muestra ese contrato | Archivo del repo (`application.yml`) | [application.yml · 13-15](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/application.yml#L13-L15) |
+| `micronaut.endpoints.health.enabled` | Ninguno: Micronaut lee `endpoints.health.enabled`. Ver [Inconsistencias](inconsistencias.md) | Archivo del repo (`application.yml`) | [application.yml · 17-19](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/application.yml#L17-L19) |
+| `jackson.serialization.writeDatesAsTimestamps` | Escribir las fechas como texto. No cambia nada hoy: ninguna clase del servicio tiene fechas | Archivo del repo (`application.yml`) | [application.yml · 21-23](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/application.yml#L21-L23) |
+
+## AWS
+
+| Propiedad | Para qué sirve | Origen | Evidencia |
+|---|---|---|---|
+| `micronaut.config-client.enabled` | Activa la carga de configuración distribuida al arrancar | Archivo del repo (`bootstrap.yml`) | [bootstrap.yml · 4-5](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/bootstrap.yml#L4-L5) |
+| `aws.client.system-manager.parameterstore.enabled` | Activa Parameter Store | Archivo del repo (`bootstrap.yml`) | [bootstrap.yml · 9-10](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/bootstrap.yml#L9-L10) |
+| `aws.client.system-manager.parameterstore.useSecureParameters` | Trae también los parámetros cifrados, ya descifrados | Archivo del repo (`bootstrap.yml`) | [bootstrap.yml · 11](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/bootstrap.yml#L11) |
+| `aws.client.system-manager.parameterstore.searchActiveEnvironments` | En `false`: no busca rutas por entorno, solo la común y la del servicio | Archivo del repo (`bootstrap.yml`) | [bootstrap.yml · 12](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/bootstrap.yml#L12) |
+| `aws.client.system-manager.parameterstore.rootHierarchyPath` | Ruta raíz de los parámetros, armada con `DALE_ENVIRONMENT` | Archivo del repo (`bootstrap.yml`) y variable de entorno | [bootstrap.yml · 13](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/bootstrap.yml#L13) |
+| `aws.sns.region` | Región del cliente de SNS | Archivo del repo (`application.yml`) | [application.yml · 25-27](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/application.yml#L25-L27), [SnsFactory.java · 26-28](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/configuration/aws/SnsFactory.java#L26-L28) |
+| `aws.sns.topic-arn` | Tema en el que se publica cada vinculación. Ver [Integraciones](../arquitectura/integraciones.md#temas-sns) | Archivo del repo (`application.yml`) | [application.yml · 28](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/application.yml#L28), [SnsProducerAdapter.java · 51](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/adapter/sns/SnsProducerAdapter.java#L51) |
+
+## Clientes HTTP
+
+| Propiedad | Para qué sirve | Origen | Evidencia |
+|---|---|---|---|
+| `services.retry` | Cuántas veces se repite la llamada a Commerce Management si falla: 3 | Archivo del repo (`application.yml`) | [application.yml · 35](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/application.yml#L35), [QueryCommerceAdapter.java · 55](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/adapter/web/commerce/QueryCommerceAdapter.java#L55) |
+| `services.retry-delay` | Base de la espera entre intentos: 2 s. La espera crece en cada intento. Ver [Reintentos y respaldo](../api/vinculacion/notificar-vinculacion.md#reintentos-y-respaldo) | Archivo del repo (`application.yml`) | [application.yml · 36](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/application.yml#L36), [QueryCommerceAdapter.java · 55](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/adapter/web/commerce/QueryCommerceAdapter.java#L55) |
+| `notificacion.vinculacion.eks.integration.timeout.seconds` | Tiempo de espera de conexión y de lectura, en segundos. Es opcional: si falta o no es un entero positivo válido, se usa `default-seconds` | No está en el repositorio. El código espera que llegue de Parameter Store | [IntegrationTimeoutProperties.java · 20](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/configuration/httpclient/IntegrationTimeoutProperties.java#L20), [IntegrationTimeoutProperties.java · 31-54](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/configuration/httpclient/IntegrationTimeoutProperties.java#L31-L54) |
+| `notificacion.vinculacion.eks.integration.timeout.default-seconds` | Tiempo de espera cuando no hay uno válido: 29 s. Si no es mayor que cero, el servicio no arranca | Archivo del repo (`application.yml`) | [application.yml · 38-43](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/application.yml#L38-L43), [IntegrationTimeoutProperties.java · 21-27](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/configuration/httpclient/IntegrationTimeoutProperties.java#L21-L27) |
+
+El tiempo de espera se aplica a la configuración por defecto de los clientes HTTP de Micronaut, al crearla. [MicronautHttpClientTimeoutListener.java · 30-37](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/configuration/httpclient/MicronautHttpClientTimeoutListener.java#L30-L37)
+
+## Servicios externos
+
+Las propiedades de Commerce Management están en [Integraciones](../arquitectura/integraciones.md#servicios-http).
+
+## Elementos
+
+| Elemento | Qué es | Evidencia |
+|---|---|---|
+| `SnsConfiguration` | Reúne las propiedades de `aws.sns` | [SnsConfiguration.java · 20-28](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/configuration/aws/SnsConfiguration.java#L20-L28) |
+| `SnsFactory` | Crea el cliente de SNS con la región configurada | [SnsFactory.java · 18-29](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/configuration/aws/SnsFactory.java#L18-L29) |
+| `IntegrationTimeoutProperties` | Valida el tiempo de espera y escribe en el log el que se aplica | [IntegrationTimeoutProperties.java · 9-64](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/configuration/httpclient/IntegrationTimeoutProperties.java#L9-L64) |
+| `MicronautHttpClientTimeoutListener` | Aplica ese tiempo a los clientes HTTP | [MicronautHttpClientTimeoutListener.java · 23-37](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/configuration/httpclient/MicronautHttpClientTimeoutListener.java#L23-L37) |
+| `MessagesFactory` | Carga los textos de `i18n/messages.properties` | [MessagesFactory.java · 16-25](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/configuration/MessagesFactory.java#L16-L25) |

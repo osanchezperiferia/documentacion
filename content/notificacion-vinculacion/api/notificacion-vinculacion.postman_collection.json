@@ -1,0 +1,74 @@
+{
+  "info": {
+    "name": "Notificación Vinculación",
+    "description": "Endpoints HTTP de Notificación Vinculación, generados desde sus controladores. Commit 5438b9f0 (rama develop), el del manifest del visor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Vinculación",
+      "item": [
+        {
+          "name": "Notificar vinculación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-RqUID",
+                "value": "REQ-001"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/bonding",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "bonding"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"connectionKey\": \"LLAVE-DE-PRUEBA\",\n  \"commerceOwner\": {\n    \"documentType\": \"CC\",\n    \"documentNumber\": \"1000000001\",\n    \"name\": \"Ana\",\n    \"lastName\": \"Prueba\",\n    \"mobilePhone\": \"3000000000\",\n    \"email\": \"ana@ejemplo.com\"\n  },\n  \"bonding\": {\n    \"productBonding\": [\"LINK\"],\n    \"bondingEntity\": 1,\n    \"agreementId\": \"CONV-001\",\n    \"paymentTypes\": [\"PSE\", \"CREDIT_CARD\"]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Busca el comercio por el documento de su dueño y publica su vinculación en el tema SNS.\n\nPágina en el visor: /notificacion-vinculacion/api/vinculacion/notificar-vinculacion"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management), activo por defecto.\n\nPágina en el visor: /notificacion-vinculacion/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}
