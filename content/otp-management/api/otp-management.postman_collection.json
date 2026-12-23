@@ -1,0 +1,215 @@
+{
+  "info": {
+    "name": "OTP Management",
+    "description": "Endpoints HTTP de OTP Management, generados desde sus controladores. Commit f0a5854e (rama develop), el del manifest del visor. Los valores entre < y > se reemplazan por datos cifrados con RSA.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "OTP privado",
+      "item": [
+        {
+          "name": "Generar OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "ipAddress",
+                "value": "192.0.2.10",
+                "description": "Obligatoria. IP de la persona; va a ATH"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificationType\": \"<tipo de documento cifrado>\",\n  \"documentNumber\": \"<número de documento cifrado>\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Pérez\",\n  \"phoneNumber\": \"<celular cifrado>\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"processOtp\": \"OLVIDO CLAVE\",\n  \"eligibilityRequired\": false,\n  \"otpNotificationType\": \"LOGIN\",\n  \"notificationInfo\": {\n    \"notificationTypeCode\": \"SMS\",\n    \"recipients\": [\n      \"<correo cifrado>\"\n    ],\n    \"subject\": \"Código OTP\",\n    \"resend\": false\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/otp-dale-management",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "otp-dale-management"
+              ]
+            },
+            "description": "Pide a ATH un código OTP y devuelve el rqId.\n\nPágina en el visor: /otp-management/api/otp-privado/generar-otp"
+          }
+        },
+        {
+          "name": "Validar OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "ipAddress",
+                "value": "192.0.2.10",
+                "description": "Obligatoria. IP de la persona; va a ATH"
+              },
+              {
+                "key": "rqId",
+                "value": "71916ed7-2158-42a7-9d69-a82aec452b64",
+                "description": "Obligatoria. El rqId que devuelve Generar OTP"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificationType\": \"<tipo de documento cifrado>\",\n  \"documentNumber\": \"<número de documento cifrado>\",\n  \"verificationCode\": \"<código cifrado>\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"sessionId\": \"a1b2c3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/otp-dale-management/validate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "otp-dale-management",
+                "validate"
+              ]
+            },
+            "description": "Pregunta a ATH si el código es correcto y cuenta los fallos.\n\nPágina en el visor: /otp-management/api/otp-privado/validar-otp"
+          }
+        }
+      ]
+    },
+    {
+      "name": "OTP público",
+      "item": [
+        {
+          "name": "Generar OTP público",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "clientid",
+                "value": "<clientid cifrado>",
+                "description": "Obligatoria. Identificador de cliente, cifrado con RSA"
+              },
+              {
+                "key": "ipAddress",
+                "value": "192.0.2.10",
+                "description": "Obligatoria. IP de la persona; va a ATH"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificationType\": \"<tipo de documento cifrado>\",\n  \"documentNumber\": \"<número de documento cifrado>\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Pérez\",\n  \"phoneNumber\": \"<celular cifrado>\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"processOtp\": \"OLVIDO CLAVE\",\n  \"eligibilityRequired\": false,\n  \"otpNotificationType\": \"LOGIN\",\n  \"notificationInfo\": {\n    \"notificationTypeCode\": \"SMS\",\n    \"recipients\": [\n      \"<correo cifrado>\"\n    ],\n    \"subject\": \"Código OTP\",\n    \"resend\": false\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/public/otp-dale-management",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "public",
+                "otp-dale-management"
+              ]
+            },
+            "description": "Pide a ATH un código OTP. Responde sin cuerpo.\n\nPágina en el visor: /otp-management/api/otp-publico/generar-otp"
+          }
+        },
+        {
+          "name": "Validar OTP público",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "clientid",
+                "value": "<clientid cifrado>",
+                "description": "Obligatoria. Identificador de cliente, cifrado con RSA"
+              },
+              {
+                "key": "ipAddress",
+                "value": "192.0.2.10",
+                "description": "Obligatoria. IP de la persona; va a ATH"
+              },
+              {
+                "key": "rqId",
+                "value": "71916ed7-2158-42a7-9d69-a82aec452b64",
+                "description": "Obligatoria. El rqId que devuelve Generar OTP"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificationType\": \"<tipo de documento cifrado>\",\n  \"documentNumber\": \"<número de documento cifrado>\",\n  \"verificationCode\": \"<código cifrado>\",\n  \"userAgent\": \"Mozilla/5.0\",\n  \"sessionId\": \"a1b2c3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/public/otp-dale-management/validate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "public",
+                "otp-dale-management",
+                "validate"
+              ]
+            },
+            "description": "Pregunta a ATH si el código es correcto y cuenta los fallos.\n\nPágina en el visor: /otp-management/api/otp-publico/validar-otp"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde HTTP 200 cuando el servicio está arriba. Lo publica Micronaut (micronaut-management), activo por defecto.\n\nPágina en el visor: /otp-management/primeros-pasos/correr-en-local#arrancar-y-comprobar"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ]
+}

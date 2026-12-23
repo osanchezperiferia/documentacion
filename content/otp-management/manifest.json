@@ -1,0 +1,103 @@
+{
+  "id": "otp-management",
+  "name": "OTP Management",
+  "description": "Genera y valida en ATH los códigos OTP del portal, por una ruta privada y otra pública, y bloquea a la persona que pide demasiados o se equivoca varias veces.",
+  "group": "Microservicios",
+  "order": 18,
+  "repo": "https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management",
+  "version": "1.0.53",
+  "icon": "code",
+  "badge": "OM",
+  "tags": [
+    "Java",
+    "Micronaut",
+    "DynamoDB"
+  ],
+  "branch": "develop",
+  "commit": "f0a5854ed005aa9a4b394729d95b4b271285634b",
+  "updated": "2026-12-23",
+  "status": "En revisión",
+  "pages": {
+    "": {
+      "order": 1
+    },
+    "primeros-pasos/correr-en-local": {
+      "order": 2
+    },
+    "arquitectura": {
+      "order": 3
+    },
+    "arquitectura/contexto": {
+      "order": 4
+    },
+    "arquitectura/contenedores": {
+      "order": 5
+    },
+    "arquitectura/componentes": {
+      "order": 6
+    },
+    "arquitectura/desviaciones": {
+      "order": 7
+    },
+    "arquitectura/datos": {
+      "order": 8
+    },
+    "arquitectura/integraciones": {
+      "order": 9
+    },
+    "api": {
+      "order": 10,
+      "postman": true
+    },
+    "api/otp-privado": {
+      "order": 11
+    },
+    "api/otp-privado/generar-otp": {
+      "order": 12
+    },
+    "api/otp-privado/validar-otp": {
+      "order": 13
+    },
+    "api/otp-publico": {
+      "order": 14
+    },
+    "api/otp-publico/generar-otp": {
+      "order": 15
+    },
+    "api/otp-publico/validar-otp": {
+      "order": 16
+    },
+    "configuracion": {
+      "order": 17
+    },
+    "configuracion/archivos-y-variables": {
+      "order": 18
+    },
+    "configuracion/propiedades": {
+      "order": 19
+    },
+    "configuracion/inconsistencias": {
+      "order": 20
+    }
+  },
+  "sections": {
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "api": {
+      "title": "API"
+    },
+    "api/otp-privado": {
+      "title": "OTP privado"
+    },
+    "api/otp-publico": {
+      "title": "OTP público"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
+  }
+}
