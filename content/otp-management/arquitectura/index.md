@@ -26,7 +26,7 @@ Hay también una lista de exclusión: a las personas de esa lista el servicio no
 | Base de datos | DynamoDB: tres tablas propias con el cliente mejorado del AWS SDK v2 y la tabla de datos volátiles, por la librería. Ver [Datos](datos.md) | [build.gradle · 50-52](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/build.gradle#L50-L52), [AwsConfiguration.java · 29-40](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/src/main/java/com/avaldigitallabs/commerceportal/ms/otp/management/infraestructure/configuration/AwsConfiguration.java#L29-L40) |
 | Archivos | S3, de donde baja los certificados de los clientes HTTP | [build.gradle · 60](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/build.gradle#L60), [SslConfig.java · 20-24](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/src/main/java/com/avaldigitallabs/commerceportal/ms/otp/management/infraestructure/configuration/httpclient/SslConfig.java#L20-L24) |
 | Configuración | AWS Systems Manager Parameter Store, leído al arrancar bajo una ruta que depende del ambiente | [build.gradle · 56](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/build.gradle#L56), [bootstrap.yml · 6-13](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/src/main/resources/bootstrap.yml#L6-L13) |
-| Pruebas | JUnit 5 con Mockito; 43 archivos de prueba en `src/test` | [build.gradle · 104-110](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/build.gradle#L104-L110) |
+| Pruebas | JUnit 5 con Mockito; 42 clases de prueba en `src/test` | [build.gradle · 104-110](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/build.gradle#L104-L110) |
 | Calidad | JaCoCo, PMD 6.21.0 y Checkstyle, con cobertura mínima en 0.0 | [build.gradle · 4-6](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/build.gradle#L4-L6), [build.gradle · 191-200](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/build.gradle#L191-L200), [build.gradle · 215-229](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/build.gradle#L215-L229) |
 
 ## Estilo de arquitectura
@@ -46,7 +46,7 @@ Se reconoce por la estructura de paquetes: `application/`, `domain/` con `domain
 
 El dominio no cumple esa regla. Diez de sus clases importan clases de infraestructura: las tablas de DynamoDB, los cuerpos de ATH, las respuestas de la API y las propiedades.
 
-Tiene 8 desviaciones comprobadas: 3 de impacto alto, 3 de impacto medio y 2 de impacto bajo.
+Tiene 9 desviaciones comprobadas: 3 de impacto alto, 3 de impacto medio y 3 de impacto bajo.
 
 El detalle de cada una, con su evidencia, está en [Desviaciones del estilo](desviaciones.md).
 
