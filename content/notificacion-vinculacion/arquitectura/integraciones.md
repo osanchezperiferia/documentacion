@@ -16,7 +16,7 @@ El servicio no lee colas ni guarda datos en tablas o caché.
 |---|---|---|---|---|
 | Commerce Management | Buscar el comercio por el documento de su dueño | `POST` | valor de `services.commerce-management.host` + valor de `services.commerce-management.find-endpoint` (`/v1/commerce-profile/find` en `application.yml`) · [CommerceHttpClient.java · 19-23](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/java/com/avaldigitallabs/dale/infraestructure/adapter/web/commerce/CommerceHttpClient.java#L19-L23), [application.yml · 30-34](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/application.yml#L30-L34) | [Notificar vinculación](../api/vinculacion/notificar-vinculacion.md#llamada-a-commerce-management) |
 
-Si la llamada falla, el servicio la repite. Cuando se agotan los intentos no responde un error propio, sino que trata el caso como comercio no encontrado. Ver [Reintentos y respaldo](../api/vinculacion/notificar-vinculacion.md#reintentos-y-respaldo).
+Si la llamada falla, el servicio la repite, salvo con 401, 403, 404 o 412, que toma como "no hay comercio". Cuando se agotan los intentos no responde un error propio, sino que trata el caso como comercio no encontrado. Ver [Reintentos y respaldo](../api/vinculacion/notificar-vinculacion.md#reintentos-y-respaldo).
 
 ## Temas SNS
 

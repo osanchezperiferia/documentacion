@@ -15,7 +15,7 @@ En los servicios documentados, el trabajo llega de dos maneras:
 - **Por su API HTTP**: alguien llama a un endpoint, el servicio hace lo pedido y responde en ese momento, en JSON.
 - **Por colas de SQS**: alguien deja un mensaje en una cola, y el servicio lo lee y lo procesa después, sin responder a quien lo dejó.
 
-Para hacer su trabajo, el servicio llama por HTTP a otros sistemas y deja mensajes en otras colas. En QR Management, por ejemplo, la inscripción y la devolución del QR llegan por cola, y las sucursales se gestionan por la API. Ver [Con quién se comunica](/qr-management/arquitectura/contexto).
+Para hacer su trabajo, el servicio llama por HTTP a otros sistemas y deja mensajes en otras colas. Notificación Vinculación, en cambio, publica su mensaje en un tema SNS. En QR Management, por ejemplo, la inscripción y la devolución del QR llegan por cola, y las sucursales se gestionan por la API. Ver [Con quién se comunica](/qr-management/arquitectura/contexto).
 
 ## Dónde guardan sus datos
 

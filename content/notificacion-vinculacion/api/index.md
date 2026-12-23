@@ -62,6 +62,8 @@ Por ejemplo, una petición sin body.
 
 El endpoint no autentica (no comprueba quién llama) ni autoriza (no comprueba si puede notificar ese comercio). El proyecto no incluye un módulo de seguridad ni filtros propios. Quien llegue al servicio puede notificar la vinculación de cualquier comercio si conoce el documento de su dueño. [build.gradle · 39-69](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/build.gradle#L39-L69)
 
+El contrato `api-docs.json` sí declara un token de Cognito en la cabecera `Authorization`, con el permiso `bonding-notification/write`. El código del servicio no lo comprueba. [api-docs.json · 52-58](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/api-docs.json#L52-L58), [api-docs.json · 159-163](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/api-docs.json#L159-L163)
+
 CORS está activado sin lista de orígenes, así que Micronaut acepta llamadas de navegador desde cualquier origen. [application.yml · 6-7](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-BACK-NOTIFICACION-VINCULACION-EKS/blob/5438b9f0cea08c3aa524dd0909317ffc60e7dac9/src/main/resources/application.yml#L6-L7)
 
 ## Trazabilidad
