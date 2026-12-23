@@ -4,7 +4,7 @@ summary: Dice cuántas validaciones fallidas de OTP lleva el comercio del usuari
 ---
 # Consultar intentos
 
-Dice cuántos códigos equivocados lleva el comercio del usuario en sesión y si quedó bloqueado. Sirve para mostrar al usuario cuántos intentos le quedan. El comercio sale del token `idtoken`; el tipo de transacción llega como parámetro. Solo consulta: no cambia los intentos.
+Dice cuántos códigos equivocados lleva el comercio del usuario en sesión y si quedó bloqueado. No dice cuántos le quedan: la respuesta no trae el límite. El comercio sale del token `idtoken`; el tipo de transacción llega como parámetro. Solo consulta: no cambia los intentos.
 
 `GET /transaction/authorize-retries`
 
@@ -47,9 +47,9 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 |---|---|---|
 | 200 | `2000` | Se consultaron los intentos, aunque no haya ninguno |
 | 200 | `4100` | `Application` falta o no está permitida |
-| 200 | `4109` | No se pudo leer al usuario: no está en la caché o Redis falló |
+| 200 | `4109` | No se pudo leer al usuario: no está en la caché o Redis falló. O la segunda parte del `idtoken` trae `-` o `_`: ver [Inconsistencias](../../configuracion/inconsistencias.md#configuración) |
 | 400 | — | Falta `idtoken` o `process` |
-| 500 | — | `idtoken` no se descifra o falla DynamoDB |
+| 500 | — | `idtoken` no se descifra, falla DynamoDB o no se puede bajar el certificado `avc.jks` |
 
 [AuthorizeRetriesHandler.java · 36-59](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/AuthorizeRetriesHandler.java#L36-L59), [RequiredAuthFieldExceptionHandler.java · 33-39](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/RequiredAuthFieldExceptionHandler.java#L33-L39), [UserCacheOTPExceptionHandler.java · 33-38](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/UserCacheOTPExceptionHandler.java#L33-L38)
 
@@ -133,14 +133,14 @@ sequenceDiagram
 ```mermaid
 flowchart TD
   accTitle: Decisiones al consultar los intentos de un comercio
-  A["Llega la petición"] --> B{"¿Trae idtoken y process?"}
-  B -->|No| R400["HTTP 400"]
-  B -->|Sí| C{"¿idtoken se descifra?"}
-  C -->|No| R500["HTTP 500"]
+  A["Llega la petición"] --> B{"¿idtoken llega y no se descifra?"}
+  B -->|Sí| R500["HTTP 500"]
+  B -->|No| C{"¿Trae idtoken y process?"}
+  C -->|No| R400["HTTP 400"]
   C -->|Sí| D{"¿Application está permitida?"}
   D -->|No| E4100["4100"]
   D -->|Sí| E{"¿El usuario está en la caché?"}
-  E -->|No| E4109["4109"]
+  E -->|"No, o la librería no decodifica idtoken"| E4109["4109"]
   E -->|Sí| F{"¿DynamoDB responde?"}
   F -->|No| R500
   F -->|Sí| G{"¿Hay fila de intentos?"}
@@ -149,6 +149,8 @@ flowchart TD
   H -->|Sí| R1["2000 con locked true y timerLock"]
   H -->|No| R2["2000 con locked false y timerLock 0"]
 ```
+
+El dibujo no incluye la falla al bajar de S3 el certificado `avc.jks`. Este endpoint no lo usa, pero comparte controlador con los que sí. Sin ese archivo el controlador no se crea y responde HTTP 500. [HttpOtpConfiguration.java · 50-71](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/httpclient/HttpOtpConfiguration.java#L50-L71), [SecureTransactionController.java · 53-56](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/entry/points/controller/SecureTransactionController.java#L53-L56)
 
 ### Lectura de la tabla de intentos
 

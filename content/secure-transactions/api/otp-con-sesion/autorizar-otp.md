@@ -48,14 +48,14 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 
 | HTTP | `stateCode` | Cuándo ocurre |
 |---|---|---|
-| 200 | `2000` | ATH aceptó el código |
+| 200 | `2000` | ATH aceptó el código. También si la llamada falla sin mensaje de error: ver [Inconsistencias](../../configuracion/inconsistencias.md#intentos-y-validación) |
 | 200 | `4100` | Falta una de las tres cabeceras, o un campo del body falta o no es válido |
-| 200 | `4109` | No se pudo leer al usuario, o no hay datos guardados de esa transacción para su comercio |
+| 200 | `4109` | No se pudo leer al usuario, o no hay datos guardados de esa transacción para su comercio. O la segunda parte del `idtoken` trae `-` o `_`: ver [Inconsistencias](../../configuracion/inconsistencias.md#configuración) |
 | 200 | `4120` | El comercio ya estaba bloqueado por intentos fallidos. No se llama a ATH |
 | 200 | `4132` | No se pudo obtener el token de acceso a ATH |
-| 200 | `4133` | ATH no aceptó el código o falló la llamada. Suma un intento |
+| 200 | `4133` | ATH no aceptó el código o falló la llamada. También si el perfil del usuario no trae `ipAddress`: la llamada no sale. Suma un intento |
 | 400 | — | Falta el body o no es un JSON válido |
-| 500 | — | `idtoken` no se descifra, falla DynamoDB o no se puede bajar el certificado |
+| 500 | — | `idtoken` no se descifra, el perfil no trae `userId`, falla DynamoDB o no se puede bajar el certificado |
 
 [RequiredAuthFieldExceptionHandler.java · 33-39](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/RequiredAuthFieldExceptionHandler.java#L33-L39), [RequiredFieldExceptionHandler.java · 33-38](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/RequiredFieldExceptionHandler.java#L33-L38), [UserCacheOTPExceptionHandler.java · 33-38](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/UserCacheOTPExceptionHandler.java#L33-L38), [AuthorizeRetriesLockedExceptionHandler.java · 34-40](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/AuthorizeRetriesLockedExceptionHandler.java#L34-L40), [OtpGenerationExceptionHandler.java · 33-38](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/OtpGenerationExceptionHandler.java#L33-L38), [OtpAuthorizationExceptionHandler.java · 33-39](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/OtpAuthorizationExceptionHandler.java#L33-L39)
 
@@ -134,7 +134,7 @@ sequenceDiagram
 13. Si el comercio está bloqueado, responde `4120` sin llamar a ATH. [AuthorizeOtpService.java · 62-69](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/domain/service/AuthorizeOtpService.java#L62-L69)
 14. Envía el código a ATH. Ver [Llamada a ATH para autorizar el código](#llamada-a-ath-para-autorizar-el-código). [AuthorizeOtpService.java · 49](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/domain/service/AuthorizeOtpService.java#L49)
 15. Recibe el resultado. Solo un HTTP 202 con JSON es éxito. [AthAuthorizeOtpConsumerHttp.java · 58-69](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/consumer/AthAuthorizeOtpConsumerHttp.java#L58-L69)
-16. Con cualquier error, la librería suma un intento. Ver [Escritura en la tabla de intentos](#escritura-en-la-tabla-de-intentos). [AuthorizeOtpService.java · 78-81](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/domain/service/AuthorizeOtpService.java#L78-L81)
+16. Con cualquier error que traiga mensaje, la librería suma un intento. Ver [Escritura en la tabla de intentos](#escritura-en-la-tabla-de-intentos). [AuthorizeOtpService.java · 78-81](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/domain/service/AuthorizeOtpService.java#L78-L81)
 17. Responde `2000` o, si hubo error, `4133`. [AuthorizeOtpHandler.java · 69](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/AuthorizeOtpHandler.java#L69), [OtpAuthorizationExceptionHandler.java · 33-39](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/OtpAuthorizationExceptionHandler.java#L33-L39)
 
 ### Flujo
@@ -144,15 +144,21 @@ flowchart TD
   accTitle: Decisiones al autorizar un código OTP de un usuario en sesión
   A["Llega la petición"] --> B{"¿idtoken llega y no se descifra?"}
   B -->|Sí| R500["HTTP 500"]
-  B -->|No| C{"¿Están Application, idtoken y Authorization?"}
+  B -->|No| B2{"¿El body es un JSON válido?"}
+  B2 -->|No| R400["HTTP 400"]
+  B2 -->|Sí| C{"¿Están Application, idtoken y Authorization?"}
   C -->|No| E4100["4100"]
   C -->|Sí| D{"¿transactionId, transactionType y otp son válidos?"}
   D -->|No| E4100
   D -->|Sí| E{"¿El usuario está en la caché?"}
-  E -->|No| E4109["4109"]
-  E -->|Sí| F{"¿Hay datos guardados de la transacción?"}
+  E -->|"No, o la librería no decodifica idtoken"| E4109["4109"]
+  E -->|Sí| E2{"¿DynamoDB respondió al buscar la transacción?"}
+  E2 -->|No| R500
+  E2 -->|Sí| F{"¿Hay datos guardados de la transacción?"}
   F -->|No| E4109
-  F -->|Sí| G{"¿Hay token de acceso vigente o se obtiene uno?"}
+  F -->|Sí| F2{"¿El perfil trae userId?"}
+  F2 -->|No| R500
+  F2 -->|Sí| G{"¿Hay token de acceso vigente o se obtiene uno?"}
   G -->|No| E4132["4132"]
   G -->|Sí| G2{"¿DynamoDB devolvió los intentos?"}
   G2 -->|No| R500
@@ -161,8 +167,12 @@ flowchart TD
   H -->|No| I["Envía el código a ATH"]
   I --> J{"¿ATH respondió 202 con JSON?"}
   J -->|Sí| R2000["2000"]
-  J -->|No| K["Suma un intento"]
-  K --> L{"¿Llegó al límite?"}
+  J -->|No| J2{"¿La falla trae mensaje de error?"}
+  J2 -->|No| R2000
+  J2 -->|Sí| K["Suma un intento"]
+  K --> K2{"¿DynamoDB lo guardó?"}
+  K2 -->|No| R500
+  K2 -->|Sí| L{"¿Llegó al límite?"}
   L -->|Sí| M["Bloquea al comercio"]
   L -->|No| E4133["4133"]
   M --> E4133
@@ -255,7 +265,7 @@ El banco se busca con las mayúsculas exactas:
 | `AuthInfo.AuthId` | Texto | `OTP ENHANCED` | [AuthorizeOtpRequestBodyFactory.java · 53-55](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/AuthorizeOtpRequestBodyFactory.java#L53-L55), [Constant.java · 82](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/domain/model/constant/Constant.java#L82) |
 | `AuthInfo.AuthData` | Texto | `otp` del body: el código que escribió la persona | [AuthorizeOtpRequestBodyFactory.java · 56](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/AuthorizeOtpRequestBodyFactory.java#L56) |
 | `DevInfo.DevId` | Texto | Un valor fijo escrito en el código, igual para todos | [AuthorizeOtpRequestBodyFactory.java · 58-59](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/AuthorizeOtpRequestBodyFactory.java#L58-L59), [Constant.java · 83](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/domain/model/constant/Constant.java#L83) |
-| `RefInfo[0]` | Objeto | `RefType` es el tipo de documento en mayúsculas, sin convertir `NIT`; `RefId`, el número | [AuthorizeOtpRequestBodyFactory.java · 60-64](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/AuthorizeOtpRequestBodyFactory.java#L60-L64) |
+| `RefInfo[0]` | Objeto | `RefType` son los dos primeros caracteres de `userId`, en mayúsculas; `RefId`, el resto | [AuthorizeOtpRequestBodyFactory.java · 60-64](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/AuthorizeOtpRequestBodyFactory.java#L60-L64) |
 | `RefInfo[1]` | Objeto | `RefType` `DTL_FLD2` y `RefId` `00000000` | [AuthorizeOtpRequestBodyFactory.java · 65-69](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/AuthorizeOtpRequestBodyFactory.java#L65-L69) |
 | `RefInfo[2]` | Objeto | `RefType` `DTL_FLD3` y `RefId` `00000000` | [AuthorizeOtpRequestBodyFactory.java · 70-74](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/AuthorizeOtpRequestBodyFactory.java#L70-L74) |
 | `RefInfo[3]` | Objeto | `RefType` `IPADDR` y `RefId` la IP del usuario | [AuthorizeOtpRequestBodyFactory.java · 75-76](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/AuthorizeOtpRequestBodyFactory.java#L75-L76) |
@@ -308,7 +318,7 @@ De la respuesta solo le importan el código HTTP y que el cuerpo sea un JSON. Ta
 | La respuesta no es un JSON válido | Error que empieza por `Error parsing response:` | [AthAuthorizeOtpConsumerHttp.java · 81-83](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/consumer/AthAuthorizeOtpConsumerHttp.java#L81-L83) |
 | Cualquier otra falla, como no poder conectarse | Error con el mensaje de la excepción | [AthAuthorizeOtpConsumerHttp.java · 85-93](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/consumer/AthAuthorizeOtpConsumerHttp.java#L85-L93) |
 
-Todos los errores se tratan igual: suman un intento y responden `4133`, aunque la persona haya escrito bien el código.
+Todos los errores con mensaje se tratan igual: suman un intento y responden `4133`, aunque la persona haya escrito bien el código.
 
 ### Escritura en la tabla de intentos
 

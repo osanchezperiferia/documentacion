@@ -23,10 +23,10 @@ El código no valida los campos: todos van a ATH o a la tabla de intentos.
 | `transactionId` | Texto | Sí | El que devolvió [Generar OTP con datos del cliente](generar-otp.md) | `71916ed7-2158-42a7-9d69-a82aec452b64` |
 | `transactionType` | Texto | Sí | Tipo de transacción con el que se cuentan los intentos. Acepta cualquier valor | `TransactionAccountAssociation` |
 | `otp` | Texto | Sí | Código que escribió el cliente | `123456` |
-| `ipAddress` | Texto | Sí | Dirección IP del cliente | `192.0.2.10` |
+| `ipAddress` | Texto | Sí | Dirección IP del cliente. Si falta, la llamada a ATH no sale, suma un intento y responde `4133` | `192.0.2.10` |
 | `documentType` | Texto | Sí | Tipo de documento. Si falta, responde HTTP 500 | `CC` |
-| `documentNumber` | Texto | Sí | Número de documento | `1000000001` |
-| `bankId` | Texto | Sí | Código numérico del banco | `0001` |
+| `documentNumber` | Texto | Sí | Número de documento. Si falta, la llamada a ATH no sale, suma un intento y responde `4133` | `1000000001` |
+| `bankId` | Texto | Sí | Código numérico del banco. Si falta, responde HTTP 500 | `0001` |
 
 [ValidateOtpBodyRequest.java · 10-18](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/domain/model/dto/request/ValidateOtpBodyRequest.java#L10-L18), [LegalRequestHeadersFactory.java · 36-43](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/LegalRequestHeadersFactory.java#L36-L43), [AuthorizeOtpRequestBodyFactory.java · 36-43](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/AuthorizeOtpRequestBodyFactory.java#L36-L43)
 
@@ -52,13 +52,13 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 
 | HTTP | `stateCode` | Cuándo ocurre |
 |---|---|---|
-| 200 | `2000` | ATH aceptó el código |
+| 200 | `2000` | ATH aceptó el código. También si la llamada falla sin mensaje de error: ver [Inconsistencias](../../configuracion/inconsistencias.md#intentos-y-validación) |
 | 200 | `4132` | No se pudo obtener el token de acceso a ATH |
-| 200 | `4133` | ATH no aceptó el código o falló la llamada. Suma un intento |
+| 200 | `4133` | ATH no aceptó el código o falló la llamada. También si falta `ipAddress` o `documentNumber`: ver [Inconsistencias](../../configuracion/inconsistencias.md#datos-que-se-envían-a-ath). Suma un intento |
 | 400 | — | Falta el body o no es un JSON válido |
-| 500 | — | Falta `documentType`, el código falla y falta `transactionType`, falla el SHA-256, falla DynamoDB o no se puede bajar el certificado |
+| 500 | — | Falta `documentType` o `bankId`, el código falla y falta `transactionType`, falla el SHA-256, falla DynamoDB o no se puede bajar el certificado |
 
-[ValidateLegalOtpHandler.java · 30-49](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/ValidateLegalOtpHandler.java#L30-L49), [OtpGenerationExceptionHandler.java · 33-38](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/OtpGenerationExceptionHandler.java#L33-L38)
+[ValidateLegalOtpHandler.java · 30-49](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/ValidateLegalOtpHandler.java#L30-L49), [LegalRequestHeadersFactory.java · 68-77](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/LegalRequestHeadersFactory.java#L68-L77), [OtpGenerationExceptionHandler.java · 33-38](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/OtpGenerationExceptionHandler.java#L33-L38)
 
 ### Ejemplos
 
@@ -119,7 +119,7 @@ sequenceDiagram
 6. Guarda el token hasta que venza. `Util.class` en `dale-pasarela-commons-1.1.0-6.jar`
 7. Envía el código a ATH. Ver [Llamada a ATH para validar el código](#llamada-a-ath-para-validar-el-código). [ValidateLegalOtpHandler.java · 35](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/ValidateLegalOtpHandler.java#L35)
 8. Recibe el resultado. Solo un HTTP 202 con JSON es éxito. [AthAuthorizeOtpConsumerHttp.java · 58-69](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/consumer/AthAuthorizeOtpConsumerHttp.java#L58-L69)
-9. Con cualquier error, calcula el SHA-256 del tipo de documento en minúsculas seguido del número. [ValidateLegalOtpHandler.java · 36-38](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/ValidateLegalOtpHandler.java#L36-L38)
+9. Con cualquier error que traiga mensaje, calcula el SHA-256 de una sal, el tipo de documento en minúsculas y el número. [ValidateLegalOtpHandler.java · 36-38](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/ValidateLegalOtpHandler.java#L36-L38)
 10. La librería suma un intento a ese identificador. Ver [Escritura en la tabla de intentos](#escritura-en-la-tabla-de-intentos). [ValidateLegalOtpHandler.java · 40-43](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/ValidateLegalOtpHandler.java#L40-L43) Ficha en el diccionario de datos: [Tabla de intentos](../../arquitectura/datos.md#tabla-de-intentos).
 11. Responde `2000` o, si hubo error, `4133`. [ValidateLegalOtpHandler.java · 45-48](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/ValidateLegalOtpHandler.java#L45-L48)
 
@@ -130,14 +130,16 @@ flowchart TD
   accTitle: Decisiones al validar un código OTP de un cliente sin sesión
   A["Llega la petición"] --> B{"¿El body es un JSON válido?"}
   B -->|No| R400["HTTP 400"]
-  B -->|Sí| C{"¿Trae documentType?"}
+  B -->|Sí| C{"¿Trae documentType y bankId?"}
   C -->|No| R500["HTTP 500"]
   C -->|Sí| D{"¿Hay token de acceso vigente o se obtiene uno?"}
   D -->|No| E4132["4132"]
   D -->|Sí| E["Envía el código a ATH"]
   E --> F{"¿ATH respondió 202 con JSON?"}
   F -->|Sí| R2000["2000"]
-  F -->|No| F2{"¿Llega transactionType y DynamoDB responde?"}
+  F -->|No| F1{"¿La falla trae mensaje de error?"}
+  F1 -->|No| R2000
+  F1 -->|Sí| F2{"¿Llega transactionType y DynamoDB responde?"}
   F2 -->|No| R500
   F2 -->|Sí| G{"¿El cliente ya estaba bloqueado?"}
   G -->|Sí| E4133["4133"]
@@ -205,7 +207,7 @@ Si la librería no puede obtener el token, lanza `TokenException` y el endpoint 
 | `X-NextDt` | Fecha y hora actuales con el formato `yyyy-MM-dd'T'HH:mm:ss.SSSSSS` | [LegalRequestHeadersFactory.java · 53](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/LegalRequestHeadersFactory.java#L53), [Constant.java · 48](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/domain/model/constant/Constant.java#L48) |
 | `X-GovIssueIdentType` | `documentType` del body, en mayúsculas. `NIT` no se convierte | [LegalRequestHeadersFactory.java · 40](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/LegalRequestHeadersFactory.java#L40), [LegalRequestHeadersFactory.java · 54](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/LegalRequestHeadersFactory.java#L54) |
 | `X-IdentSerialNum` | `documentNumber` del body | [LegalRequestHeadersFactory.java · 55](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/LegalRequestHeadersFactory.java#L55) |
-| `X-LegalName` | Nombre del banco según `bankId`: `0052` es `BAVILLAS`, `0001` es `BBOGOTA`, `0023` es `OCCIDENTE` y `0002` es `POPULAR`. Cualquier otro valor da `DALE` | [LegalRequestHeadersFactory.java · 56](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/LegalRequestHeadersFactory.java#L56), [LegalRequestHeadersFactory.java · 68-77](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/LegalRequestHeadersFactory.java#L68-L77) |
+| `X-LegalName` | Nombre del banco según `bankId`: `0052` es `BAVILLAS`, `0001` es `BBOGOTA`, `0023` es `OCCIDENTE` y `0002` es `POPULAR`. Cualquier otro valor da `DALE`; si falta, responde HTTP 500 | [LegalRequestHeadersFactory.java · 56](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/LegalRequestHeadersFactory.java#L56), [LegalRequestHeadersFactory.java · 68-77](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/LegalRequestHeadersFactory.java#L68-L77) |
 | `X-Name` | `GOU` | [LegalRequestHeadersFactory.java · 57](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/LegalRequestHeadersFactory.java#L57), [Constant.java · 50](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/domain/model/constant/Constant.java#L50) |
 | `X-Version` | `1.10` | [LegalRequestHeadersFactory.java · 58](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/LegalRequestHeadersFactory.java#L58), [Constant.java · 51](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/domain/model/constant/Constant.java#L51) |
 | `X-Language` | `es_CO` | [LegalRequestHeadersFactory.java · 59](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/factory/LegalRequestHeadersFactory.java#L59), [Constant.java · 52](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/domain/model/constant/Constant.java#L52) |
@@ -276,7 +278,7 @@ De la respuesta solo le importan el código HTTP y que el cuerpo sea un JSON. Ta
 | La respuesta no es un JSON válido | Error que empieza por `Error parsing response:` | [AthAuthorizeOtpConsumerHttp.java · 81-83](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/consumer/AthAuthorizeOtpConsumerHttp.java#L81-L83) |
 | Cualquier otra falla, como no poder conectarse | Error con el mensaje de la excepción | [AthAuthorizeOtpConsumerHttp.java · 85-93](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/consumer/AthAuthorizeOtpConsumerHttp.java#L85-L93) |
 
-Todos los errores se tratan igual: suman un intento y responden `4133`, aunque la persona haya escrito bien el código.
+Todos los errores con mensaje se tratan igual: suman un intento y responden `4133`, aunque la persona haya escrito bien el código.
 
 ### Escritura en la tabla de intentos
 
@@ -284,7 +286,7 @@ Solo ocurre si ATH no aceptó el código o falló la llamada. La hace `RetryServ
 
 | Atributo | Valor |
 |---|---|
-| `commerceId` | SHA-256 del tipo de documento en minúsculas seguido del número |
+| `commerceId` | SHA-256 de una sal, el tipo de documento en minúsculas y el número |
 | `process` | `transactionType` del body |
 | `attempts` | 1 en el primer fallo; después, uno más por fallo |
 | `blocked` | `true` cuando `attempts` llega al límite |

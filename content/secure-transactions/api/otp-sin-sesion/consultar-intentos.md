@@ -44,7 +44,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 |---|---|---|
 | 200 | `2000` | Se consultaron los intentos, aunque no haya ninguno |
 | 400 | — | Falta el body o no es un JSON válido |
-| 500 | — | Falta `documentType` o `transactionType`, falla el SHA-256 o falla DynamoDB |
+| 500 | — | Falta `documentType` o `transactionType`, falla el SHA-256, falla DynamoDB o no se puede bajar el certificado `avc.jks` |
 
 [RetriesOtpHandler.java · 27-37](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/RetriesOtpHandler.java#L27-L37), [SHA256EncryptionLibrary.java · 16-26](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/cipher/SHA256EncryptionLibrary.java#L16-L26)
 
@@ -113,7 +113,7 @@ sequenceDiagram
 **Paso a paso del diagrama**
 
 1. El cliente envía la petición. [OtpController.java · 43-48](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/entry/points/controller/OtpController.java#L43-L48)
-2. El handler calcula el SHA-256 del tipo de documento en minúsculas seguido del número. [RetriesOtpHandler.java · 29-30](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/RetriesOtpHandler.java#L29-L30), [SHA256EncryptionLibrary.java · 16-26](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/cipher/SHA256EncryptionLibrary.java#L16-L26)
+2. El handler calcula el SHA-256 de una sal, el tipo de documento en minúsculas y el número. [RetriesOtpHandler.java · 29-30](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/RetriesOtpHandler.java#L29-L30), [SHA256EncryptionLibrary.java · 16-26](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/cipher/SHA256EncryptionLibrary.java#L16-L26)
 3. Pide a la librería la fila de ese identificador y `transactionType`. [RetriesOtpHandler.java · 32-33](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/RetriesOtpHandler.java#L32-L33), [RetriesManager.java · 30-42](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/adapter/lib/retries/RetriesManager.java#L30-L42) Ficha en el diccionario de datos: [Tabla de intentos](../../arquitectura/datos.md#tabla-de-intentos).
 4. Recibe la fila. Si no existe, usa cero intentos y sin bloqueo. [GetAuthorizeRetriesService.java · 28-35](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/domain/service/GetAuthorizeRetriesService.java#L28-L35)
 5. Responde `2000` con los intentos, el bloqueo y el tiempo restante. [RetriesOtpHandler.java · 36-45](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/RetriesOtpHandler.java#L36-L45)
@@ -127,7 +127,7 @@ flowchart TD
   B -->|No| R400["HTTP 400"]
   B -->|Sí| C{"¿Trae documentType y transactionType?"}
   C -->|No| R500["HTTP 500"]
-  C -->|Sí| D["Calcula el SHA-256 del documento"]
+  C -->|Sí| D["Calcula el SHA-256 de la sal y el documento"]
   D --> E{"¿DynamoDB responde?"}
   E -->|No| R500
   E -->|Sí| F{"¿Hay fila de intentos?"}
@@ -136,6 +136,8 @@ flowchart TD
   G -->|Sí| R1["2000 con locked true y timerLock"]
   G -->|No| R2["2000 con locked false y timerLock 0"]
 ```
+
+El dibujo no incluye la falla al bajar de S3 el certificado `avc.jks`. Este endpoint no lo usa, pero comparte controlador con los que sí. Sin ese archivo el controlador no se crea y responde HTTP 500. [HttpOtpConfiguration.java · 50-71](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/httpclient/HttpOtpConfiguration.java#L50-L71), [OtpController.java · 25-27](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/entry/points/controller/OtpController.java#L25-L27)
 
 ### Lectura de la tabla de intentos
 

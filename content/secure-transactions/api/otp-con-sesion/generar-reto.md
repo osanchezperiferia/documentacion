@@ -50,12 +50,12 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api). 
 |---|---|---|
 | 200 | `2000` | ATH respondió con código `00` o `22` |
 | 200 | `4100` | `Application` falta o no está permitida, o `transactionId` falta o llega vacío |
-| 200 | `4109` | No se pudo leer al usuario, o no hay datos guardados de esa transacción para su comercio |
+| 200 | `4109` | No se pudo leer al usuario, o no hay datos guardados de esa transacción para su comercio. O la segunda parte del `idtoken` trae `-` o `_`: ver [Inconsistencias](../../configuracion/inconsistencias.md#configuración) |
 | 200 | `4120` | El comercio está bloqueado por intentos fallidos. No se llama a ATH |
 | 200 | `4132` | No se pudo obtener el token de acceso a ATH o su certificado |
 | 200 | `4134` | ATH respondió otro código, no respondió a tiempo o falló la conexión |
 | 400 | — | Falta `idtoken` o el body, o el body no es un JSON válido |
-| 500 | — | Falta `data`, `idtoken` no se descifra, falla DynamoDB, el usuario no tiene teléfono, o la respuesta de ATH no tiene la estructura esperada |
+| 500 | — | Falta `data`, `idtoken` no se descifra, falla DynamoDB o el perfil no trae `userId` o teléfono. También si la respuesta de ATH no tiene la estructura esperada o no se puede bajar el certificado `avc.jks` |
 
 [GenerateChallengeService.java · 47-58](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/domain/service/GenerateChallengeService.java#L47-L58), [RequiredAuthFieldExceptionHandler.java · 33-39](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/RequiredAuthFieldExceptionHandler.java#L33-L39), [RequiredFieldExceptionHandler.java · 33-38](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/RequiredFieldExceptionHandler.java#L33-L38), [UserCacheOTPExceptionHandler.java · 33-38](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/UserCacheOTPExceptionHandler.java#L33-L38), [AuthorizeRetriesLockedExceptionHandler.java · 34-40](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/AuthorizeRetriesLockedExceptionHandler.java#L34-L40), [OtpGenerationExceptionHandler.java · 33-38](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/OtpGenerationExceptionHandler.java#L33-L38), [ChallengeGenerationExceptionHandler.java · 34-41](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/exception/ChallengeGenerationExceptionHandler.java#L34-L41), [GenerateChallengeHandler.java · 90](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/application/handler/GenerateChallengeHandler.java#L90)
 
@@ -136,10 +136,10 @@ sequenceDiagram
 ```mermaid
 flowchart TD
   accTitle: Decisiones al generar un reto
-  A["Llega la petición"] --> B{"¿Trae idtoken y un body JSON?"}
-  B -->|No| R400["HTTP 400"]
-  B -->|Sí| C{"¿idtoken se descifra?"}
-  C -->|No| R500["HTTP 500"]
+  A["Llega la petición"] --> B{"¿idtoken llega y no se descifra?"}
+  B -->|Sí| R500["HTTP 500"]
+  B -->|No| C{"¿Trae idtoken y un body JSON?"}
+  C -->|No| R400["HTTP 400"]
   C -->|Sí| D{"¿Application está permitida?"}
   D -->|No| E4100["4100"]
   D -->|Sí| E0{"¿Trae data?"}
@@ -147,10 +147,12 @@ flowchart TD
   E0 -->|Sí| E{"¿transactionId tiene valor?"}
   E -->|No| E4100
   E -->|Sí| F{"¿El usuario está en la caché?"}
-  F -->|No| E4109["4109"]
-  F -->|Sí| G{"¿Hay datos guardados de la transacción?"}
+  F -->|"No, o la librería no decodifica idtoken"| E4109["4109"]
+  F -->|Sí| F2{"¿DynamoDB respondió al buscar la transacción?"}
+  F2 -->|No| R500
+  F2 -->|Sí| G{"¿Hay datos guardados de la transacción?"}
   G -->|No| E4109
-  G -->|Sí| G2{"¿El usuario tiene teléfono de tres o más caracteres?"}
+  G -->|Sí| G2{"¿El perfil trae userId y un teléfono de tres o más caracteres?"}
   G2 -->|No| R500
   G2 -->|Sí| G3{"¿DynamoDB devolvió los intentos?"}
   G3 -->|No| R500
@@ -167,6 +169,8 @@ flowchart TD
   M -->|No| E4134
   M -->|Sí| R2000["2000"]
 ```
+
+El dibujo no incluye la falla al bajar de S3 el certificado `avc.jks`. Este endpoint no lo usa, pero comparte controlador con los que sí. Sin ese archivo el controlador no se crea y responde HTTP 500. [HttpOtpConfiguration.java · 50-71](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/configuration/httpclient/HttpOtpConfiguration.java#L50-L71), [SecureTransactionController.java · 53-56](https://github.com/gou-payments/EPD-DALE-PASARELA-DE-PAGOS-MS-backend-secure-transactions/blob/74a3eecd3168f3560e833d644222e701bc72cf28/src/main/java/com/avaldigitallabs/ms/infrastructure/entry/points/controller/SecureTransactionController.java#L53-L56)
 
 ### Llamada al servicio de token
 
