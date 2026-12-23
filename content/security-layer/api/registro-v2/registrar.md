@@ -93,7 +93,7 @@ sequenceDiagram
   autonumber
   participant C as Cliente
   participant S as Security Layer
-  participant O as Tabla de OTP
+  participant O as Tabla de registro de OTP
   participant G as Cognito
   participant L as Tabla de acceso
   participant Q as Cola de correo del administrador
