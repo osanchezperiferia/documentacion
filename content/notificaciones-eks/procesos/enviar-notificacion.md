@@ -106,7 +106,9 @@ Cada tipo toma de `parameters` sus propios datos y los envía en `CatalogueInfo`
 
 Los nombres de los datos y de las claves están en [CommonConstant.java · 53-78](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend/blob/44eb76bad72cf8c9cd10db4bcad9852e009782cc/src/main/java/com/avaldigitallabs/dale/domain/model/CommonConstant.java#L53-L78).
 
-Si falta una clave, el aviso se envía igual: el dato va solo con su nombre, sin valor. Lo mismo pasa si `#psw` no se puede descifrar; el error queda en el log. Se comprobó con un gateway simulado. [AvalPayCatalogueStrategy.java · 28-33](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend/blob/44eb76bad72cf8c9cd10db4bcad9852e009782cc/src/main/java/com/avaldigitallabs/dale/application/strategy/impl/AvalPayCatalogueStrategy.java#L28-L33)
+Si falta una clave que no es `#psw`, el aviso se envía igual: el dato va solo con su nombre, sin valor. Lo mismo pasa si `#psw` llega pero no se puede descifrar; el error queda en el log.
+
+Si falta `#psw`, en cambio, el descifrado lanza un `NullPointerException`, que el catálogo no atrapa. El aviso no se envía y el intento termina en `FAILED_RETRY`. [NotificationDataHandler.java · 65-70](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend/blob/44eb76bad72cf8c9cd10db4bcad9852e009782cc/src/main/java/com/avaldigitallabs/dale/application/handler/NotificationDataHandler.java#L65-L70), [AvalPayCatalogueStrategy.java · 28-33](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend/blob/44eb76bad72cf8c9cd10db4bcad9852e009782cc/src/main/java/com/avaldigitallabs/dale/application/strategy/impl/AvalPayCatalogueStrategy.java#L28-L33)
 
 ## Cómo funciona
 
@@ -216,6 +218,7 @@ Qué deja cada error:
 | Sin texto, pero con `parameters` y sin plantilla externa | `FAILED_RETRY` | Ninguno: es un `NullPointerException` | [Notification.java · 115-118](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend/blob/44eb76bad72cf8c9cd10db4bcad9852e009782cc/src/main/java/com/avaldigitallabs/dale/domain/model/notification/Notification.java#L115-L118) |
 | Un valor de `parameters` es nulo, sin plantilla externa | `FAILED_RETRY` | Ninguno: es un `NullPointerException` | [Notification.java · 116-118](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend/blob/44eb76bad72cf8c9cd10db4bcad9852e009782cc/src/main/java/com/avaldigitallabs/dale/domain/model/notification/Notification.java#L116-L118) |
 | Falta `parameters` en un tipo que lo necesita | `FAILED_RETRY` | Ninguno: es un `NullPointerException` | [RequestBodyFactory.java · 53-56](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend/blob/44eb76bad72cf8c9cd10db4bcad9852e009782cc/src/main/java/com/avaldigitallabs/dale/application/factory/RequestBodyFactory.java#L53-L56) |
+| Falta `#psw` en `refEnvioPJAvalpay` | `FAILED_RETRY` | Ninguno: es un `NullPointerException` | [AvalPayCatalogueStrategy.java · 28-33](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend/blob/44eb76bad72cf8c9cd10db4bcad9852e009782cc/src/main/java/com/avaldigitallabs/dale/application/strategy/impl/AvalPayCatalogueStrategy.java#L28-L33) |
 | Falta `typeDocument` o `numberDocument` | `FAILED_RETRY` | Ninguno: es un `NullPointerException` | [RequestBodyFactory.java · 34](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend/blob/44eb76bad72cf8c9cd10db4bcad9852e009782cc/src/main/java/com/avaldigitallabs/dale/application/factory/RequestBodyFactory.java#L34) |
 | Falla la tabla de plantillas | `FAILED_RETRY` | El mensaje del error | [NotificationDataHandler.java · 65-70](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend/blob/44eb76bad72cf8c9cd10db4bcad9852e009782cc/src/main/java/com/avaldigitallabs/dale/application/handler/NotificationDataHandler.java#L65-L70) |
 | No se obtiene el token de ATH | `FAILED_RETRY` | `CAN NOT GENERATE ATH TOKEN` | [AthTokenManager.java · 25-27](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend/blob/44eb76bad72cf8c9cd10db4bcad9852e009782cc/src/main/java/com/avaldigitallabs/dale/infraestructure/adapter/lib/token/AthTokenManager.java#L25-L27), [NotificationState.java · 9](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend/blob/44eb76bad72cf8c9cd10db4bcad9852e009782cc/src/main/java/com/avaldigitallabs/dale/domain/exception/NotificationState.java#L9) |
@@ -223,9 +226,9 @@ Qué deja cada error:
 
 `Notification` tiene una validación más, `Notification configuration missing`. No se alcanza en este proceso, porque el tipo siempre se configura antes. [Notification.java · 81-83](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend/blob/44eb76bad72cf8c9cd10db4bcad9852e009782cc/src/main/java/com/avaldigitallabs/dale/domain/model/notification/Notification.java#L81-L83), [NotificationDataHandler.java · 79](https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend/blob/44eb76bad72cf8c9cd10db4bcad9852e009782cc/src/main/java/com/avaldigitallabs/dale/application/handler/NotificationDataHandler.java#L79)
 
-Los `NullPointerException` fallan igual en cada intento, así que el mensaje da todas las vueltas hasta llegar al máximo. Las filas de validación, de datos que faltan y del gateway se comprobaron con un gateway simulado.
+Los `NullPointerException` fallan igual en cada intento, así que el mensaje da todas las vueltas hasta llegar al máximo.
 
-El primer rombo del primer diagrama ocurre antes del código del servicio. Si el mensaje no es un JSON válido, o `notificationType` no es `EMAIL` ni `SMS`, Micronaut escribe `Failed to process a message` en el log. El error no llega a la cola, así que el mensaje no se reintenta. Lo mismo pasa si falla dejar el reintento en la cola. Comprobado en `AbstractJMSListenerMethodProcessor` de micronaut-jms-core 2.0.0-M1; no se probó con una cola real.
+El primer rombo del primer diagrama ocurre antes del código del servicio. Si el mensaje no es un JSON válido, o `notificationType` no es `EMAIL` ni `SMS`, Micronaut escribe `Failed to process a message` en el log. El error no llega a la cola, así que el mensaje no se reintenta. Lo mismo pasa si falla dejar el reintento en la cola. Comprobado en `AbstractJMSListenerMethodProcessor` de micronaut-jms-core 2.0.0-M1.
 
 ### Plantilla
 
@@ -411,7 +414,7 @@ El body es el mismo `NotificationMessage` de la [Entrada](#body), con estos camb
 |---|---|
 | `attempt` | Los intentos ya hechos |
 | `userId` | El de la configuración, si no había llegado |
-| `resend` | Lo que calculó la llamada al gateway. No va si falló antes |
+| `resend` | Lo que calculó la llamada al gateway. Si el intento falló antes de esa llamada, conserva el valor que traía el mensaje, y no va si no traía ninguno |
 | `notificationType` | El de la plantilla, si se usó |
 | `subject` | El de la plantilla, si se usó y tenía valor |
 | `externalTemplateCode` | El de la plantilla, si lo tenía. En el siguiente intento ya no se busca la plantilla |
