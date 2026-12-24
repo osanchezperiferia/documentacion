@@ -11,7 +11,7 @@
   "tags": ["Java", "Micronaut", "DynamoDB"],
   "branch": "develop",
   "commit": "5fdbccbd5a5aa57068925f7f3a28b92cb2864af2",
-  "updated": "2026-12-18",
+  "updated": "2026-12-22",
   "status": "En revisión",
   "pages": {
     "": { "order": 1 },

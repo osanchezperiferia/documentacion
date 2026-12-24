@@ -82,7 +82,7 @@ Siempre abrir Claude u OpenCode en `C:\documentacion-avc`, nunca dentro de `viso
 ## 10. Decisiones tomadas y descartadas
 
 - Descartado: ocultar evidencias con un interruptor, vista previa de enlaces, colores por línea o líneas punteadas en los diagramas de contexto (las etiquetas ya dicen HTTP o SQS), un diccionario global, y el archivo de lecciones `AGENTS.md`.
-- Tomado: PDF sin fecha (la versión y el commit identifican la documentación), numeración continua en los exportes, nombres con el id del manifest y el certificado de S3 solo en Integraciones (en SDS Management quedó en el diccionario; es una diferencia menor aceptada).
+- Tomado: PDF sin fecha (la versión y el commit identifican la documentación), numeración continua en los exportes, nombres con el id del manifest y el certificado de S3 solo en Integraciones (en SDS Management, Notificaciones EKS, OTP Management y Secure Transactions quedó en el diccionario; es una diferencia menor aceptada).
 
 ## 11. Estado al 24 de diciembre de 2026
 
