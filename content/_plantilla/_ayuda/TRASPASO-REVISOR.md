@@ -7,7 +7,7 @@ Este documento resume las decisiones, reglas y forma de trabajo acordadas hasta 
 - Carpeta de trabajo: `C:\documentacion-avc`
   - `visor/`: el visor de documentación (React 18 + Vite + TypeScript). Es un repo git.
   - `repos/`: los repos de los microservicios. Son de solo lectura y la fuente de verdad.
-  - `.claude/commands/` y `.opencode/commands/`: los comandos. No están en git; sus copias versionadas están en `visor/content/_plantilla/_ayuda/`.
+  - `.claude/commands/` y `.opencode/commands/`: los comandos. No están en git; sus copias versionadas están en `visor/content/_plantilla/_ayuda/`. `.opencode/commands/` solo existe en los equipos donde se usa OpenCode.
 - Cada servicio documentado vive en `visor/content/<id>/`, con su `manifest.json`.
 - El molde terminado es `visor/content/qr-management/`. La guía es `visor/content/_plantilla/_ayuda/MOLDE-MICROSERVICIO.md`.
 
@@ -84,13 +84,13 @@ Siempre abrir Claude u OpenCode en `C:\documentacion-avc`, nunca dentro de `viso
 - Descartado: ocultar evidencias con un interruptor, vista previa de enlaces, colores por línea o líneas punteadas en los diagramas de contexto (las etiquetas ya dicen HTTP o SQS), un diccionario global, y el archivo de lecciones `AGENTS.md`.
 - Tomado: PDF sin fecha (la versión y el commit identifican la documentación), numeración continua en los exportes, nombres con el id del manifest y el certificado de S3 solo en Integraciones (en SDS Management quedó en el diccionario; es una diferencia menor aceptada).
 
-## 11. Estado al 16 de diciembre de 2026
+## 11. Estado al 24 de diciembre de 2026
 
-Documentados y revisados (6 de 21): qr-management, key-management, security-layer, qr-management-msc, sds-management y product-transactions.
+Documentados y revisados (21 de 21): todos los servicios de la tabla "Microservicios documentados" del [Inicio](../../inicio/index.md).
 
 Estados de avance: Documentado 40 % · Revisado 70 % (después de `/revisar-micro` y `/revisar-visor`) · Validado 90 % (un desarrollador del equipo lo lee y resuelve o acepta los Por validar; el manifest pasa a `"status": "Validado"`) · Publicado 100 % (paquete en Azure).
 
 Pendientes:
 - Mover el repo del visor de la cuenta personal al repositorio de la empresa, con todo su historial.
-- Documentar los 15 servicios restantes con el flujo de la sección 7.
+- Resolver o aceptar los 30 avisos Por validar, para pasar cada servicio a Validado.
 - Opcional: un resumen de avance generado desde los manifests.

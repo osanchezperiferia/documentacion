@@ -67,7 +67,7 @@ test/   pruebas de dominio con node:test
 - La estructura y las reglas están en content/_plantilla/_ayuda/MOLDE-MICROSERVICIO.md; el ejemplo terminado es content/qr-management/.
 - Regla de alcance: no se documenta el despliegue (Jenkins, pipeline, CI/CD, Kubernetes, Docker, Sonar).
 - Se usa el comando /documentar-micro <nombre-del-repo>; su copia versionada está en content/_plantilla/_ayuda/documentar-micro.md
-- El mismo comando existe para OpenCode en .opencode/commands/documentar-micro.md (sin argument-hint y con agent: build).
+- El mismo comando existe para OpenCode en .opencode/commands/documentar-micro.md (sin argument-hint y con agent: build). Esa carpeta no está en git y solo existe en los equipos donde se usa OpenCode; si falta, se recrea desde la copia versionada.
 - Revisar y corregir: /revisar-micro <id>, solo en Claude. Claude tiene la última palabra sobre lo que genere otra herramienta. Su copia versionada está en content/_plantilla/_ayuda/revisar-micro.md.
 - Las copias de Claude y de OpenCode de documentar-micro tienen las mismas reglas, incluida la calidad obligatoria de la Fase 2.
 - Revisión final de todo el visor: /revisar-visor (en Claude diagnostica y corrige; en OpenCode solo diagnostica).
