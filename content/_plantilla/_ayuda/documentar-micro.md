@@ -18,7 +18,7 @@ Fuentes de verdad:
 5. Nada de despliegue: ni Jenkins, pipeline, CI/CD, Kubernetes/k8s/EKS, Docker ni Sonar. Única excepción: application-k8s.yml, con la línea "No se usa en local; aplica solo en los ambientes donde se despliega el servicio".
 6. No inventes ni alteres datos. Todo dato lleva evidencia enlazada a GitHub en el commit completo. Si el código no responde una duda del propio servicio, va como "> **Por validar.**" con lo que falta. Si la duda es externa al servicio, no va.
 7. Redacción: los primeros párrafos de cada página los entiende alguien funcional; el resto, un desarrollador junior. Máximo 40 palabras por oración. Sin encabezados vacíos ni "No aplica".
-8. Las versiones de Java y de las librerías se toman de build.gradle o pom.xml, nunca de capturas ni del IDE. Si una librería interna no está en esa versión, se usa la más reciente.
+8. Las versiones de Java y de las librerías se toman de build.gradle o pom.xml, nunca de capturas ni del IDE. Si una librería interna no está en esa versión, aplica la regla de librerías internas de "Calidad obligatoria".
 
 ## Fase 1. Reconocimiento (solo en el chat, sin escribir archivos)
 Lee el repo completo y muéstrame:
@@ -58,6 +58,11 @@ Calidad obligatoria (igual que qr-management):
 - Ejemplos JSON con sangría de 2 espacios.
 - Tablas con un campo por fila, su tipo y si es obligatorio.
 - correr-en-local con "### Desde IntelliJ IDEA" y el procedimiento de librerías de qr-management.
+- Librerías internas, regla de disponibilidad:
+  - "Disponible" = el .jar está en repos/<repo>/librerias/.
+  - La versión que se documenta es la de build.gradle (o gradle.properties) del commit. Si ese .jar no está en la carpeta del repo, se documenta el que está en la carpeta y que usa el build.gradle local del repo.
+  - Si el repo no tiene carpeta librerias/ o no tiene el build.gradle modificado, la documentación dice qué .jar hay que copiar, con la versión del build.gradle, y de qué otro repo de repos/ se puede copiar. No se afirma que "compiló en una copia local".
+  - Nunca se documenta un .jar que no esté en ninguna carpeta librerias/ de repos/.
 - No inventes datos: cada campo, cabecera, código HTTP, propiedad y URL sale de una línea del código que enlazas como evidencia.
 
 ## Fase 3. Verificación y cierre

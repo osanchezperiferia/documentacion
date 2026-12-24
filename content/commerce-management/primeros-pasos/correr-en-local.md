@@ -70,7 +70,13 @@ dependencies {
 }
 ```
 
-Se usa la versión que indica `build.gradle`; si ese `.jar` no está disponible, la más reciente de esa librería. Hoy difiere una: `dale-portal-lib-encryption-utilities`, que `build.gradle` pide en 3.6.0-0.23 y se usa en 3.6.0-0.28. Todo lo que esta documentación dice de esa librería se comprobó en la 3.6.0-0.28.
+Se usa la versión que indica `build.gradle`; si ese `.jar` no está en `librerias/`, la que está en esa carpeta. Hoy difiere una: `dale-portal-lib-encryption-utilities`, que `build.gradle` pide en 3.6.0-0.23 y se usa en 3.6.0-0.28. Todo lo que esta documentación dice de esa librería se comprobó en la 3.6.0-0.28.
+
+`dale-pasarela-commons-1.1.0-6` no hace falta. Si aparece en `librerias/` y en un `build.gradle` ya preparado para local, se puede quitar:
+
+- `build.gradle` no la declara: solo pide las cuatro librerías de la tabla. [build.gradle · 41-44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/build.gradle#L41-L44), [build.gradle · 84-92](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-commerce-management/blob/f89a822327039fa0ea825117391315d865d68ed3/build.gradle#L84-L92)
+- Ninguna clase del servicio importa algo de ella, y ninguno de los otros cuatro `.jar` la usa.
+- Sin ella, el servicio compila con Java 11 y pasan sus 286 pruebas.
 
 Además, `dale-pasarela-application-log` deja de ir por `inpath` y va como `implementation`: AspectJ no la teje, y en local no salen en el log las líneas de las anotaciones de traza.
 

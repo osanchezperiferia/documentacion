@@ -70,16 +70,16 @@ dependencies {
     implementation name: 'dale-pasarela-commons-1.1.0-6', ext: 'jar'
     implementation name: 'dale-portal-lib-analytics-queuer-3.6.0-0.5', ext: 'jar'
     implementation name: 'dale-portal-lib-encryption-utilities-3.6.0-0.28', ext: 'jar'
-    implementation name: 'dale-portal-lib-redis-utilities-3.6.0-0.18', ext: 'jar'
+    implementation name: 'dale-portal-lib-redis-utilities-3.6.0-0.15', ext: 'jar'
 }
 ```
 
-Se usa la versión que indica `build.gradle`; si ese `.jar` no está disponible, la más reciente de esa librería que sirva. Hoy difieren dos:
+Se usa la versión que indica `build.gradle`; si ese `.jar` no está en `librerias/`, la que está en esa carpeta. Hoy difieren dos:
 
 | Librería | Pide `build.gradle` | Se usa | Por qué |
 |---|---|---|---|
 | `dale-pasarela-commons` | 1.1.0-18 | 1.1.0-6 | La 1.2.0 es más reciente, pero no trae la clase `Util` que usa el código. [AthTokenManager.java · 23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/src/main/java/com/avaldigitallabs/commerceportal/ms/otp/management/infraestructure/adapter/lib/token/AthTokenManager.java#L23) |
-| `dale-portal-lib-redis-utilities` | 3.6.0-0.8 | 3.6.0-0.18 | Es la más reciente disponible |
+| `dale-portal-lib-redis-utilities` | 3.6.0-0.8 | 3.6.0-0.15 | La 3.6.0-0.8 no está entre los `.jar` disponibles; la 3.6.0-0.15 es la que está en `librerias/` |
 
 Con ese cambio el código del servicio compila con Java 11. Se comprobó en una copia del repositorio.
 
@@ -91,7 +91,7 @@ Además, `dale-pasarela-application-log` deja de ir por `inpath` y va como `impl
 
 `./gradlew test` no termina bien en este commit, por dos motivos. Ninguno impide arrancar el servicio.
 
-- **Dos clases de prueba no compilan** con la librería de Redis 3.6.0-0.18: `UserCacheServiceTest` y `UserCacheLibraryTest`. Crean `UserModel` con 16 datos y esa versión pide 17. [UserCacheServiceTest.java (test) · 57-74](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/src/test/java/com/avaldigitallabs/commerceportal/ms/otp/management/domain/port/service/UserCacheServiceTest.java#L57-L74)
+- **Dos clases de prueba no compilan** con la librería de Redis 3.6.0-0.15: `UserCacheServiceTest` y `UserCacheLibraryTest`. Crean `UserModel` con 16 datos y esa versión pide 17. [UserCacheServiceTest.java (test) · 57-74](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/src/test/java/com/avaldigitallabs/commerceportal/ms/otp/management/domain/port/service/UserCacheServiceTest.java#L57-L74)
 - **Dos pruebas de `HttpClientOtpTimeoutContextTest` fallan** con cualquier versión. Configuran `otp.integration.timeout.seconds`, pero el código lee `otp.management.integration.timeout.seconds`. Ver [Inconsistencias](../configuracion/inconsistencias.md#configuración). [HttpClientOtpTimeoutContextTest.java (test) · 24](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/src/test/java/com/avaldigitallabs/commerceportal/ms/otp/management/infraestructure/configuration/httpclient/HttpClientOtpTimeoutContextTest.java#L24), [IntegrationTimeoutProperties.java · 22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-otp-management/blob/f0a5854ed005aa9a4b394729d95b4b271285634b/src/main/java/com/avaldigitallabs/commerceportal/ms/otp/management/infraestructure/configuration/httpclient/IntegrationTimeoutProperties.java#L22)
 
 Sin las dos clases que no compilan, pasan 97 de las 99 pruebas restantes. Se comprobó en una copia del repositorio.

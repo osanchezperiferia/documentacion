@@ -29,7 +29,7 @@ No hace falta Redis: `build.gradle` declara el cliente `jedis`, pero ningún có
 
 Hay que hacer este procedimiento porque esas librerías no están en Maven Central, y Maven Central es el único repositorio que declara `build.gradle`. Sin él, Gradle no las encuentra y el proyecto no compila. [build.gradle · 21-23](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/build.gradle#L21-L23)
 
-1. **Conseguir los `.jar`** de las tres librerías: vienen en el archivo `Librerias.7z`, en el SharePoint del Portal GOU, en la carpeta [Documentos compartidos › General › EPD - AvalPay(GOU) › Backend › Fuentes](https://periferiaitgroup.sharepoint.com/sites/PortalGOU/Documentos%20compartidos/Forms/AllItems.aspx?id=%2Fsites%2FPortalGOU%2FDocumentos%20compartidos%2FGeneral%2FEPD%20%2D%20AvalPay%28GOU%29%2FBackend%2FFuentes&sortField=Created&isAscending=false&viewid=a15b782f%2De99a%2D4146%2D951f%2D95daa5c20793&sharingv2=true&fromShare=true&at=9&CID=bfb83293%2Dca30%2D4d9a%2D9d27%2D0703a462d27d&FolderCTID=0x012000D813D0A17C6B494DBC249956AC7A41B1&pageCorrelationId=afb70ea2%2Df025%2Db000%2Dc29b%2De1b686ae873d&timeStamp=1778597912163&share=cgo9UwlvxgE5R5MT1vISD6nREgUDukZBvfwxP%2Di8K7BI5pugpQ). Hay que descomprimirlo.
+1. **Copiar los `.jar`** de las tres librerías desde otros repositorios del equipo, como indica [De dónde se copia cada .jar](#de-dónde-se-copia-cada-jar). Si no tienes esos repositorios preparados, busca los mismos archivos en `Librerias.7z`, en el SharePoint del Portal GOU, en la carpeta [Documentos compartidos › General › EPD - AvalPay(GOU) › Backend › Fuentes](https://periferiaitgroup.sharepoint.com/sites/PortalGOU/Documentos%20compartidos/Forms/AllItems.aspx?id=%2Fsites%2FPortalGOU%2FDocumentos%20compartidos%2FGeneral%2FEPD%20%2D%20AvalPay%28GOU%29%2FBackend%2FFuentes&sortField=Created&isAscending=false&viewid=a15b782f%2De99a%2D4146%2D951f%2D95daa5c20793&sharingv2=true&fromShare=true&at=9&CID=bfb83293%2Dca30%2D4d9a%2D9d27%2D0703a462d27d&FolderCTID=0x012000D813D0A17C6B494DBC249956AC7A41B1&pageCorrelationId=afb70ea2%2Df025%2Db000%2Dc29b%2De1b686ae873d&timeStamp=1778597912163&share=cgo9UwlvxgE5R5MT1vISD6nREgUDukZBvfwxP%2Di8K7BI5pugpQ). Hay que descomprimirlo y usar las versiones de la tabla.
 2. **Crear la carpeta `librerias/`** en la raíz del proyecto, junto a `build.gradle`, y poner ahí los `.jar`.
 3. **Comentar en `build.gradle` las dependencias remotas** de esas librerías: la de `inpath` y las dos de `implementation`.
 4. **Agregar las dependencias a los `.jar` locales**: un repositorio `flatDir` que apunta a `librerias/` y una línea `implementation name: '<archivo sin .jar>', ext: 'jar'` por cada `.jar`.
@@ -64,11 +64,21 @@ dependencies {
 }
 ```
 
-Se usa la versión que indica `build.gradle`; si ese `.jar` no está disponible, la más reciente de esa librería. Hoy las tres coinciden con la versión pedida. El proyecto compiló con este cambio en una copia local.
+Los tres `.jar` son de la versión que indica `build.gradle`.
 
 Además, `dale-pasarela-application-log` deja de ir por `inpath` y va como `implementation`: AspectJ no la teje, y en local no salen en el log las líneas de las anotaciones de traza.
 
 > **Advertencia.** Este cambio es solo para correr en local. La carpeta `librerias/` y el cambio de `build.gradle` no se suben al repositorio. `.gitignore` ya ignora los `.jar`, pero `build.gradle` aparece como modificado: no lo incluyas en un commit. [.gitignore · 150](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-legal-matter/blob/97322041c057d405bd585f1df660bdf88cc67b3e/.gitignore#L150)
+
+### De dónde se copia cada .jar
+
+El repositorio no trae la carpeta `librerias/`. Estos son los archivos que hay que copiar y los repositorios que ya los tienen en la suya, en un equipo preparado para correr en local:
+
+| Archivo | Se copia de `librerias/` de |
+|---|---|
+| `dale-pasarela-application-log-1.0.6-0.jar` | `EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection` |
+| `dale-portal-lib-analytics-queuer-3.6.0-0.5.jar` | `EPD-PORTAL-COMERCIO-QR-BACK-qr-management` o `EPD-PORTAL-COMERCIO-QR-BACK-otp-management` |
+| `dale-portal-lib-encryption-utilities-3.6.0-0.25.jar` | `EPD-DALE-PASARELA-DE-PAGOS-MS-account-selection` o `EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation` |
 
 ## Configuración mínima
 

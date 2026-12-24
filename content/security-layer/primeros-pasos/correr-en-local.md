@@ -27,14 +27,14 @@ Los listeners de las colas sí crean al arrancar las clases que dependen de Redi
 | Librería (grupo:nombre:versión) | Para qué la usa el servicio | Evidencia |
 |---|---|---|
 | `com.avaldigitallabs.lib:dale-pasarela-application-log:1.0.7-0` | Las anotaciones `@InboundTrace`, `@OutboundTrace` y `@TraceLogging`, que escriben en el log la entrada y la salida de los métodos. Se agrega con `inpath`, que es como el plugin de AspectJ la teje en el código | [build.gradle · 2](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/build.gradle#L2), [build.gradle · 38-41](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/build.gradle#L38-L41), [DisableUserListener.java · 15](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/queue/DisableUserListener.java#L15) |
-| `com.avaldigitallabs.lib:dale-pasarela-commons:1.0.0-1` | `UserDataService`, que lee de la caché los datos del usuario, y `JwtManger`, que lee los tokens JWT | [build.gradle · 62](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/build.gradle#L62), [UserCacheLibrary.java · 17-19](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/cache/UserCacheLibrary.java#L17-L19) |
+| `com.avaldigitallabs.lib:dale-pasarela-commons:1.0.0-1` | `JwtManger`, que firma el token JWT con el menú del usuario | [build.gradle · 62](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/build.gradle#L62), [FindMenuByGroupDynamodbDao.java · 86](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/dao/dynamodb/FindMenuByGroupDynamodbDao.java#L86) |
 | `com.avaldigitallabs.lib:dale-portal-lib-encryption-utilities:3.6.0-0.26` | Las clases que descifran con AES y RSA, y el filtro de sesión | [build.gradle · 81-83](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/build.gradle#L81-L83), [AESDecryptionLibrary.java · 9-20](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/cipher/AESDecryptionLibrary.java#L9-L20) |
 | `com.avaldigitallabs.lib:dale-portal-lib-analytics-queuer:3.6.0-0.5` | `AnalyticMessageService`, que envía los eventos de analítica | [build.gradle · 84-86](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/build.gradle#L84-L86), [AnalyticEventLibrary.java · 22-36](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/analytic/AnalyticEventLibrary.java#L22-L36) |
 | `com.avaldigitallabs.lib:dale-portal-lib-redis-utilities:3.6.0-0.12` | `UserDataService`, que lee de Redis los datos del usuario | [build.gradle · 87-89](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/build.gradle#L87-L89), [UserCacheLibrary.java · 17-19](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/src/main/java/com/avaldigitallabs/commerceportal/ms/security/layer/infraestructure/adapter/cache/UserCacheLibrary.java#L17-L19) |
 
 Hay que hacer este procedimiento porque esas librerías no están en Maven Central, y Maven Central es el único repositorio que declara `build.gradle`. Sin él, Gradle no las encuentra y el proyecto no compila. [build.gradle · 22-24](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/build.gradle#L22-L24)
 
-1. **Conseguir los `.jar`** de las cinco librerías: vienen en el archivo `Librerias.7z`, en el SharePoint del Portal GOU, en la carpeta [Documentos compartidos › General › EPD - AvalPay(GOU) › Backend › Fuentes](https://periferiaitgroup.sharepoint.com/sites/PortalGOU/Documentos%20compartidos/Forms/AllItems.aspx?id=%2Fsites%2FPortalGOU%2FDocumentos%20compartidos%2FGeneral%2FEPD%20%2D%20AvalPay%28GOU%29%2FBackend%2FFuentes&sortField=Created&isAscending=false&viewid=a15b782f%2De99a%2D4146%2D951f%2D95daa5c20793&sharingv2=true&fromShare=true&at=9&CID=bfb83293%2Dca30%2D4d9a%2D9d27%2D0703a462d27d&FolderCTID=0x012000D813D0A17C6B494DBC249956AC7A41B1&pageCorrelationId=afb70ea2%2Df025%2Db000%2Dc29b%2De1b686ae873d&timeStamp=1778597912163&share=cgo9UwlvxgE5R5MT1vISD6nREgUDukZBvfwxP%2Di8K7BI5pugpQ). Hay que descomprimirlo.
+1. **Copiar los `.jar`** de las cinco librerías desde otros repositorios del equipo, como indica [De dónde se copia cada .jar](#de-dónde-se-copia-cada-jar). Si no tienes esos repositorios preparados, busca los mismos archivos en `Librerias.7z`, en el SharePoint del Portal GOU, en la carpeta [Documentos compartidos › General › EPD - AvalPay(GOU) › Backend › Fuentes](https://periferiaitgroup.sharepoint.com/sites/PortalGOU/Documentos%20compartidos/Forms/AllItems.aspx?id=%2Fsites%2FPortalGOU%2FDocumentos%20compartidos%2FGeneral%2FEPD%20%2D%20AvalPay%28GOU%29%2FBackend%2FFuentes&sortField=Created&isAscending=false&viewid=a15b782f%2De99a%2D4146%2D951f%2D95daa5c20793&sharingv2=true&fromShare=true&at=9&CID=bfb83293%2Dca30%2D4d9a%2D9d27%2D0703a462d27d&FolderCTID=0x012000D813D0A17C6B494DBC249956AC7A41B1&pageCorrelationId=afb70ea2%2Df025%2Db000%2Dc29b%2De1b686ae873d&timeStamp=1778597912163&share=cgo9UwlvxgE5R5MT1vISD6nREgUDukZBvfwxP%2Di8K7BI5pugpQ). Hay que descomprimirlo y usar las versiones de la tabla.
 2. **Crear la carpeta `librerias/`** en la raíz del proyecto, junto a `build.gradle`, y poner ahí los `.jar`.
 3. **Comentar en `build.gradle` las dependencias remotas** de esas librerías: la de `inpath` y las cuatro de `implementation`.
 4. **Agregar las dependencias a los `.jar` locales**: un repositorio `flatDir` que apunta a `librerias/` y una línea `implementation name: '<archivo sin .jar>', ext: 'jar'` por cada `.jar`.
@@ -70,21 +70,33 @@ dependencies {
 
     implementation name: 'dale-pasarela-application-log-1.0.7-0', ext: 'jar'
     implementation name: 'dale-pasarela-commons-1.1.0-6', ext: 'jar'
-    implementation name: 'dale-portal-lib-encryption-utilities-3.6.0-0.28', ext: 'jar'
+    implementation name: 'dale-portal-lib-encryption-utilities-3.6.0-0.26', ext: 'jar'
     implementation name: 'dale-portal-lib-analytics-queuer-3.6.0-0.5', ext: 'jar'
-    implementation name: 'dale-portal-lib-redis-utilities-3.6.0-0.15', ext: 'jar'
+    implementation name: 'dale-portal-lib-redis-utilities-3.6.0-0.12', ext: 'jar'
 }
 ```
 
-Se usa la versión que indica `build.gradle`; si ese `.jar` no está disponible, la más reciente de esa librería. Hoy difieren tres:
+Se usa la versión que indica `build.gradle`. Hoy difiere una, porque ese `.jar` no está en la carpeta `librerias/` de ningún repositorio:
 
-- `dale-pasarela-commons`: `build.gradle` pide 1.0.0-1 y se usa 1.1.0-6.
-- `dale-portal-lib-encryption-utilities`: `build.gradle` pide 3.6.0-0.26 y se usa 3.6.0-0.28.
-- `dale-portal-lib-redis-utilities`: `build.gradle` pide 3.6.0-0.12 y se usa 3.6.0-0.15.
+| Librería | Pide `build.gradle` | Se usa | Por qué |
+|---|---|---|---|
+| `dale-pasarela-commons` | 1.0.0-1 | 1.1.0-6 | La 1.0.0-1 no está disponible. La 1.1.0-6 trae `JwtManger`, y es la que usa en local QR Management, que también pide la 1.0.0-1 |
 
 Además, `dale-pasarela-application-log` deja de ir por `inpath` y va como `implementation`: AspectJ no la teje, y en local no salen en el log las líneas de las anotaciones de traza.
 
 > **Advertencia.** Este cambio es solo para correr en local. La carpeta `librerias/` y el cambio de `build.gradle` no se suben al repositorio. `.gitignore` ya ignora los `.jar`, pero `build.gradle` aparece como modificado: no lo incluyas en un commit. [.gitignore · 152-153](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-security-layer/blob/5059b968a1abbd79f957bd60e2303dedd814ea2f/.gitignore#L152-L153)
+
+### De dónde se copia cada .jar
+
+El repositorio no trae la carpeta `librerias/`. Estos son los archivos que hay que copiar y los repositorios que ya los tienen en la suya, en un equipo preparado para correr en local:
+
+| Archivo | Se copia de `librerias/` de |
+|---|---|
+| `dale-pasarela-application-log-1.0.7-0.jar` | `EPD-PORTAL-COMERCIO-QR-BACK-qr-management` o `EPD-PORTAL-COMERCIO-QR-BACK-otp-management` |
+| `dale-pasarela-commons-1.1.0-6.jar` | `EPD-PORTAL-COMERCIO-QR-BACK-qr-management` o `EPD-PORTAL-COMERCIO-QR-BACK-otp-management` |
+| `dale-portal-lib-encryption-utilities-3.6.0-0.26.jar` | `EPD-DALE-PASARELA-DE-PAGOS-MS-terms-conditions-data-treatment` o `EPD-DALE-PASARELA-DE-PAGOS-MS-product-bond-gateway` |
+| `dale-portal-lib-analytics-queuer-3.6.0-0.5.jar` | `EPD-PORTAL-COMERCIO-QR-BACK-qr-management` o `EPD-PORTAL-COMERCIO-QR-BACK-otp-management` |
+| `dale-portal-lib-redis-utilities-3.6.0-0.12.jar` | `EPD-DALE-PASARELA-DE-PAGOS-MS-terms-conditions-data-treatment` o `EPD-DALE-PASARELA-DE-PAGOS-MS-product-bond-gateway` |
 
 ## Configuración mínima
 
