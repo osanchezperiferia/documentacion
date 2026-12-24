@@ -1,0 +1,88 @@
+{
+  "id": "notificaciones-eks",
+  "name": "Notificaciones EKS",
+  "description": "Envía los avisos del portal de comercios a un gateway externo: lee cada pedido de una cola, arma el aviso según su tipo y lo reintenta si falla.",
+  "group": "Microservicios",
+  "order": 21,
+  "repo": "https://github.com/gou-payments/EPD-LINK_DE_PAGOS-MS-notificaciones-eks-backend",
+  "version": "1.0.7",
+  "icon": "code",
+  "badge": "NE",
+  "tags": [
+    "Java",
+    "Micronaut",
+    "SQS"
+  ],
+  "branch": "develop",
+  "commit": "44eb76bad72cf8c9cd10db4bcad9852e009782cc",
+  "updated": "2026-12-24",
+  "status": "En revisión",
+  "pages": {
+    "": {
+      "order": 1
+    },
+    "primeros-pasos/correr-en-local": {
+      "order": 2
+    },
+    "arquitectura": {
+      "order": 3
+    },
+    "arquitectura/contexto": {
+      "order": 4
+    },
+    "arquitectura/contenedores": {
+      "order": 5
+    },
+    "arquitectura/componentes": {
+      "order": 6
+    },
+    "arquitectura/desviaciones": {
+      "order": 7
+    },
+    "arquitectura/datos": {
+      "order": 8
+    },
+    "arquitectura/integraciones": {
+      "order": 9
+    },
+    "api": {
+      "order": 10,
+      "postman": true
+    },
+    "procesos": {
+      "order": 11
+    },
+    "procesos/enviar-notificacion": {
+      "order": 12
+    },
+    "configuracion": {
+      "order": 13
+    },
+    "configuracion/archivos-y-variables": {
+      "order": 14
+    },
+    "configuracion/propiedades": {
+      "order": 15
+    },
+    "configuracion/inconsistencias": {
+      "order": 16
+    }
+  },
+  "sections": {
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "api": {
+      "title": "API"
+    },
+    "procesos": {
+      "title": "Procesos asíncronos"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
+  }
+}
