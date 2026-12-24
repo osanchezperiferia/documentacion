@@ -96,6 +96,7 @@ Se crea una configuración de tipo Application en Run → Edit Configurations.
 | Clase principal | `com.avaldigitallabs.commerceportal.ms.Application` (`mainClass` de `build.gradle`) [build.gradle · 11](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/build.gradle#L11) |
 | Argumentos del programa | Los del bloque de abajo, en una sola línea y separados por un espacio |
 | Directorio de trabajo | La raíz del repositorio |
+| Variables de entorno | Ninguna para probar sin AWS. Con Parameter Store, `MICRONAUT_ENVIRONMENTS=ec2`, `DALE_ENVIRONMENT=<ambiente>` y `AWS_REGION=<región>`, separadas por punto y coma. Ver [Configuración mínima](#configuración-mínima) |
 
 **Estructura · argumentos del programa en IntelliJ**
 

@@ -19,6 +19,14 @@ No hay ningún endpoint para lanzar una tarea a mano ni para consultar su result
 ## Cómo responde la API
 
 - **Éxito:** HTTP 200 con el estado en `status`. Se comprobó arrancando el servicio en local.
+- **Servicio con problemas:** HTTP 503, también con el estado en `status`.
+
+| Caso | HTTP | Cuerpo |
+|---|---|---|
+| Las comprobaciones de Micronaut salen bien | 200 | `{"status":"UP"}` |
+| Una comprobación da `DOWN`, como la del espacio libre en disco | 503 | `{"status":"DOWN"}` |
+
+El 503 sale de `HealthEndpoint` y la comprobación del disco, de `DiskSpaceIndicator`, los dos en micronaut-management 3.0.0. No se probó con una llamada.
 
 **Salida · lo que responde**
 

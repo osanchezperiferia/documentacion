@@ -85,9 +85,9 @@ Si también falla el envío de `users-empty`, la tarea se corta con error. Lo qu
 | DynamoDB responde un error al leer | Escribe `Error when find all logins data` en el log, vacía la lista y sigue como si no hubiera usuarios. El evento sale como éxito, igual que cuando de verdad no hay ninguno | [LoginDynamoDao.java · 96-99](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/java/com/avaldigitallabs/commerceportal/ms/scheduler/infraestructure/adapter/dao/LoginDynamoDao.java#L96-L99), [ExpirePassService.java · 48-55](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/java/com/avaldigitallabs/commerceportal/ms/scheduler/domain/service/ExpirePassService.java#L48-L55) |
 | Otro error al leer, como uno de red | La tarea se corta. Si ya había usuarios elegidos, quedan en la lista. Ver [Una sola lista para las tres tareas](index.md#una-sola-lista-para-las-tres-tareas) | [LoginDynamoDao.java · 79-99](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/java/com/avaldigitallabs/commerceportal/ms/scheduler/infraestructure/adapter/dao/LoginDynamoDao.java#L79-L99) |
 | `pwUpdateDate` falta | Cuenta 0 días, así que no elige al usuario | [LoginDynamoDao.java · 102-118](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/java/com/avaldigitallabs/commerceportal/ms/scheduler/infraestructure/adapter/dao/LoginDynamoDao.java#L102-L118) |
-| No se puede guardar la fila | La tarea se corta y los usuarios que faltaban no se procesan | [ExpirePassService.java · 59-74](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/java/com/avaldigitallabs/commerceportal/ms/scheduler/domain/service/ExpirePassService.java#L59-L74) |
-| La fila no tiene `username`, `loginDate` o `expirationDate` | La fila ya quedó marcada, pero armar el evento falla y la tarea se corta. La siguiente ejecución no lo elige | [ExpirePassService.java · 62-71](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/java/com/avaldigitallabs/commerceportal/ms/scheduler/domain/service/ExpirePassService.java#L62-L71) |
-| No se puede enviar el evento | Lo mismo: la fila queda marcada y la tarea se corta | [ExpirePassService.java · 62-71](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/java/com/avaldigitallabs/commerceportal/ms/scheduler/domain/service/ExpirePassService.java#L62-L71) |
+| No se puede guardar la fila | La tarea se corta. Ese usuario y los que faltaban no se procesan en esta ejecución, pero siguen en la lista. Ver [Una sola lista para las tres tareas](index.md#una-sola-lista-para-las-tres-tareas) | [ExpirePassService.java · 59-74](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/java/com/avaldigitallabs/commerceportal/ms/scheduler/domain/service/ExpirePassService.java#L59-L74) |
+| La fila no tiene `username`, `loginDate` o `expirationDate` | La fila ya quedó marcada, pero armar el evento falla y la tarea se corta. El usuario sigue en la lista y la siguiente tarea lo procesa otra vez. Sin `username` o sin `loginDate`, las tres tareas fallan en él | [ExpirePassService.java · 62-71](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/java/com/avaldigitallabs/commerceportal/ms/scheduler/domain/service/ExpirePassService.java#L62-L71) |
+| No se puede enviar el evento | La fila queda marcada y la tarea se corta. El usuario sigue en la lista y la siguiente tarea lo procesa otra vez | [ExpirePassService.java · 62-71](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/java/com/avaldigitallabs/commerceportal/ms/scheduler/domain/service/ExpirePassService.java#L62-L71) |
 
 ### Mensaje a la cola de analítica
 
@@ -106,12 +106,13 @@ Deja constancia de lo que hizo la tarea. El envío lo hace la librería `dale-po
 | `details` | Lista | Pares `key` y `value`. Ver la tabla siguiente |
 | `audit.application` | Texto | Configuración: `analytics-logging.application-name`, `SCHEDULER` |
 | `audit.channel` | Texto | Configuración: `analytics-logging.channel`, `PORTAL` |
+| `audit.transactionId` | Texto | Generado: un UUID nuevo por evento |
 | `audit.requestId` | Texto | Generado: un UUID nuevo por evento |
 | `source` | Objeto | Vacío |
 
 [ExpiredPassUserAnalyticEvent.java · 28-44](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/java/com/avaldigitallabs/commerceportal/ms/scheduler/infraestructure/adapter/analytic/ExpiredPassUserAnalyticEvent.java#L28-L44), [ExpiredPassUserAnalyticEvent.java · 57-88](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/java/com/avaldigitallabs/commerceportal/ms/scheduler/infraestructure/adapter/analytic/ExpiredPassUserAnalyticEvent.java#L57-L88), [application.yml · 26-39](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/resources/application.yml#L26-L39)
 
-El código también llena `clientIdType`, `clientId` y `advisorId` con texto vacío, y `transactionId` con un UUID. Ninguno de los cuatro sale en el JSON, según la prueba hecha con la librería 3.0.0-0.3. [ExpiredPassUserAnalyticEvent.java · 76-85](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/java/com/avaldigitallabs/commerceportal/ms/scheduler/infraestructure/adapter/analytic/ExpiredPassUserAnalyticEvent.java#L76-L85)
+El código también llena `clientIdType`, `clientId` y `advisorId` con texto vacío. Ninguno de los tres sale en el JSON, según la prueba hecha con la librería 3.0.0-0.3. [ExpiredPassUserAnalyticEvent.java · 76-85](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/src/main/java/com/avaldigitallabs/commerceportal/ms/scheduler/infraestructure/adapter/analytic/ExpiredPassUserAnalyticEvent.java#L76-L85)
 
 | Evento | `details` | Evidencia |
 |---|---|---|
@@ -149,6 +150,7 @@ El código también llena `clientIdType`, `clientId` y `advisorId` con texto vac
   "audit": {
     "application": "SCHEDULER",
     "channel": "PORTAL",
+    "transactionId": "00000000-0000-0000-0000-000000000002",
     "requestId": "00000000-0000-0000-0000-000000000001"
   },
   "source": {}
