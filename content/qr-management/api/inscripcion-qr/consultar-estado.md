@@ -33,7 +33,7 @@ Sigue las reglas de [Cómo responde la API](../index.md#cómo-responde-la-api).
 
 | HTTP | `statusCode` | Cuándo ocurre |
 |---|---|---|
-| 200 | Solo con `status` `05` | El comercio tiene filas de inscripción. Responde `status` y `updateDate` de una de ellas, y `description` y `statusCode` si esa fila los tiene |
+| 200 | — | El comercio tiene filas de inscripción. Responde `status` y `updateDate` de una de ellas, y `description` si esa fila lo tiene |
 | 200 | — | El comercio no tiene filas. Solo responde `description`: `CAN NOT FIND QR REGISTRATION` |
 | 412 | `"01"` | Falta la cabecera `idcommerce` o llega vacía. `message`: `INVALID COMMERCE ID` |
 | 500 | — | Falló la consulta a la tabla |
@@ -42,7 +42,9 @@ Si el comercio tiene varias filas, devuelve la de `status` más alto, comparado 
 
 Si dos filas tienen el mismo `status`, por ejemplo dos inscripciones que llegaron a `06`, devuelve la más antigua. La consulta a `registry-index` no pide otro orden, así que DynamoDB entrega las filas de menor a mayor `updateDate`, y `Stream.max` conserva la primera de las empatadas. [QrTraceRegisterDaoDynamodb.java · 42-51](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/dynamodb/QrTraceRegisterDaoDynamodb.java#L42-L51)
 
-`description` y `statusCode` solo traen valor en dos pasos; en los demás no aparecen en la respuesta.
+> **Advertencia.** `statusCode` no llega a la respuesta. El código lo lee de `registry-index`, que no lo proyecta. Las dos tablas siguientes dicen qué guarda la fila; para ver el `statusCode` de un `05` hay que leerla en la tabla. Confirmado en AWS con `describe-table` el 2026-12-24, en el ambiente de desarrollo.
+
+En la fila, `description` y `statusCode` solo traen valor en dos pasos.
 
 | `status` | `description` | `statusCode` | Evidencia |
 |---|---|---|---|
@@ -81,8 +83,7 @@ En todos los casos, si el mensaje contiene `queryCommerce-> Mensaje->` y `Additi
 {
   "status": "05",
   "updateDate": 1796896800000,
-  "description": "Mensaje de error del servicio externo",
-  "statusCode": "400"
+  "description": "Mensaje de error del servicio externo"
 }
 ```
 
@@ -134,7 +135,7 @@ sequenceDiagram
 2. Si el valor está vacío o no llegó, el servicio lanza un error que el manejador de excepciones convierte en HTTP 412. [RetrieveRegisterQrStatusService.java · 38-42](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/RetrieveRegisterQrStatusService.java#L38-L42), [QrRegisterStatusExceptionHandler.java · 28-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/QrRegisterStatusExceptionHandler.java#L28-L38)
 3. El DAO consulta el índice `registry-index` con el `idCommerce`. [QrTraceRegisterDaoDynamodb.java · 42-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/dynamodb/QrTraceRegisterDaoDynamodb.java#L42-L48) Ficha en el diccionario de datos: [Tabla de inscripciones](../../arquitectura/datos.md#tabla-de-inscripciones).
 4. Lee todas las filas del comercio, de todas las páginas del resultado. [QrTraceRegisterDaoDynamodb.java · 49-50](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/dynamodb/QrTraceRegisterDaoDynamodb.java#L49-L50)
-5. Se queda con la fila de `status` más alto y responde sus cuatro campos. [QrTraceRegisterDaoDynamodb.java · 51-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/dynamodb/QrTraceRegisterDaoDynamodb.java#L51-L57)
+5. Se queda con la fila de `status` más alto y responde sus campos. `statusCode` llega vacío del índice y no aparece. [QrTraceRegisterDaoDynamodb.java · 51-57](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/dao/dynamodb/QrTraceRegisterDaoDynamodb.java#L51-L57)
 6. Sin filas, el servicio responde solo `description` con `CAN NOT FIND QR REGISTRATION`. [RetrieveRegisterQrStatusService.java · 44-48](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/service/RetrieveRegisterQrStatusService.java#L44-L48)
 
 ### Flujo
@@ -152,7 +153,7 @@ flowchart TD
   F -->|Sí| G["Elige la fila de status más alto"]
   G --> H{"¿Qué status tiene?"}
   H -->|"04"| R04["HTTP 200 con status, updateDate y la llave en description"]
-  H -->|"05"| R05["HTTP 200 con status, updateDate, el error en description y statusCode"]
+  H -->|"05"| R05["HTTP 200 con status, updateDate, y el error en description"]
   H -->|"Otro"| ROTRO["HTTP 200 con status y updateDate"]
 ```
 
@@ -167,4 +168,4 @@ flowchart TD
 | Tabla de inscripciones | Se lee por el índice `registry-index`; no se modifica. Ver [Dónde se guarda el estado](../../procesos/inscripcion-qr.md#dónde-se-guarda-el-estado) | [QrTraceRegisterDynamodbTable.java · 47-62](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/infraestructure/adapter/table/QrTraceRegisterDynamodbTable.java#L47-L62) |
 | Manejador de excepciones | Convierte el comercio vacío en HTTP 412 con `statusCode` y `message` | [QrRegisterStatusExceptionHandler.java · 28-38](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/application/handler/exception/QrRegisterStatusExceptionHandler.java#L28-L38) |
 | Estados de error | Define el código `01`. También define `02` y `03`, que este endpoint no devuelve | [QrRegisterStatusState.java · 16-18](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/exception/QrRegisterStatusState.java#L16-L18) |
-| Respuesta | Los cuatro campos que puede devolver: `status`, `updateDate`, `description` y `statusCode` | [QrRegisterStatusDto.java · 16-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/dto/QrRegisterStatusDto.java#L16-L22) |
+| Respuesta | Define `status`, `updateDate`, `description` y `statusCode`. El último no llega, por la proyección del índice | [QrRegisterStatusDto.java · 16-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management/blob/902170f8902299df589530ce85455594bd45a41f/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/management/domain/model/dto/QrRegisterStatusDto.java#L16-L22) |

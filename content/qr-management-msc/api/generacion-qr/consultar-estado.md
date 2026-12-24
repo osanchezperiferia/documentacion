@@ -153,7 +153,7 @@ Ficha en el diccionario de datos: [Tabla de trazas](../../arquitectura/datos.md#
 - **Lectura:** eventual, con `consistentRead` en `false`. Una traza recién escrita puede tardar en aparecer. [QrTraceGenerationDaoDynamodb.java · 84](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/infraestructure/adapter/dao/QrTraceGenerationDaoDynamodb.java#L84)
 - **Qué lee:** `status`, `updateDate`, `description` y `bankId` del primer elemento. [QrTraceGenerationDaoDynamodb.java · 59-66](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/infraestructure/adapter/dao/QrTraceGenerationDaoDynamodb.java#L59-L66)
 
-> **Por validar.** El código lee `status`, `description` y `bankId` desde el índice, pero el repositorio no define qué atributos proyecta `generate-index`. Si el índice solo proyecta las llaves, esos campos llegan vacíos y no aparecen en la respuesta.
+`generate-index` proyecta `status`, `description` y `bankId`, además de las claves: la consulta recibe todo lo que lee. Confirmado en AWS con `describe-table` el 2026-12-24, en el ambiente de desarrollo.
 
 ## Elementos
 

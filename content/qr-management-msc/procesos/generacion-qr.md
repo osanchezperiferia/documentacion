@@ -146,7 +146,7 @@ Tres casos terminan en un error nulo (`NullPointerException`) en lugar del `11`:
 
 En los tres, la última traza es `09`. Ver [Inconsistencias](../configuracion/inconsistencias.md).
 
-> **Por validar.** Si SQS vuelve a entregar un mensaje cuyo proceso terminó en excepción, y cuántas veces, depende de la configuración de la cola de generación, que no está en el repositorio. Si lo vuelve a entregar, el proceso empieza otra vez desde el `08`.
+> **Advertencia.** Un mensaje cuyo proceso termina en error se borra de la cola y no se reintenta. Micronaut JMS lo pasa a otro hilo y lo confirma a SQS enseguida, sin esperar el resultado. El error solo queda en el log, como `Failed to process a message`. La generación queda en el último código escrito y no se retoma sola. SQS solo vuelve a entregar un mensaje si el listener no pudo recibirlo, por ejemplo con todos sus hilos ocupados. Por eso, un mensaje que falló tampoco llega a una cola de errores. Comprobado en `AbstractJMSListenerMethodProcessor` de micronaut-jms-core 2.0.0-M1 y `SQSSessionCallbackScheduler` de amazon-sqs-java-messaging-lib 1.0.8.
 
 ### Lectura del perfil del comercio en Redis
 

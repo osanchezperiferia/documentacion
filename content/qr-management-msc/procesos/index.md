@@ -19,4 +19,4 @@ El listener llama al handler y no atrapa errores: solo limpia el `traceId` del l
 - **El servicio de generación no devuelve el QR**: el proceso escribe el código `11` y lanza una excepción, que sale del listener. [QrGenerationHandler.java · 171-191](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-qr-management-msc/blob/15bfdbc53ebeac99732ba3df800b73ad76ebcd63/src/main/java/com/avaldigitallabs/commerceportal/ms/qr/msc/application/handler/QrGenerationHandler.java#L171-L191)
 - **Falla un paso sin código propio**: no se escribe fila nueva y la generación queda en el último código escrito. Los casos están en [Generación de QR](generacion-qr.md#flujo).
 
-Si SQS vuelve a entregar el mensaje está por validar. Ver el aviso en [Generación de QR](generacion-qr.md#flujo).
+En los dos casos el mensaje se borra de la cola y no se reintenta. Ver el aviso en [Generación de QR](generacion-qr.md#flujo).
