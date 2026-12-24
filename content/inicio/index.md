@@ -10,10 +10,11 @@ Esta documentación explica cada microservicio por separado, a partir de su cód
 
 ## Cómo se comunican
 
-En los servicios documentados, el trabajo llega de dos maneras:
+En los servicios documentados, el trabajo llega de tres maneras:
 
 - **Por su API HTTP**: alguien llama a un endpoint, el servicio hace lo pedido y responde en ese momento, en JSON.
 - **Por colas de SQS**: alguien deja un mensaje en una cola, y el servicio lo lee y lo procesa después, sin responder a quien lo dejó.
+- **Por un horario**: el servicio empieza solo cuando llega la hora de una tarea. Así trabaja Scheduler. Ver [Procesos asíncronos](/scheduler/procesos).
 
 Para hacer su trabajo, el servicio llama por HTTP a otros sistemas y deja mensajes en otras colas. Notificación Vinculación EKS, en cambio, publica su mensaje en un tema SNS. En QR Management, por ejemplo, la inscripción y la devolución del QR llegan por cola, y las sucursales se gestionan por la API. Ver [Con quién se comunica](/qr-management/arquitectura/contexto).
 
@@ -52,3 +53,4 @@ Además, Security Layer guarda los usuarios del portal en Cognito. QR Management
 | Secure Transactions | Genera y valida en ATH los códigos OTP de una transacción, con el usuario en sesión o con los datos del cliente. Cuenta los códigos equivocados y, al llegar al límite, deja de generar códigos nuevos. También pide retos a ATH | [Secure Transactions](/secure-transactions) |
 | OTP Management | Genera y valida en ATH los códigos OTP del portal, por una ruta privada y otra pública. Cuenta los códigos pedidos y los equivocados de cada persona, y la bloquea por un tiempo al llegar al límite | [OTP Management](/otp-management) |
 | Legal Matter | Registra que una persona aceptó los términos y condiciones del portal o los del QR. Cifra el documento, guarda cada aceptación en DynamoDB y, en los del portal, deja un evento de analítica | [Legal Matter](/legal-matter) |
+| Scheduler | Revisa a los usuarios del portal con un horario fijo. Marca como inactivos o bloqueados a los que llevan muchos días sin entrar, y como vencidas las contraseñas que no se cambian. Avisa de cada bloqueo por una cola y deja eventos de analítica | [Scheduler](/scheduler) |

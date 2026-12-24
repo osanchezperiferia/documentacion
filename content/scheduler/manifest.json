@@ -1,0 +1,94 @@
+{
+  "id": "scheduler",
+  "name": "Scheduler",
+  "description": "Revisa a los usuarios del portal con un horario fijo: inactiva o bloquea a los que llevan muchos días sin entrar y vence las contraseñas que no se cambian.",
+  "group": "Microservicios",
+  "order": 20,
+  "repo": "https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler",
+  "version": "1.0.1",
+  "icon": "code",
+  "badge": "SC",
+  "tags": [
+    "Java",
+    "Micronaut",
+    "DynamoDB"
+  ],
+  "branch": "develop",
+  "commit": "95ef4e9843c1a78ab922ee7033c4a7e9d0debf54",
+  "updated": "2026-12-24",
+  "status": "En revisión",
+  "pages": {
+    "": {
+      "order": 1
+    },
+    "primeros-pasos/correr-en-local": {
+      "order": 2
+    },
+    "arquitectura": {
+      "order": 3
+    },
+    "arquitectura/contexto": {
+      "order": 4
+    },
+    "arquitectura/contenedores": {
+      "order": 5
+    },
+    "arquitectura/componentes": {
+      "order": 6
+    },
+    "arquitectura/desviaciones": {
+      "order": 7
+    },
+    "arquitectura/datos": {
+      "order": 8
+    },
+    "arquitectura/integraciones": {
+      "order": 9
+    },
+    "api": {
+      "order": 10,
+      "postman": true
+    },
+    "procesos": {
+      "order": 11
+    },
+    "procesos/inactivar-usuarios": {
+      "order": 12
+    },
+    "procesos/bloquear-usuarios": {
+      "order": 13
+    },
+    "procesos/vencer-contrasenas": {
+      "order": 14
+    },
+    "configuracion": {
+      "order": 15
+    },
+    "configuracion/archivos-y-variables": {
+      "order": 16
+    },
+    "configuracion/propiedades": {
+      "order": 17
+    },
+    "configuracion/inconsistencias": {
+      "order": 18
+    }
+  },
+  "sections": {
+    "primeros-pasos": {
+      "title": "Primeros pasos"
+    },
+    "arquitectura": {
+      "title": "Arquitectura"
+    },
+    "api": {
+      "title": "API"
+    },
+    "procesos": {
+      "title": "Procesos asíncronos"
+    },
+    "configuracion": {
+      "title": "Configuración"
+    }
+  }
+}

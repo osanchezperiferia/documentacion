@@ -16,7 +16,7 @@ Cada servicio se documenta con las mismas secciones, en este orden. El menú de 
 | Primeros pasos | Cómo correr el servicio en un equipo propio: qué hace falta, qué configurar y cómo comprobar que funciona |
 | Arquitectura | Con quién se comunica, qué piezas tiene, cómo está organizado su código, dónde se aparta de su propio estilo y qué datos guarda |
 | API | Qué endpoints tiene, qué recibe y qué responde cada uno, y cómo responde ante un error |
-| Procesos asíncronos | Qué hace cuando le llega un mensaje a una cola, paso a paso |
+| Procesos asíncronos | Qué hace cuando le llega un mensaje a una cola o la hora de una tarea programada, paso a paso |
 | Configuración | Qué archivos y propiedades lee, de dónde salen sus valores y qué configuraciones no hacen lo que parece |
 
 Las páginas de endpoints y procesos llevan dos diagramas: uno de secuencia, con un paso a paso debajo, y uno de flujo.
