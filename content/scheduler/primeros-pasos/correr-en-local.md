@@ -25,7 +25,7 @@ Para levantar Scheduler en un equipo de desarrollo hacen falta Java 11, una libr
 
 Hay que hacer este procedimiento porque esa librería no está en Maven Central, y Maven Central es el único repositorio que declara `build.gradle`. Sin él, Gradle no la encuentra y el proyecto no compila. [build.gradle · 20-22](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/build.gradle#L20-L22)
 
-1. **Conseguir el `.jar`** de la librería: viene en el archivo `Librerias.7z`, en el SharePoint del Portal GOU, en la carpeta [Documentos compartidos › General › EPD - AvalPay(GOU) › Backend › Fuentes](https://periferiaitgroup.sharepoint.com/sites/PortalGOU/Documentos%20compartidos/Forms/AllItems.aspx?id=%2Fsites%2FPortalGOU%2FDocumentos%20compartidos%2FGeneral%2FEPD%20%2D%20AvalPay%28GOU%29%2FBackend%2FFuentes&sortField=Created&isAscending=false&viewid=a15b782f%2De99a%2D4146%2D951f%2D95daa5c20793&sharingv2=true&fromShare=true&at=9&CID=bfb83293%2Dca30%2D4d9a%2D9d27%2D0703a462d27d&FolderCTID=0x012000D813D0A17C6B494DBC249956AC7A41B1&pageCorrelationId=afb70ea2%2Df025%2Db000%2Dc29b%2De1b686ae873d&timeStamp=1778597912163&share=cgo9UwlvxgE5R5MT1vISD6nREgUDukZBvfwxP%2Di8K7BI5pugpQ). Hay que descomprimirlo.
+1. **Copiar el `.jar`** de la librería desde otro repositorio del equipo, como indica [De dónde se copia el .jar](#de-dónde-se-copia-el-jar). Si no tienes esos repositorios preparados, busca el mismo archivo en `Librerias.7z`, en el SharePoint del Portal GOU, en la carpeta [Documentos compartidos › General › EPD - AvalPay(GOU) › Backend › Fuentes](https://periferiaitgroup.sharepoint.com/sites/PortalGOU/Documentos%20compartidos/Forms/AllItems.aspx?id=%2Fsites%2FPortalGOU%2FDocumentos%20compartidos%2FGeneral%2FEPD%20%2D%20AvalPay%28GOU%29%2FBackend%2FFuentes&sortField=Created&isAscending=false&viewid=a15b782f%2De99a%2D4146%2D951f%2D95daa5c20793&sharingv2=true&fromShare=true&at=9&CID=bfb83293%2Dca30%2D4d9a%2D9d27%2D0703a462d27d&FolderCTID=0x012000D813D0A17C6B494DBC249956AC7A41B1&pageCorrelationId=afb70ea2%2Df025%2Db000%2Dc29b%2De1b686ae873d&timeStamp=1778597912163&share=cgo9UwlvxgE5R5MT1vISD6nREgUDukZBvfwxP%2Di8K7BI5pugpQ). Hay que descomprimirlo y usar la versión de la tabla.
 2. **Crear la carpeta `librerias/`** en la raíz del proyecto, junto a `build.gradle`, y poner ahí el `.jar`.
 3. **Comentar en `build.gradle` la dependencia remota** de esa librería.
 4. **Agregar la dependencia al `.jar` local**: un repositorio `flatDir` que apunta a `librerias/` y una línea `implementation name: '<archivo sin .jar>', ext: 'jar'`.
@@ -51,11 +51,19 @@ dependencies {
 }
 ```
 
-`build.gradle` pide la versión 3.0.0-0.1, que no está entre los `.jar` disponibles. Se usa la 3.0.0-0.3. Con ella, el proyecto compila, pasan sus 27 pruebas, el servicio arranca y Micronaut crea las piezas de las tres tareas.
+`build.gradle` pide la versión 3.0.0-0.1, que no está en la carpeta `librerias/` de ningún repositorio. Se usa la 3.0.0-0.3, la otra versión 3.0.0 de la librería.
 
-> **Advertencia.** No uses la 3.6.0-0.5, aunque es más reciente. Con ella el proyecto compila, pasa las pruebas y arranca, pero las tres tareas fallan al correr con `No bean of type [com.avaldigitallabs.lib.service.AnalyticMessageService] exists`. Micronaut 3.0.0, el de este proyecto, no reconoce la forma en que esa versión registra sus clases. [gradle.properties · 11](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/gradle.properties#L11)
+> **Advertencia.** No uses la 3.6.0-0.5, aunque es más reciente. Con ella las tres tareas fallan al correr con `No bean of type [com.avaldigitallabs.lib.service.AnalyticMessageService] exists`. Micronaut 3.0.0, el de este proyecto, no reconoce la forma en que esa versión registra sus clases. [gradle.properties · 11](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/gradle.properties#L11)
 
 > **Advertencia.** Este cambio es solo para correr en local. La carpeta `librerias/` y el cambio de `build.gradle` no se suben al repositorio. `.gitignore` ya ignora los `.jar`, pero `build.gradle` aparece como modificado: no lo incluyas en un commit. [.gitignore · 150](https://github.com/gou-payments/EPD-PORTAL-COMERCIO-QR-BACK-scheduler/blob/95ef4e9843c1a78ab922ee7033c4a7e9d0debf54/.gitignore#L150)
+
+### De dónde se copia el .jar
+
+El repositorio no trae la carpeta `librerias/`. Este es el archivo que hay que copiar y los repositorios que ya lo tienen en la suya, en un equipo preparado para correr en local:
+
+| Archivo | Se copia de `librerias/` de |
+|---|---|
+| `dale-portal-lib-analytics-queuer-3.0.0-0.3.jar` | `EPD-DALE-PASARELA-DE-PAGOS-MS-product-transactions` o `EPD-DALE-PASARELA-DE-PAGOS-MS-account-validation` |
 
 ## Configuración mínima
 
